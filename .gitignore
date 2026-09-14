@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Yerel ayarlar ve günlükler
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.log
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Android için yerel ve üretilen dosyalar
+.gradle/
+.kotlin/
+local.properties
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Local test artifacts
+work/
