@@ -4,6 +4,7 @@
 
 ### Added
 - Add a time-limited QR pairing flow, preserving TLS certificate pinning and manual pairing fallback.
+- Mark debug builds test-only to preserve the development device-owner recovery path.
 
 ## 0.4.1-alpha
 
