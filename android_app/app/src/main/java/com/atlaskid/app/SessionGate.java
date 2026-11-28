@@ -40,7 +40,7 @@ public final class SessionGate {
  public static synchronized void event(Context c,ChildStateMachine.Event e){
   SharedPreferences p=prefs(c);ChildStateMachine.State s;
   try{s=ChildStateMachine.State.valueOf(p.getString("state","BOOTING"));}catch(Exception ignored){s=ChildStateMachine.State.ERROR;}
-  ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",0)>0);
+  ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",3600000)>0);
   if(n==ChildStateMachine.State.APPROVED)n=ChildStateMachine.next(n,ChildStateMachine.Event.ACTIVATE,true);
   SharedPreferences.Editor edit=p.edit().putString("state",n.name()).putBoolean("parent_approved",n==ChildStateMachine.State.CHILD_ACTIVE);
   if(e==ChildStateMachine.Event.PAUSE||e==ChildStateMachine.Event.LOCK||e==ChildStateMachine.Event.OFFLINE||e==ChildStateMachine.Event.DENY||e==ChildStateMachine.Event.APPROVE)

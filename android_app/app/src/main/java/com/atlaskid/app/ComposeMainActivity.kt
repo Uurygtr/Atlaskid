@@ -263,7 +263,7 @@ private fun WaitingHeader() {
 private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onRequest: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Tablet kullanım için ebeveyn onayı bekliyor.", color = Navy)
-        if(!DeviceControl.managed(LocalContext.current)) Text("Cihaz koruması etkin değil: Device Owner kurulumu gerekli.", color = Secondary)
+        if(!DeviceControl.managed(LocalContext.current)) Text(if (DeviceControl.owner(LocalContext.current)) "Cihaz sahibi hazır; yönetilen çocuk modu etkin değil." else "Cihaz koruması etkin değil: Device Owner kurulumu gerekli.", color = Secondary)
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = SkyBlue,
@@ -403,7 +403,7 @@ private fun ParentSettingsDialog(
         confirmButton = {
             if (verified) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (prefs.getLong("remaining_ms",0)>0) Button(onClick = approve) { Text("Onayı ver ve başlat") }
+                    if (prefs.getLong("remaining_ms",DAILY_MS)>0) Button(onClick = approve) { Text("Onayı ver ve başlat") }
                     else TextButton(onClick = onDismiss) { Text("Bitti") }
                 }
             } else Button(onClick = {

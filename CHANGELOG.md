@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- Use the same initial time allowance for approval decisions and display.
+- Permit a fresh parent response when an unacknowledged response expires.
+- Report device ownership separately from managed-mode activation.
+
 ### Added
 - Add a time-limited QR pairing flow, preserving TLS certificate pinning and manual pairing fallback.
 - Mark debug builds test-only to preserve the development device-owner recovery path.
