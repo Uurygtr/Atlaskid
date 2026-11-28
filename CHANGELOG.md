@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Add a time-limited QR pairing flow, preserving TLS certificate pinning and manual pairing fallback.
+
 ## 0.4.1-alpha
 
 ### Changed

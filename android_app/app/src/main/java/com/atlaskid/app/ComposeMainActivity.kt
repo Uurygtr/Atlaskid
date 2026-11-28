@@ -51,6 +51,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.barcode.common.Barcode
+import org.json.JSONObject
+import java.net.URI
 
 private val WarmCream = Color(0xFFFFF9F2)
 private val SkyBlue = Color(0xFFDCEEFF)
@@ -665,6 +670,34 @@ private fun LanPairingForm(context: Context) {
     Column(Modifier.heightIn(max = 330.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("PC ile eşleştir", fontWeight = FontWeight.Bold)
         Text("Eşleştirdiğinde çocuk profili ve yüklü uygulama listesi bu ebeveyn PC’siyle paylaşılır. Kullanım özeti ayrıca izinle açılır. Site kuralları etkinse engellenen alan adları bu PC’ye iletilir; içerikler okunmaz.", fontSize = 13.sp)
+        Button(enabled = !busy, onClick = {
+            val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+            GmsBarcodeScanning.getClient(context, options).startScan()
+                .addOnSuccessListener { result ->
+                    try {
+                        val payload = JSONObject(result.rawValue ?: throw IllegalArgumentException("QR boş"))
+                        val uri = URI(payload.getString("url"))
+                        val host = uri.host ?: ""
+                        val parts = host.split(".")
+                        val octets = parts.map { it.toIntOrNull() ?: -1 }
+                        val privateIp = octets.size == 4 && octets.all { it in 0..255 } &&
+                            (octets[0] == 10 || (octets[0] == 172 && octets[1] in 16..31) || (octets[0] == 192 && octets[1] == 168))
+                        val newPin = payload.getString("pin")
+                        val newCode = payload.getString("code")
+                        require(payload.getInt("v") == 1 && uri.scheme == "https" && uri.port == 8765 && uri.userInfo == null && uri.rawQuery == null && uri.rawFragment == null && uri.path.isNullOrEmpty() && privateIp && newPin.matches(Regex("[a-f0-9]{64}")) && newCode.matches(Regex("[A-F0-9]{8}"))) { "Geçersiz eşleştirme kodu" }
+                        address = uri.toString(); pin = newPin; code = newCode; busy = true
+                        scope.launch {
+                            status = withContext(Dispatchers.IO) {
+                                try { LanClient.pair(context, address, pin, code); "PC ile eşleştirildi." }
+                                catch (e: Exception) { "Bağlanamadı: " + (e.message ?: "Ağ bağlantısını kontrol edin.") }
+                            }
+                            if (status == "PC ile eşleştirildi.") startTimerService(context)
+                            busy = false
+                        }
+                    } catch (_: Exception) { status = "Geçersiz AtlasKid QR kodu." }
+                }
+                .addOnFailureListener { status = "QR tarayıcı açılamadı. Google Play hizmetlerini kontrol edin veya elle eşleştirin." }
+        }) { Text("QR kodu okut") }
         OutlinedTextField(address, { address = it }, label = { Text("PC adresi") }, singleLine = true)
         OutlinedTextField(pin, { pin = it }, label = { Text("PC sertifika izi (SHA-256)") }, singleLine = true)
         OutlinedTextField(code, { code = it }, label = { Text("Tek kullanımlık kod") }, singleLine = true)
@@ -675,6 +708,7 @@ private fun LanPairingForm(context: Context) {
                     try { LanClient.pair(context, address, pin, code); "PC ile eşleştirildi." }
                     catch (e: Exception) { "Bağlanamadı: " + (e.message ?: "Ağ bağlantısını kontrol edin.") }
                 }
+                if (status == "PC ile eşleştirildi.") startTimerService(context)
                 busy = false
             }
         }) { Text(if (busy) "Bağlanıyor…" else "Eşleştir") }

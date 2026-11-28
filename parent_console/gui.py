@@ -262,9 +262,41 @@ class Panel:
         addresses = sorted({i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET) if not i[4][0].startswith("127.")})
         cert = Path(__file__).resolve().parents[1] / "data" / "lan" / "cert.pem"
         fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text(encoding="utf-8"))).hexdigest() if cert.exists() else ""
-        text = "\n".join(f"https://{ip}:8765" for ip in addresses) or "https://<PC-IP>:8765"
-        text += f"\nSertifika SHA-256: {fingerprint}\n5 dakikalık eşleştirme kodu: {self.lan.code}"
-        messagebox.showinfo("Tablet bağlantısı", text, parent=self.window)
+        if not addresses or not fingerprint:
+            messagebox.showwarning("Tablet bağlantısı", "Yerel ağ adresi veya sertifika bulunamadı.", parent=self.window)
+            return
+        try:
+            import qrcode
+            from PIL import Image, ImageTk
+        except ImportError:
+            messagebox.showerror("Tablet bağlantısı", "QR bileşeni bulunamadı. requirements.txt bağımlılıklarını yükleyin.", parent=self.window)
+            return
+        dialog = tk.Toplevel(self.window)
+        dialog.title("Güvenli tablet eşleştirme")
+        ttk.Label(dialog, text="Tabletinizde ebeveyn ayarlarından QR kodu okutun.").pack(padx=20, pady=10)
+        address = tk.StringVar(value=addresses[0])
+        ttk.Combobox(dialog, textvariable=address, values=addresses, state="readonly").pack(padx=20, fill="x")
+        qr_label = ttk.Label(dialog)
+        qr_label.pack(padx=20, pady=10)
+        status = ttk.Label(dialog)
+        status.pack(padx=20, pady=5)
+        def render(*_):
+            with self.lan.lock:
+                if time.monotonic() >= self.lan.expires or self.lan.attempts >= 10:
+                    self.lan.renew()
+                payload = json.dumps({"v":1,"url":f"https://{address.get()}:8765","pin":fingerprint,"code":self.lan.code}, separators=(",", ":"))
+            image = qrcode.make(payload).resize((330,330), Image.Resampling.NEAREST)
+            qr_label.image = ImageTk.PhotoImage(image, master=dialog)
+            qr_label.configure(image=qr_label.image)
+            status.configure(text="Tek kullanımlık kod en fazla 5 dakika geçerlidir. Kimseyle paylaşmayın.")
+        address.trace_add("write", render)
+        def renew_code():
+            with self.lan.lock:
+                self.lan.renew()
+            render()
+        ttk.Button(dialog, text="Yeni kod oluştur", command=renew_code).pack(pady=8)
+        ttk.Button(dialog, text="Kapat", command=dialog.destroy).pack(pady=8)
+        render()
 
     def live_or_demo(self, live_action, demo_action, minutes=0):
         if self.lan_device:
