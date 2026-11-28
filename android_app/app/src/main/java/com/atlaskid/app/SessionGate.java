@@ -1,0 +1,95 @@
+package com.atlaskid.app;
+import android.content.*;
+import android.os.SystemClock;
+import android.provider.Settings;
+import java.util.UUID;
+import org.json.*;
+
+/** All approvals are scoped to one boot, one request and a five-minute challenge. */
+public final class SessionGate {
+ private static SharedPreferences prefs(Context c){return c.getSharedPreferences("child_session",0);}
+ public static synchronized void ensureBoot(Context c){
+  SharedPreferences setup=c.getSharedPreferences("setup",0);if(setup.getString("profile_id","").isEmpty())setup.edit().putString("profile_id",UUID.randomUUID().toString()).commit();
+  SharedPreferences p=prefs(c); int boot=Settings.Global.getInt(c.getContentResolver(),Settings.Global.BOOT_COUNT,-1);
+  if(!p.contains("boot_id")||p.getInt("boot_count",-2)!=boot){
+   // Keep the durable command receipt: a committed time grant may not yet be acknowledged.
+   // The new boot ID and sequence scope invalidate all old authorizations independently.
+   p.edit().putInt("boot_count",boot).putString("boot_id",UUID.randomUUID().toString()).putBoolean("parent_approved",false)
+    .putBoolean("unlock_requested",false).remove("approval_request").remove("lan_request")
+    .remove("education_preview").remove("session_id").putLong("command_sequence",0).putLong("maintenance_until",0)
+    .putString("state","WAITING_FOR_PARENT").putLong("last_sync_elapsed",0).putLong("tick_elapsed",SystemClock.elapsedRealtime()).commit();
+  }
+ }
+ public static synchronized void newBoot(Context c){prefs(c).edit().remove("boot_id").commit();ensureBoot(c);}
+ public static synchronized JSONObject request(Context c)throws JSONException{
+  ensureBoot(c); SharedPreferences p=prefs(c);
+  long elapsed=SystemClock.elapsedRealtime();
+  if(p.contains("approval_request")&&elapsed-p.getLong("request_elapsed",0)<300000)
+   return new JSONObject(p.getString("approval_request","{}"));
+  String profile=c.getSharedPreferences("setup",0).getString("profile_id","");
+  if(profile.isEmpty()){profile=UUID.randomUUID().toString();c.getSharedPreferences("setup",0).edit().putString("profile_id",profile).commit();}
+  JSONObject r=new JSONObject().put("deviceId",c.getSharedPreferences("pair",0).getString("device",""))
+   .put("profileId",profile).put("requestId",UUID.randomUUID().toString()).put("nonce",UUID.randomUUID().toString())
+   .put("bootId",p.getString("boot_id","")).put("timestamp",System.currentTimeMillis()).put("sessionType","CHILD_SESSION");
+  r.put("sessionId",UUID.randomUUID().toString()).put("expiry",System.currentTimeMillis()+300000);
+  event(c,ChildStateMachine.Event.REQUEST);
+  p.edit().putString("approval_request",r.toString()).putString("lan_request",r.getString("requestId"))
+   .putLong("request_elapsed",elapsed).putBoolean("unlock_requested",true).commit();return r;
+ }
+ public static synchronized void pause(Context c){event(c,ChildStateMachine.Event.PAUSE);}
+ public static synchronized void event(Context c,ChildStateMachine.Event e){
+  SharedPreferences p=prefs(c);ChildStateMachine.State s;
+  try{s=ChildStateMachine.State.valueOf(p.getString("state","BOOTING"));}catch(Exception ignored){s=ChildStateMachine.State.ERROR;}
+  ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",0)>0);
+  if(n==ChildStateMachine.State.APPROVED)n=ChildStateMachine.next(n,ChildStateMachine.Event.ACTIVATE,true);
+  SharedPreferences.Editor edit=p.edit().putString("state",n.name()).putBoolean("parent_approved",n==ChildStateMachine.State.CHILD_ACTIVE);
+  if(e==ChildStateMachine.Event.PAUSE||e==ChildStateMachine.Event.LOCK||e==ChildStateMachine.Event.OFFLINE||e==ChildStateMachine.Event.DENY||e==ChildStateMachine.Event.APPROVE)
+   edit.putBoolean("unlock_requested",false).remove("approval_request").remove("lan_request");
+  long activeStart=p.getLong("active_started_elapsed",SystemClock.elapsedRealtime());
+  if(n==ChildStateMachine.State.CHILD_ACTIVE&&s!=n)edit.putLong("active_started_elapsed",SystemClock.elapsedRealtime());
+  edit.putLong("tick_elapsed",SystemClock.elapsedRealtime()).commit();
+  if(s!=n){
+   String event=n==ChildStateMachine.State.CHILD_ACTIVE?"SESSION_STARTED":s==ChildStateMachine.State.CHILD_ACTIVE?"SESSION_ENDED":n==ChildStateMachine.State.TIME_EXPIRED?"TIME_EXPIRED":n==ChildStateMachine.State.LOCKED_BY_PARENT?"DEVICE_LOCKED":"STATE_CHANGED";
+   JSONObject detail=new JSONObject();try{if(event.equals("SESSION_ENDED"))detail.put("durationMs",Math.max(0,SystemClock.elapsedRealtime()-activeStart));}catch(JSONException ignored){}
+   EventJournal.record(c,event,detail);
+  }
+  if(e==ChildStateMachine.Event.APPROVE||e==ChildStateMachine.Event.DENY)EventJournal.record(c,e==ChildStateMachine.Event.APPROVE?"PARENT_APPROVED":"PARENT_DENIED",new JSONObject());
+  if(s==ChildStateMachine.State.CHILD_ACTIVE&&n==ChildStateMachine.State.TIME_EXPIRED)EventJournal.record(c,"TIME_EXPIRED",new JSONObject());
+ }
+ public static synchronized boolean matches(Context c,JSONObject command)throws JSONException{
+  SharedPreferences p=prefs(c);JSONObject r=new JSONObject(p.getString("approval_request","{}"));
+  if(!p.getBoolean("unlock_requested",false)||SystemClock.elapsedRealtime()-p.getLong("request_elapsed",0)>=300000)return false;
+  for(String key:new String[]{"bootId","requestId","nonce","deviceId","profileId","sessionType"})
+   if(!r.has(key)||!r.getString(key).equals(command.optString(key)))return false;
+  if(r.has("sessionId")&&!r.getString("sessionId").equals(command.optString("sessionId")))return false;
+  return true;
+ }
+ public static synchronized void approveLocal(Context c){
+  approve(c,UUID.randomUUID().toString());
+ }
+ public static synchronized void approve(Context c,String sessionId){
+  ensureBoot(c);
+  if(!c.getSharedPreferences("pair",0).contains("pin")||SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000)throw new IllegalStateException("Yeni oturum için ebeveyn PC bağlantısı gerekli.");
+  if(DeviceControl.managed(c)&&!PolicyRuntime.hoursAllowed(c))throw new IllegalStateException("Ebeveynin izin verdiği kullanım saatleri dışında.");
+  if(PolicyRuntime.webConfigured(c)&&!DomainControlService.active)throw new IllegalStateException("Site kuralları için VPN denetimi hazır olmalı.");
+  prefs(c).edit().putString("session_id",sessionId).putBoolean("expired",false).commit();event(c,ChildStateMachine.Event.APPROVE);
+ }
+ public static String state(Context c){return prefs(c).getString("state","BOOTING");}
+ public static synchronized void connected(Context c){prefs(c).edit().putLong("last_sync_elapsed",SystemClock.elapsedRealtime()).remove("network_error").commit();eventIfOffline(c);}
+ public static synchronized void disconnected(Context c,Exception e){
+  prefs(c).edit().putString("network_error",e.toString()).apply();
+  if(SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000 && !state(c).equals("OFFLINE_LOCKED"))event(c,ChildStateMachine.Event.OFFLINE);
+ }
+ private static void eventIfOffline(Context c){if(state(c).equals("OFFLINE_LOCKED"))event(c,ChildStateMachine.Event.CONNECT);}
+ public static synchronized long tick(Context c){
+  ensureBoot(c);SharedPreferences p=prefs(c);long now=SystemClock.elapsedRealtime(),remaining=p.getLong("remaining_ms",3600000);
+  if(state(c).equals("CHILD_ACTIVE")){
+   long effectiveNow=Math.min(now,p.getLong("last_sync_elapsed",0)+30000);
+   long delta=Math.max(0,effectiveNow-p.getLong("tick_elapsed",now));remaining=Math.max(0,remaining-delta);
+   p.edit().putLong("remaining_ms",remaining).commit();
+   if(remaining==0)event(c,ChildStateMachine.Event.EXPIRE);
+   else if(now-p.getLong("last_sync_elapsed",0)>30000)event(c,ChildStateMachine.Event.OFFLINE);
+  }
+  p.edit().putLong("tick_elapsed",now).commit();return remaining;
+ }
+}

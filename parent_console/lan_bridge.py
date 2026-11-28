@@ -1,0 +1,495 @@
+"""Authenticated local tablet bridge. Run with python -m parent_console.lan_bridge."""
+from parent_console.tablet_data import validate_telemetry, validate_education
+import hashlib
+import os
+from parent_console.control_protocol import validate_request, validate_result, sign_command
+from parent_console.reward_engine import RewardEngine
+from parent_console.policy_store import PolicyStore
+import json
+import secrets
+import socket
+import ssl
+import subprocess
+import threading
+import time
+from types import SimpleNamespace
+from parent_console.family import FamilyUI
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data' / 'lan'
+
+
+class Bridge:
+    def __init__(self, folder):
+        if os.environ.get("ATLASKID_TEST_MODE") == "1" and folder.resolve() == DATA.resolve():
+            raise RuntimeError("Production store forbidden in test mode")
+        self._rewards = None
+        self._policies = None
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.RLock()
+        self.changed = threading.Condition(self.lock)
+        self.waiters = set()
+        self.closed = False
+        path = folder / 'devices.json'
+        self.devices = json.loads(path.read_text()) if path.exists() else {}
+        self.renew()
+
+    def renew(self):
+        self.code = secrets.token_hex(4).upper()
+        self.expires = time.monotonic() + 300
+        self.attempts = 0
+
+    def save(self):
+        temp = self.folder / 'devices.tmp'
+        temp.write_text(json.dumps(self.devices), encoding='utf-8')
+        temp.replace(self.folder / 'devices.json')
+        with self.changed:self.changed.notify_all()
+
+    def pair(self, code):
+        with self.lock:
+            self.attempts += 1
+            if self.attempts > 10 or time.monotonic() > self.expires or not secrets.compare_digest(code, self.code):
+                raise ValueError('Eşleştirme kodu geçersiz veya süresi dolmuş.')
+            token, device = secrets.token_urlsafe(32), secrets.token_hex(12)
+            self.devices[device] = {'hash': hashlib.sha256(token.encode()).hexdigest(), 'pending': False, 'remaining_ms': 3600000, 'approved': False, 'last_seen': 0, 'command': None}
+            self.expires = 0
+            self.save()
+            return {'token': token, 'device_id': device}
+
+    def sync(self, token, body):
+        with self.lock:
+            path = self.folder / 'devices.json'
+            if path.exists():
+                try:
+                    disk_devices = json.loads(path.read_text(encoding='utf-8'))
+                    if isinstance(disk_devices, dict): self.devices = disk_devices
+                except (OSError, json.JSONDecodeError):
+                    pass
+            digest = hashlib.sha256(token.encode()).hexdigest()
+            device_id = next((k for k,d in self.devices.items() if secrets.compare_digest(d['hash'], digest)), None)
+            device = self.devices.get(device_id)
+            if device is None:
+                raise PermissionError('Eşleştirme gerekli.')
+            remaining = body.get('remaining_ms')
+            if type(remaining) is not int or not 0 <= remaining <= 86400000:
+                raise ValueError('Geçersiz süre.')
+            telemetry = validate_telemetry(body['telemetry']) if 'telemetry' in body else None
+            education = validate_education(body['education']) if 'education' in body else None
+            protocol = body.get('protocol', 1)
+            device.setdefault('next_allowance_at',time.time()+86400)
+            if device.get('protocol') == 3 and protocol != 3: raise ValueError('Protocol downgrade rejected')
+            if protocol == 3:
+                boot = body.get('boot_id')
+                if not isinstance(boot,str) or not 1 <= len(boot) <= 100: raise ValueError('Boot ID required')
+                request_body = body.get('approval_request')
+                checked_request = validate_request(request_body, device_id, boot) if request_body is not None else None
+                candidate_profile = body.get('profile_id') if body.get('policy_client') is True else None
+                if candidate_profile is not None and (not isinstance(candidate_profile,str) or not 1<=len(candidate_profile)<=100):
+                    raise ValueError('Invalid profile identity')
+                requested_profile = checked_request['profileId'] if checked_request else candidate_profile
+                if requested_profile and device.get('profile_id') and requested_profile!=device['profile_id']:
+                    raise ValueError('Profile identity changed; pair again')
+                if checked_request and candidate_profile and checked_request['profileId']!=candidate_profile:
+                    raise ValueError('Approval profile does not match device profile')
+                result = validate_result(body['command_result']) if body.get('command_result') else None
+                budget=device.get('remaining_ms',3600000)
+                outstanding=device.get('command')
+                if outstanding and result and result['id']==outstanding['id'] and result['status']=='SUCCESS' and body.get('ack')==outstanding['id']:
+                    if outstanding['action'] in ('gift_minutes','reward_grant'):budget=min(86400000,budget+outstanding.get('minutes',0)*60000)
+                    elif outstanding['action']=='set_time':budget=outstanding.get('minutes',0)*60000
+                    if outstanding.get('dailyReset'):device['next_allowance_at']=time.time()+86400
+                if remaining>budget:raise ValueError('Tablet cannot create its own time grant')
+                caps = body.get('capabilities', {})
+                if not isinstance(caps,dict) or len(caps)>20:raise ValueError('Invalid capabilities')
+                if device.get('boot_id') != boot:
+                    # A grant committed before reboot still has a durable client receipt.
+                    # Reconcile delivery before discarding the old boot's command queue.
+                    if outstanding and result and body.get('ack') == outstanding['id'] and result['id'] == outstanding['id']:
+                        device['last_result'] = result
+                        if outstanding['action'] == 'reward_grant' and result['status'] == 'SUCCESS':
+                            self.rewards.ack(device_id, outstanding['grantId'])
+                    device.update(boot_id=boot,command=None,pending=False,approval_request=None,sequence=0)
+                device['protocol']=3
+                device['capabilities']=caps
+                device['state']=str(body.get('state','ERROR'))[:80]
+                if checked_request:
+                    device['profile_id']=checked_request['profileId']
+                    if checked_request['requestId'] not in device.get('consumed_requests',[]):
+                        device.update(approval_request=checked_request,request=checked_request['requestId'],pending=True)
+                else: device.update(pending=False,approval_request=None)
+                cmd=device.get('command')
+                if cmd and cmd.get('expiresAt',0)<int(time.time()*1000):
+                    device['last_result']={'id':cmd['id'],'status':'ERROR','message':'Komutun süresi doldu.'}
+                    device['command']=None
+                if result and device.get('command') and result['id']==device['command']['id']:
+                    device['last_result']=result
+                    if device['command']['action']=='reward_grant' and result['status']=='SUCCESS':
+                        self.rewards.ack(device_id,device['command']['grantId'])
+            if device['command'] and body.get('ack') == device['command']['id'] and (protocol!=3 or (result and result['id']==device['command']['id'])):
+                if device['command']['action'] == 'education_review':
+                    device['education'] = None
+                device['command'] = None
+            device.update(remaining_ms=remaining, approved=bool(body.get('approved')), last_seen=time.time())
+            # A request has a stable identifier so a rejected request is not recreated by polling.
+            request = body.get('request', '')
+            if protocol != 3 and request and request != device.get('request'):
+                device.update(request=request, pending=True)
+            if telemetry is not None:
+                device['telemetry'] = telemetry
+                self.policies.ingest_usage(device_id,telemetry)
+            if body.get('policy_client') is True:
+                device['policy_client']=True;device['app_version']=str(body.get('app_version',''))[:80]
+                if 'profile_id' in body:
+                    if not isinstance(body['profile_id'],str) or not 1<=len(body['profile_id'])<=100:raise ValueError('Invalid profile identity')
+                    if device.get('profile_id') and device['profile_id']!=body['profile_id']:raise ValueError('Profile identity changed; pair again')
+                    device['profile_id']=body['profile_id']
+                info=body.get('child_info')
+                if info is not None:
+                    if not isinstance(info,dict) or not isinstance(info.get('name'),str) or len(info['name'])>100 or type(info.get('age')) is not int or not 3<=info['age']<=17:raise ValueError('Invalid initial child profile')
+                    if self.policies.profile(device_id)[0]==0:
+                        self.policies.set_profile(device_id,{'name':info['name'],'birthYear':time.localtime().tm_year-info['age']})
+                if 'inventory' in body:
+                    new=self.policies.ingest_inventory(device_id,body['inventory'])
+                    if new:device['new_apps']=new
+                events=body.get('events',[])
+                if not isinstance(events,list) or len(events)>100:raise ValueError('Invalid events')
+                for event in events:self.policies.event(device_id,event)
+                device['policy_result']=body.get('policy_result')
+            if education is not None and education['id'] != device.get('reviewed_education'):
+                device['education'] = education
+            device['protocol'] = protocol if protocol in (2,3) else 1
+            device['vpn_ready'] = body.get('vpn_ready') is True
+            internet = body.get('internet_state', 'unknown')
+            device['internet_state'] = internet if internet in ('open','blocked','revoked','error','permission_required') else 'unknown'
+            if protocol == 3 and not device['command']:
+                if time.time()>=device['next_allowance_at']:
+                    device['command']=self.envelope(device_id,'set_time',minutes=self.policies.profile(device_id)[1]['dailyMinutes'],dailyReset=True)
+                else:
+                    grant=self.rewards.grant(device_id)
+                    if grant:
+                        attempt_boot=self.rewards.db.execute('SELECT boot FROM attempts WHERE id=?',(grant['attemptId'],)).fetchone()
+                        resume=bool(attempt_boot and attempt_boot[0]==device['boot_id'] and device.get('state') in ('TIME_EXPIRED','TASK_MODE','REWARD_PENDING'))
+                        device['command']=self.envelope(device_id,'reward_grant',resumeSession=resume,**grant)
+            self.save()
+            reply=sign_command(device['command'],token) if protocol==3 else {'command': device['command']}
+            if protocol==3 and body.get('policy_client') is True:
+                snapshot=self.policies.snapshot(device_id)
+                snapshot.update(bootId=device['boot_id'],issuedAt=int(time.time()*1000))
+                signed=sign_command(snapshot,token)
+                reply.update(policy_payload=signed['command_payload'],policy_mac=signed['command_mac'],event_ack=[e['id'] for e in body.get('events',[])])
+            return reply
+
+    def decide(self, device_id, approved):
+        with self.lock:
+            device = self.devices[device_id]
+            if not device['pending'] or device['command']:
+                raise ValueError('Bekleyen talep yok veya önceki komut henüz alınmadı.')
+            if device.get('protocol') == 3:
+                request=validate_request(device.get('approval_request'),device_id,device['boot_id'])
+                if request['requestId'] in device.get('consumed_requests',[]):raise ValueError('Already consumed')
+                device['command']=self.envelope(device_id,'approve' if approved else 'reject',**request)
+                device['consumed_requests']=(device.get('consumed_requests',[])+[request['requestId']])[-1000:]
+            else:
+                raise ValueError('Güvenli onay için yeni APK gerekli.')
+            device['pending'] = False
+            self.save()
+
+    def parent_request(self, device_id):
+        with self.lock:
+            device = self.devices[device_id]
+            if device['command']:
+                raise ValueError('Önceki komut henüz alınmadı.')
+            device['command'] = self.envelope(device_id,'parent_request')
+            self.save()
+
+    def send_command(self, device_id, action, minutes=0):
+        allowed = {'open_device','pause_lock','gift_minutes','cut_internet','open_child_app','limit_apps','close_tablet','show_location','restore_internet','education_mode','screen_lock','reboot','shutdown','set_time'}
+        if action not in allowed or type(minutes) is not int or not 0 <= minutes <= 1440: raise ValueError('Geçersiz ebeveyn komutu.')
+        with self.lock:
+            device = self.devices[device_id]
+            if device['command']: raise ValueError('Önceki komut henüz alınmadı.')
+            if action=='open_device' and device.get('protocol')==3:
+                if device.get('pending'):self.decide(device_id,True)
+                elif device.get('policy_client') and device.get('profile_id'):
+                    if time.time()-device.get('last_seen',0)>20:raise ValueError('Tablet offline')
+                    device['command']=self.envelope(device_id,'unlock_session',profileId=device['profile_id'],sessionId=secrets.token_hex(16))
+                    self.save()
+                else:raise ValueError('Açma talebi veya güncel APK gerekli.')
+                return
+            device['command'] = self.envelope(device_id,action,minutes=minutes)
+            self.save()
+
+
+    @property
+    def rewards(self):
+        if self._rewards is None:self._rewards=RewardEngine(self.folder/'rewards.sqlite3')
+        return self._rewards
+
+    @property
+    def policies(self):
+        if self._policies is None:self._policies=PolicyStore(self.folder/'management.sqlite3')
+        return self._policies
+
+    def update_policy(self,device,policy):
+        with self.changed:
+            if device not in self.devices:raise ValueError('Unknown device')
+            result=self.policies.put(device,policy)
+            self.changed.notify_all()
+            return result
+
+    def update_profile(self,device,profile):
+        with self.changed:
+            if device not in self.devices:raise ValueError('Unknown device')
+            self.policies.set_profile(device,profile);self.changed.notify_all()
+
+    def wait_event(self,token,body,timeout=20):
+        # Authenticated long-poll: change notifications wake immediately, not on a polling interval.
+        with self.changed:
+            digest=hashlib.sha256(token.encode()).hexdigest()
+            device=next((k for k,d in self.devices.items() if secrets.compare_digest(d['hash'],digest)),None)
+            if device is None:raise PermissionError('Pairing required')
+            if device in self.waiters:raise ValueError('One event connection per device')
+            version=body.get('version',-1)
+            if type(version) is not int:raise ValueError('Invalid version')
+            self.waiters.add(device)
+            try:
+                self.changed.wait_for(lambda:self.closed or self.policies.profile(device)[0]>version or bool(self.devices[device].get('command')),timeout)
+                if self.closed:raise RuntimeError('Service stopping')
+                return {'event':'SYNC_REQUIRED','version':self.policies.profile(device)[0]}
+            finally:self.waiters.discard(device)
+
+    def close(self):
+        with self.changed:
+            self.closed=True;self.changed.notify_all()
+            if self._rewards is not None:self._rewards.db.close();self._rewards=None
+            if self._policies is not None:self._policies.db.close();self._policies=None
+
+    def envelope(self,device_id,action,**extra):
+        device=self.devices[device_id]
+        if device.get('protocol')!=3:
+            if action in ('approve','open_device','set_time','limit_apps','screen_lock','reboot','shutdown','gift_minutes'):
+                raise ValueError('Bu işlem için güvenli protokollü yeni APK gerekli.')
+            return {'id':secrets.token_hex(16),'action':action,**extra}
+        device['sequence']=device.get('sequence',0)+1
+        now=int(time.time()*1000)
+        key=secrets.token_hex(16)
+        return {**extra,'id':key,'nonce':extra.get('nonce') or secrets.token_hex(16),'requestId':extra.get('requestId') or key,'profileId':extra.get('profileId') or device.get('profile_id',''),'action':action,'deviceId':device_id,'bootId':device['boot_id'],
+                'sequence':device['sequence'],'issuedAt':now,'expiresAt':now+60000}
+
+    def task_api(self,token,route,body):
+        with self.lock:
+            digest=hashlib.sha256(token.encode()).hexdigest()
+            device_id=next((k for k,d in self.devices.items() if secrets.compare_digest(d['hash'],digest)),None)
+            if device_id is None:raise PermissionError('Pairing required')
+            device=self.devices[device_id]
+            if device.get('protocol')!=3 or device.get('boot_id')!=body.get('bootId'):raise ValueError('Boot handshake required')
+            year=self.policies.profile(device_id)[1].get('birthYear')
+            age=time.localtime().tm_year-year if year is not None else None
+            catalog=[t for t in self.rewards.catalog(device_id) if age is None or t.get('min_age',3)<=age<=t.get('max_age',17)]
+            if route=='/tasks':return {'tasks':catalog,'progress':self.rewards.progress(device_id),'latestAttempt':self.rewards.latest(device_id)}
+            if route=='/attempts':
+                profile=body.get('profileId')
+                if not isinstance(profile,str) or not 1<=len(profile)<=100:raise ValueError('Profile required')
+                if not any(t['id']==body.get('taskId') for t in catalog):raise ValueError('Task not available for this profile')
+                return self.rewards.begin(device_id,device['boot_id'],profile,body.get('taskId'))
+            if route=='/attempts/submit':return self.rewards.submit(device_id,device['boot_id'],body.get('attemptId'),body.get('answers'))
+            raise ValueError('Unknown task route')
+
+    def review_attempt(self,device_id,attempt_id,approved):
+        with self.changed:
+            self.rewards.decide(device_id,attempt_id,approved);self.changed.notify_all()
+
+    def review_education(self, device_id, approved):
+        with self.lock:
+            device = self.devices[device_id]
+            submission = device.get('education')
+            if not submission or device.get('command') or submission['id'] == device.get('reviewed_education'):
+                raise ValueError('Bekleyen yeni çalışma yok veya komut bekleniyor.')
+            device['command'] = {'id': secrets.token_hex(16), 'action': 'education_review', 'minutes': 15 if approved else 0}
+            device['reviewed_education'] = submission['id']
+            self.save()
+
+
+def handler_for(bridge):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_POST(self):
+            self.connection.settimeout(10)
+            try:
+                length = int(self.headers.get('Content-Length', '0'))
+                if not 0 < length <= 524288:
+                    raise ValueError('Geçersiz istek.')
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body, dict):
+                    raise ValueError('JSON object required.')
+                if self.path == '/pair':
+                    reply = bridge.pair(str(body.get('code', '')))
+                elif self.path == '/sync':
+                    reply = bridge.sync(self.headers.get('Authorization', '').removeprefix('Bearer '), body)
+                elif self.path == '/events':
+                    reply=bridge.wait_event(self.headers.get('Authorization','').removeprefix('Bearer '),body)
+                elif self.path in ('/tasks','/attempts','/attempts/submit'):
+                    reply=bridge.task_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
+                else:
+                    self.send_error(404)
+                    return
+                status = 200
+            except PermissionError:
+                status, reply = 401, {'error': 'Eşleştirme gerekli.'}
+            except (ValueError, TypeError, KeyError):
+                status, reply = 400, {'error': 'İstek veya eşleştirme kodu geçersiz.'}
+            data = json.dumps(reply).encode()
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+    return Handler
+
+class ExclusiveHTTPServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR can give two panels the same listening port.
+    allow_reuse_address = False
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+    def get_request(self):
+        connection,address=super().get_request()
+        connection.settimeout(10)
+        try:
+            # Defer TLS negotiation to the per-request worker. A stalled TLS client must
+            # not occupy the only accept loop and disconnect every managed tablet.
+            return self.tls_context.wrap_socket(connection,server_side=True,do_handshake_on_connect=False),address
+        except Exception:connection.close();raise
+
+
+def start_lan_server(bridge, port=8765):
+    if os.environ.get("ATLASKID_TEST_MODE") == "1":raise RuntimeError("Real listener forbidden in tests")
+    cert, key = DATA / 'cert.pem', DATA / 'key.pem'
+    if not cert.exists() or not key.exists():
+        openssl = Path(r'C:\Program Files\Git\mingw64\bin\openssl.exe')
+        subprocess.run([str(openssl), 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '365', '-subj', '/CN=AtlasKid Local', '-keyout', str(key), '-out', str(cert)], check=True, capture_output=True)
+    server = ExclusiveHTTPServer(('0.0.0.0', port), handler_for(bridge))
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); tls.minimum_version = ssl.TLSVersion.TLSv1_2; tls.load_cert_chain(cert, key)
+    server.tls_context = tls
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    # UDP discovery keeps the tablet independent from the PC's changing Wi-Fi IP.
+    discovery_stop = threading.Event()
+    server.discovery_stop = discovery_stop
+    fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text(encoding='utf-8'))).hexdigest()
+    def discover():
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.bind(('0.0.0.0', 8766)); sock.settimeout(1.0)
+        while not discovery_stop.is_set():
+            try:
+                data, addr = sock.recvfrom(128)
+                if data == b'ATLASKID_DISCOVER':
+                    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    try:
+                        probe.connect((addr[0], addr[1])); local_ip = probe.getsockname()[0]
+                    finally:
+                        probe.close()
+                    reply = json.dumps({'url': f'https://{local_ip}:8765', 'pin': fingerprint}).encode()
+                    sock.sendto(reply, addr)
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+        sock.close()
+    threading.Thread(target=discover, daemon=True).start()
+    return server
+
+
+def main():
+    window = tk.Tk()
+    window.title('AtlasKid · Gerçek tablet bağlantısı')
+    window.geometry('850x550')
+    # Temporary development mode: parent panel opens without a password during LAN testing.
+    family = FamilyUI(SimpleNamespace(window=window), ROOT / 'data' / 'family.json')
+    bridge = Bridge(DATA)
+    cert, key = DATA / 'cert.pem', DATA / 'key.pem'
+    if not cert.exists() or not key.exists():
+        openssl = Path(r'C:\Program Files\Git\mingw64\bin\openssl.exe')
+        subprocess.run([str(openssl), 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '365', '-subj', '/CN=AtlasKid Local', '-keyout', str(key), '-out', str(cert)], check=True, capture_output=True)
+    fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text())).hexdigest()
+    def current_addresses():
+        return sorted({i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET) if not i[4][0].startswith('127.')})
+    addresses = current_addresses()
+    server = ThreadingHTTPServer(('0.0.0.0', 8765), handler_for(bridge))
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.minimum_version = ssl.TLSVersion.TLSv1_2
+    tls.load_cert_chain(cert, key)
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    box = ttk.Frame(window, padding=20)
+    box.pack(fill='both', expand=True)
+    ttk.Label(box, text='Tablet bağlantısı', font=('Segoe UI', 22, 'bold')).pack(anchor='w')
+    ttk.Label(box, text='Tablet: Ebeveyn ayarları → PC ile eşleştir. Bu pencere açık kalmalı.').pack(anchor='w', pady=10)
+    details = tk.Text(box, height=5, wrap='word')
+    details.pack(fill='x')
+    def show_code():
+        nonlocal addresses
+        addresses = current_addresses()
+        details.delete('1.0', 'end')
+        details.insert('end', '\n'.join(f'https://{ip}:8765' for ip in addresses) + '\nSertifika SHA-256: ' + fingerprint + '\n5 dakikalık tek kullanımlık kod: ' + bridge.code)
+        details.insert('end', '\nAndroid Studio emülatörü: https://10.0.2.2:8765')
+    show_code()
+    def renew():
+        with bridge.lock:
+            bridge.renew()
+        show_code()
+    ttk.Button(box, text='Yeni eşleştirme kodu', command=renew).pack(anchor='w', pady=8)
+    tree = ttk.Treeview(box, columns=('status', 'time', 'request'), show='tree headings')
+    tree.heading('#0', text='Tablet')
+    for col, label in [('status', 'Bağlantı'), ('time', 'Kalan dakika'), ('request', 'Talep / komut')]:
+        tree.heading(col, text=label)
+    tree.pack(fill='both', expand=True)
+    def decide(approved):
+        if tree.selection():
+            try:
+                bridge.decide(tree.selection()[0], approved)
+            except ValueError as error:
+                messagebox.showerror('Talep', str(error))
+    ttk.Button(box, text='Seçili talebi onayla', command=lambda: decide(True)).pack(side='left', pady=10)
+    ttk.Button(box, text='Reddet', command=lambda: decide(False)).pack(side='left', padx=10)
+    def parent_request():
+        if tree.selection():
+            try: bridge.parent_request(tree.selection()[0])
+            except ValueError as error: messagebox.showerror('Tablet isteği', str(error))
+    ttk.Button(box, text='Tablete açma isteği gönder', command=parent_request).pack(side='left', padx=10)
+    def command(action, minutes=0):
+        if tree.selection():
+            try: bridge.send_command(tree.selection()[0], action, minutes)
+            except ValueError as error: messagebox.showerror('Tablet komutu', str(error))
+    ttk.Button(box, text='Cihazı aç', command=lambda: command('open_device')).pack(side='left', padx=10)
+    ttk.Button(box, text='Mola / kilitle', command=lambda: command('pause_lock')).pack(side='left', padx=10)
+    ttk.Button(box, text='+15 dk hediye', command=lambda: command('gift_minutes', 15)).pack(side='left', padx=10)
+    def refresh():
+        with bridge.lock:
+            for device_id, d in bridge.devices.items():
+                values = ('Çevrimiçi' if time.time() - d['last_seen'] < 20 else 'Çevrimdışı', round(d['remaining_ms']/60000, 1), 'Komut bekliyor' if d['command'] else 'Açma talebi' if d['pending'] else '—')
+                if tree.exists(device_id):
+                    tree.item(device_id, values=values)
+                else:
+                    tree.insert('', 'end', iid=device_id, text=device_id[:8], values=values)
+        window.after(2000, refresh)
+    refresh()
+    window.mainloop()
+    server.shutdown()
+    server.server_close()
+
+
+if __name__ == '__main__':
+    main()

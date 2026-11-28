@@ -1,0 +1,78 @@
+package com.atlaskid.app;
+import org.junit.Test;
+import java.util.*;
+import static org.junit.Assert.*;
+import static com.atlaskid.app.ChildStateMachine.State.*;
+import static com.atlaskid.app.ChildStateMachine.Event.*;
+public class ManagedControlTest {
+ @Test public void appAllowBlockAndDailyLimit(){
+  assertFalse(PolicyDecisions.denies("APP_ALLOW",0,0,false,true));
+  assertTrue(PolicyDecisions.denies("APP_BLOCK",0,0,true,true));
+  assertTrue(PolicyDecisions.denies("APP_DAILY_LIMIT",0,60000,false,true));
+  assertFalse(PolicyDecisions.denies("APP_DAILY_LIMIT",59999,60000,true,true));
+  assertTrue(PolicyDecisions.denies("APP_DAILY_LIMIT",60000,60000,true,true));
+ }
+ @Test public void priorityAndDomainBoundary(){
+  assertTrue(PolicyDecisions.rank(100,true)>PolicyDecisions.rank(100,false));
+  assertTrue(PolicyDecisions.rank(101,false)>PolicyDecisions.rank(100,true));
+  assertTrue(PolicyDecisions.domainMatches("m.example.com","example.com"));
+  assertFalse(PolicyDecisions.domainMatches("evil-example.com","example.com"));
+  assertFalse(PolicyDecisions.domainMatches("example.com.evil.test","example.com"));
+ }
+ @Test public void overnightScheduleUsesStartingWeekday(){
+  Set<Integer> monday=new HashSet<>(Arrays.asList(1));
+  assertTrue(PolicyDecisions.window(21*60,7*60,23*60,1,monday));
+  assertTrue(PolicyDecisions.window(21*60,7*60,2*60,2,monday));
+  assertFalse(PolicyDecisions.window(21*60,7*60,7*60,2,monday));
+  assertFalse(PolicyDecisions.window(21*60,7*60,2*60,1,monday));
+  assertTrue(PolicyDecisions.window(0,0,1439,1,monday));
+ }
+ private static class FakePolicyDriver implements SessionPresentation.Driver {
+  final List<String> calls=new ArrayList<>();
+  public void applyPolicy(boolean locked){calls.add(locked?"suspend-and-kiosk":"allow-and-release-kiosk");}
+  public void showHome(){calls.add("home");}
+  public void showKiosk(){calls.add("atlaskid");}
+ }
+ @Test public void approveReleasesUiWithoutStoppingEngine(){
+  FakePolicyDriver d=new FakePolicyDriver();
+  ChildStateMachine.State approved=ChildStateMachine.next(APPROVAL_PENDING,APPROVE,true);
+  ChildStateMachine.State active=ChildStateMachine.next(approved,ACTIVATE,true);
+  SessionPresentation.apply(active.name(),d);
+  assertEquals(Arrays.asList("allow-and-release-kiosk","home"),d.calls);
+ }
+ @Test public void allLockedStatesReturnToAtlasKid(){
+  for(ChildStateMachine.State s:ChildStateMachine.State.values())if(s!=CHILD_ACTIVE){
+   FakePolicyDriver d=new FakePolicyDriver();SessionPresentation.apply(s.name(),d);
+   assertEquals(Arrays.asList("suspend-and-kiosk","atlaskid"),d.calls);
+  }
+ }
+ @Test public void failingPolicyNeverLaunchesHome(){
+  FakePolicyDriver d=new FakePolicyDriver(){public void applyPolicy(boolean locked){throw new SecurityException("Missing DO");}};
+  try{SessionPresentation.apply("CHILD_ACTIVE",d);fail();}catch(SecurityException expected){}
+  assertTrue(d.calls.isEmpty());
+ }
+ @Test public void rewardCannotUnlockParentLockOrNewBoot(){
+  assertEquals(APPROVED,ChildStateMachine.next(REWARD_PENDING,REWARD_APPROVE,true));
+  for(ChildStateMachine.State s:new ChildStateMachine.State[]{WAITING_FOR_PARENT,LOCKED_BY_PARENT,PAUSED_BY_PARENT,OFFLINE_LOCKED})assertEquals(s,ChildStateMachine.next(s,REWARD_APPROVE,true));
+  assertEquals(WAITING_FOR_PARENT,ChildStateMachine.next(CHILD_ACTIVE,BOOT,true));
+  assertEquals(APPROVAL_PENDING,ChildStateMachine.next(WAITING_FOR_PARENT,REQUEST,true));
+ }
+ @Test public void dnsRejectsMalformedPacket(){
+  for(int size=0;size<40;size++)try{new DnsPacket(new byte[100],size);fail();}catch(IllegalArgumentException expected){}
+ }
+ private byte[] query(){
+  byte[] q={0x45,0,0,57,0,0,0,0,64,17,0,0,10,88,0,1,10,88,0,2,0x12,0x34,0,53,0,37,0,0,1,2,1,0,0,1,0,0,0,0,0,0,7,'e','x','a','m','p','l','e',3,'c','o','m',0,0,1,0,1};return q;
+ }
+ @Test public void dnsBlockReplyPreservesQuestionAndTransaction(){
+  byte[] q=query();DnsPacket p=new DnsPacket(q,q.length);assertEquals("example.com",p.domain);
+  byte[] reply=p.response(p.error(3));assertEquals(1,reply[28]);assertEquals(2,reply[29]);assertEquals(3,reply[31]&15);
+  assertEquals(53,reply[21]&255);assertEquals(0x12,reply[22]&255);assertEquals(0x34,reply[23]&255);
+  assertEquals(2,reply[15]);assertEquals(1,reply[19]);
+ }
+ @Test public void dnsFragmentsAndCompressionRejected(){
+  byte[] q=query();q[6]=0x20;
+  try{new DnsPacket(q,q.length);fail();}catch(IllegalArgumentException expected){}
+  q=query();q[40]=(byte)0xc0;
+  try{new DnsPacket(q,q.length);fail();}catch(IllegalArgumentException expected){}
+ }
+}

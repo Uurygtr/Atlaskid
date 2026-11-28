@@ -1,0 +1,161 @@
+import hashlib
+import hmac
+import json
+import socket
+import time
+from pathlib import Path
+import pytest
+from parent_console.lan_bridge import Bridge, DATA, handler_for
+from parent_console.control_protocol import validate_request
+
+@pytest.fixture
+def session(tmp_path):
+    b=Bridge(tmp_path);pair=b.pair(b.code)
+    request={'deviceId':pair['device_id'],'profileId':'child1','requestId':'request1','nonce':'nonce1','bootId':'boot1','timestamp':int(time.time()*1000),'sessionType':'CHILD_SESSION'}
+    body={'remaining_ms':60000,'approved':False,'protocol':3,'boot_id':'boot1','approval_request':request}
+    b.sync(pair['token'],body)
+    yield b,pair,body
+    b.close()
+
+def test_signature_and_parent_approval(session):
+    b,p,body=session;b.decide(p['device_id'],True)
+    reply=b.sync(p['token'],body);payload=reply['command_payload']
+    assert hmac.compare_digest(reply['command_mac'],hmac.new(p['token'].encode(),payload.encode(),hashlib.sha256).hexdigest())
+    cmd=json.loads(payload)
+    assert cmd['nonce']=='nonce1' and cmd['bootId']=='boot1' and cmd['action']=='approve'
+    assert not b.devices[p['device_id']]['approved']
+
+def test_reconnect_same_command_not_new_grant(session):
+    b,p,body=session;b.decide(p['device_id'],True)
+    first=b.sync(p['token'],body)
+    assert b.sync(p['token'],body)==first
+    cmd=json.loads(first['command_payload']);body.update(ack=cmd['id'],command_result={'id':cmd['id'],'status':'SUCCESS','message':'Applied'})
+    assert b.sync(p['token'],body)['command_payload'] is None
+    with pytest.raises(ValueError):b.decide(p['device_id'],True)
+
+def test_new_boot_discards_old_approval(session):
+    b,p,body=session;b.decide(p['device_id'],True)
+    body.update(boot_id='boot2');body.pop('approval_request')
+    assert b.sync(p['token'],body)['command_payload'] is None
+    assert not b.devices[p['device_id']]['pending']
+
+def test_parent_deny_is_scoped(session):
+    b,p,body=session;b.decide(p['device_id'],False)
+    assert json.loads(b.sync(p['token'],body)['command_payload'])['action']=='reject'
+
+@pytest.mark.parametrize('field,value',[('deviceId','other'),('bootId','other'),('timestamp',1),('nonce',''),('sessionType','ADMIN')])
+def test_invalid_request_rejected(session,field,value):
+    b,p,body=session;body['approval_request'][field]=value
+    with pytest.raises(ValueError):b.sync(p['token'],body)
+
+def test_expired_command_no_longer_sent(session):
+    b,p,body=session;b.decide(p['device_id'],True)
+    b.devices[p['device_id']]['command']['expiresAt']=1;b.save()
+    assert b.sync(p['token'],body)['command_payload'] is None
+
+def test_ack_without_outcome_does_not_clear_command(session):
+    b,p,body=session;b.send_command(p['device_id'],'screen_lock')
+    body['ack']=b.devices[p['device_id']]['command']['id']
+    assert b.sync(p['token'],body)['command_payload'] is not None
+
+def test_protocol_downgrade_rejected(session):
+    b,p,body=session;body['protocol']=2
+    with pytest.raises(ValueError):b.sync(p['token'],body)
+
+def test_network_and_production_store_guard():
+    with pytest.raises(AssertionError):socket.socket().connect(('192.168.1.18',8765))
+    with pytest.raises(AssertionError):Bridge(DATA)
+
+def test_device_error_visible_not_success(session):
+    b,p,body=session;b.send_command(p['device_id'],'limit_apps');cmd=b.devices[p['device_id']]['command']
+    body.update(ack=cmd['id'],command_result={'id':cmd['id'],'status':'DEVICE_OWNER_REQUIRED','message':'Provisioning required'})
+    b.sync(p['token'],body)
+    assert b.devices[p['device_id']]['last_result']['status']=='DEVICE_OWNER_REQUIRED'
+
+def test_task_api_grade_and_reward_once(session):
+    b,p,body=session
+    data={'bootId':'boot1','profileId':'child1','taskId':'math-5'}
+    attempt=b.task_api(p['token'],'/attempts',data)
+    assert all('expected' not in q for q in attempt['questions'])
+    questions=json.loads(b.rewards.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+    answers={q['id']:q['expected'] for q in questions}
+    submit={**data,'attemptId':attempt['attemptId'],'answers':answers}
+    assert b.task_api(p['token'],'/attempts/submit',submit)['status']=='PENDING_PARENT'
+    assert b.rewards.grant(p['device_id']) is None
+    b.review_attempt(p['device_id'],attempt['attemptId'],True)
+    with pytest.raises(ValueError):b.review_attempt(p['device_id'],attempt['attemptId'],True)
+    cmd=json.loads(b.sync(p['token'],body)['command_payload'])
+    assert cmd['minutes']==10 and cmd['action']=='reward_grant'
+    body.update(ack=cmd['id'],command_result={'id':cmd['id'],'status':'SUCCESS','message':'Reward persisted'})
+    assert b.sync(p['token'],body)['command_payload'] is None
+    b.task_api(p['token'],'/attempts/submit',submit)
+    assert b.rewards.grant(p['device_id']) is None
+    assert b.rewards.progress(p['device_id'])=={'completed':1,'minutes_earned':10}
+
+def test_wrong_answers_cannot_be_parent_rewarded(session):
+    b,p,body=session;data={'bootId':'boot1','profileId':'child1','taskId':'math-5'}
+    a=b.task_api(p['token'],'/attempts',data)
+    result=b.task_api(p['token'],'/attempts/submit',{**data,'attemptId':a['attemptId'],'answers':{str(i):'wrong' for i in range(5)}})
+    assert result['status']=='RETRY_REQUIRED'
+    with pytest.raises(ValueError):b.review_attempt(p['device_id'],a['attemptId'],True)
+
+def test_tablet_cannot_mint_time_in_telemetry(session):
+    b,p,body=session;body['remaining_ms']=120000
+    with pytest.raises(ValueError):b.sync(p['token'],body)
+    assert b.devices[p['device_id']]['remaining_ms']==60000
+
+def test_reward_remains_unique_across_server_restart(session):
+    b,p,body=session
+    a=b.task_api(p['token'],'/attempts',{'bootId':'boot1','profileId':'child1','taskId':'reading'})
+    b.task_api(p['token'],'/attempts/submit',{'bootId':'boot1','attemptId':a['attemptId'],'answers':{'declaration':'read'}})
+    b.review_attempt(p['device_id'],a['attemptId'],True)
+    grant=b.rewards.grant(p['device_id']);b.close()
+    reopened=Bridge(b.folder)
+    try:
+        assert reopened.rewards.grant(p['device_id'])==grant
+        with pytest.raises(ValueError):reopened.review_attempt(p['device_id'],a['attemptId'],True)
+    finally:reopened.close()
+
+def test_http_handlers_in_process_without_socket(session):
+    import io
+    from unittest.mock import Mock
+    b,p,body=session
+    handler=handler_for(b).__new__(handler_for(b))
+    handler.connection=Mock();handler.path='/tasks'
+    raw=json.dumps({'bootId':'boot1'}).encode()
+    handler.headers={'Content-Length':str(len(raw)),'Authorization':'Bearer '+p['token']}
+    handler.rfile=io.BytesIO(raw);handler.wfile=io.BytesIO()
+    handler.send_response=Mock();handler.send_header=Mock();handler.end_headers=Mock()
+    handler.do_POST()
+    handler.send_response.assert_called_once_with(200)
+    assert len(json.loads(handler.wfile.getvalue())['tasks'])==3
+    handler.send_response.reset_mock();handler.rfile=io.BytesIO(raw);handler.wfile=io.BytesIO();handler.headers['Authorization']='Bearer invalid'
+    handler.do_POST();handler.send_response.assert_called_once_with(401)
+
+def test_committed_reward_receipt_survives_tablet_reboot(session):
+    b,p,body=session
+    a=b.task_api(p['token'],'/attempts',{'bootId':'boot1','profileId':'child1','taskId':'reading'})
+    b.task_api(p['token'],'/attempts/submit',{'bootId':'boot1','attemptId':a['attemptId'],'answers':{'declaration':'read'}})
+    b.review_attempt(p['device_id'],a['attemptId'],True)
+    cmd=json.loads(b.sync(p['token'],body)['command_payload'])
+    body.pop('approval_request')
+    body.update(boot_id='boot2',remaining_ms=960000,approved=False,ack=cmd['id'],command_result={'id':cmd['id'],'status':'SUCCESS','message':'Persisted before reboot'})
+    assert b.sync(p['token'],body)['command_payload'] is None
+    assert b.rewards.grant(p['device_id']) is None
+    assert b.devices[p['device_id']]['remaining_ms']==960000
+    assert not b.devices[p['device_id']]['approved']
+    assert b.sync(p['token'],body)['command_payload'] is None
+
+def test_listener_uses_exclusive_windows_binding(monkeypatch):
+    from unittest.mock import Mock
+    from parent_console.lan_bridge import ExclusiveHTTPServer
+    from http.server import ThreadingHTTPServer
+    parent_bind=Mock()
+    monkeypatch.setattr(ThreadingHTTPServer,'server_bind',parent_bind)
+    server=ExclusiveHTTPServer.__new__(ExclusiveHTTPServer)
+    server.socket=Mock()
+    server.server_bind()
+    assert not server.allow_reuse_address and not server.allow_reuse_port
+    if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
+        server.socket.setsockopt.assert_called_once_with(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+    parent_bind.assert_called_once_with()

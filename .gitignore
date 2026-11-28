@@ -12,6 +12,8 @@ htmlcov/
 .env.*
 !.env.example
 .idea/
+.idea.old/
+*.iml.old
 .vscode/
 *.log
 
@@ -29,6 +31,16 @@ build/
 *.aab
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+android_app/app/src/main/res/font/comic_sans*.ttf
 
 # Local test artifacts
 work/
+
+# Private local family settings
+data/
+
+.venv-lan/

@@ -10,6 +10,8 @@ class MockDevice:
         self._validate(seconds)
         self.remaining = float(seconds)
         self.locked = True
+        self.powered = True
+        self.running_apps = ["Örnek oyun", "Örnek video uygulaması"]
         self.internet = True
         self.events = []
         self._clock = clock
@@ -42,6 +44,9 @@ class MockDevice:
 
     def unlock(self):
         self.tick()
+        if not self.powered:
+            self._record("Açma reddedildi: simüle tablet kapalı.")
+            return False
         if self.remaining <= 0:
             self._record("Açma reddedildi: süre yok.")
             return False
@@ -63,6 +68,20 @@ class MockDevice:
         if self.internet != enabled:
             self.internet = enabled
             self._record("İnternet simülasyonu: " + ("açık" if enabled else "kapalı"))
+
+    def stop_apps(self):
+        self.lock()
+        self.running_apps.clear()
+        self._record("Simülasyon: tüm uygulamalar sonlandırıldı; cihaz kilitlendi.")
+
+    def shutdown(self):
+        self.stop_apps()
+        self.powered = False
+        self._record("Simülasyon: tablet kapatıldı.")
+
+    def power_on(self):
+        self.powered = True
+        self._record("Simülasyon: tablet başlatıldı; cihaz kilitli.")
 
     def snapshot(self):
         self.tick()

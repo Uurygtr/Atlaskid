@@ -13,7 +13,7 @@ from parent_console.__main__ import Console
 
 
 @contextlib.contextmanager
-def test_directory():
+def simulation_directory():
     # Keep test artifacts inside the project; do not delete files.
     folder = Path(__file__).resolve().parents[1] / "work" / "tests" / uuid.uuid4().hex
     folder.mkdir(parents=True)
@@ -80,7 +80,7 @@ class DeviceTests(unittest.TestCase):
 
 class ConsoleTests(unittest.TestCase):
     def test_commands_validation_and_json_log(self):
-        with test_directory() as folder:
+        with simulation_directory() as folder:
             log = Path(folder) / "events.log"
             device = MockDevice(clock=lambda: 0)
             console = Console(device, log)
@@ -97,7 +97,7 @@ class ConsoleTests(unittest.TestCase):
             self.assertIn("Bilinmeyen komut", output.getvalue())
 
     def test_log_failure_keeps_events_in_memory(self):
-        with test_directory() as folder:
+        with simulation_directory() as folder:
             console = Console(MockDevice(), Path(folder))
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 console.onecmd("unlock")
@@ -106,7 +106,7 @@ class ConsoleTests(unittest.TestCase):
             self.assertIn("bellekte", output.getvalue())
 
     def test_real_process_expires_while_waiting_for_input(self):
-        with test_directory() as folder:
+        with simulation_directory() as folder:
             log = Path(folder) / "events.log"
             process = subprocess.Popen([sys.executable, "-m", "parent_console", "--minutes", "0.001", "--log", str(log)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "cp1252"})
             try:
