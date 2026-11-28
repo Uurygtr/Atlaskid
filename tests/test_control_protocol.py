@@ -52,6 +52,11 @@ def test_expired_command_no_longer_sent(session):
     b,p,body=session;b.decide(p['device_id'],True)
     b.devices[p['device_id']]['command']['expiresAt']=1;b.save()
     assert b.sync(p['token'],body)['command_payload'] is None
+    assert b.devices[p['device_id']]['pending'] is True
+    b.decide(p['device_id'],False)
+    replacement = json.loads(b.sync(p['token'],body)['command_payload'])
+    assert replacement['action'] == 'reject'
+    assert replacement['requestId'] == body['approval_request']['requestId']
 
 def test_ack_without_outcome_does_not_clear_command(session):
     b,p,body=session;b.send_command(p['device_id'],'screen_lock')

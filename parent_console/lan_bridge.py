@@ -126,6 +126,14 @@ class Bridge:
                 if cmd and cmd.get('expiresAt',0)<int(time.time()*1000):
                     device['last_result']={'id':cmd['id'],'status':'ERROR','message':'Komutun süresi doldu.'}
                     device['command']=None
+                    # The tablet still presents this valid challenge, so the expired
+                    # response was not acknowledged. Allow the parent to decide again;
+                    # a fresh envelope has a new sequence and expiry.
+                    if (cmd.get('action') in ('approve', 'reject') and checked_request
+                            and cmd.get('requestId') == checked_request['requestId']):
+                        request_id = checked_request['requestId']
+                        device['consumed_requests'] = [x for x in device.get('consumed_requests', []) if x != request_id]
+                        device.update(approval_request=checked_request, request=request_id, pending=True)
                 if result and device.get('command') and result['id']==device['command']['id']:
                     device['last_result']=result
                     if device['command']['action']=='reward_grant' and result['status']=='SUCCESS':
