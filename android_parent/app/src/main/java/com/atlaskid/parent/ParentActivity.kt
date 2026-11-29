@@ -3,83 +3,111 @@ package com.atlaskid.parent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private val Violet=Color(0xFF6952B6)
-private val Cream=Color(0xFFF8F6FC)
-class ParentActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val client=ParentClient(this);setContent{ParentApp(client)}}}
-
-@Composable private fun ParentApp(client:ParentClient){
- val dark=isSystemInDarkTheme();val colors=if(dark)darkColorScheme(primary=Color(0xFFC6B8FF),surface=Color(0xFF242036),background=Color(0xFF171425)) else lightColorScheme(primary=Violet,surface=Color.White,background=Cream)
- MaterialTheme(colorScheme=colors){ Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){ParentScreen(client)} }
+private object Atlas {
+ val light=lightColorScheme(primary=Color(0xFF5447A6),onPrimary=Color.White,primaryContainer=Color(0xFFE8E4FF),onPrimaryContainer=Color(0xFF271D68),background=Color(0xFFF7F6FA),onBackground=Color(0xFF211F2B),surface=Color.White,onSurface=Color(0xFF211F2B),surfaceVariant=Color(0xFFEFEDF5),onSurfaceVariant=Color(0xFF514E60),outline=Color(0xFF797586))
+ val dark=darkColorScheme(primary=Color(0xFFC9C0FF),onPrimary=Color(0xFF2F256E),primaryContainer=Color(0xFF413780),onPrimaryContainer=Color(0xFFE8E4FF),background=Color(0xFF15141C),onBackground=Color(0xFFE8E6F0),surface=Color(0xFF201E29),onSurface=Color(0xFFE8E6F0),surfaceVariant=Color(0xFF302E3B),onSurfaceVariant=Color(0xFFCAC5D7),outline=Color(0xFF9892A6))
+ val radius=20.dp
 }
+class ParentActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val client=ParentClient(this);setContent{
+ val dark=isSystemInDarkTheme();val palette=if(dark)Atlas.dark else Atlas.light
+ SideEffect { window.statusBarColor=palette.background.toArgb();window.navigationBarColor=palette.background.toArgb();WindowCompat.getInsetsController(window,window.decorView).apply { isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark } }
+ MaterialTheme(colorScheme=palette){Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){ParentScreen(client)}}
+}}}
+private enum class Page { HOME, TIME, LEARN, SETTINGS }
 @Composable private fun ParentScreen(client:ParentClient){
- val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var error by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
- var devices by remember{mutableStateOf(org.json.JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember{mutableStateOf(org.json.JSONArray())}
- fun launch(action:suspend ()->Unit){scope.launch{busy=true;error="";try{action()}catch(e:Exception){error=e.message?:"Bağlantı kurulamadı"}finally{busy=false}}}
+ val english=LocalConfiguration.current.locales[0].language!="tr"
+ fun tr(t:String,e:String)=if(english)e else t
+ val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
+ var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember{mutableStateOf(JSONArray())}
+ fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
  suspend fun refresh(){val result=withContext(Dispatchers.IO){client.request("/parent/devices")};devices=result.getJSONArray("devices");if(device.isEmpty()&&devices.length()>0)device=devices.getJSONObject(0).getString("id")}
- LaunchedEffect(paired){if(paired)try{refresh()}catch(e:Exception){error=e.message?:"Bağlantı kurulamadı"}}
- Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=22.dp,vertical=28.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-  Text("ATLASKID",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
-  Text(if(paired)"Ailenin alanı" else "Birlikte başlayalım",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
-  Text(if(paired)"Bağlı cihazları ve öğrenme zamanını yönet." else "Windows ebeveyn panelinde oluşturduğun güvenli eşleştirme bilgilerini gir.",color=MaterialTheme.colorScheme.onSurfaceVariant)
-  if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
-  if(!paired){
-   Card(shape=RoundedCornerShape(26.dp)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-    Text("Güvenli eşleştirme",fontWeight=FontWeight.Bold,fontSize=20.sp)
-    OutlinedTextField(address,{address=it},label={Text("HTTPS adresi")},singleLine=true,modifier=Modifier.fillMaxWidth())
-    OutlinedTextField(pin,{pin=it},label={Text("Sertifika SHA-256")},modifier=Modifier.fillMaxWidth())
-    OutlinedTextField(code,{code=it},label={Text("Tek kullanımlık ebeveyn kodu")},singleLine=true,modifier=Modifier.fillMaxWidth())
-    Button(enabled=!busy&&address.isNotBlank()&&pin.isNotBlank()&&code.isNotBlank(),onClick={launch{withContext(Dispatchers.IO){client.pair(address,pin,code)};paired=true}},modifier=Modifier.fillMaxWidth()){Text("Eşleştir")}
-   }}
-  }else{
-   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(enabled=!busy,onClick={launch{refresh()}},modifier=Modifier.weight(1f)){Text("Yenile")};OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.revoke()};paired=false;devices=org.json.JSONArray();device=""}},modifier=Modifier.weight(1f)){Text("Eşleşmeyi kaldır")}}
-   if(devices.length()==0)Text("Henüz eşleştirilmiş tablet yok.")
+ LaunchedEffect(paired){if(paired)try{refresh()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}}
+ val tabs=listOf(Triple(Page.HOME,tr("Aile","Family"),Icons.Outlined.Home),Triple(Page.TIME,tr("Süre","Time"),Icons.Outlined.Schedule),Triple(Page.LEARN,tr("Akademi","Academy"),Icons.Outlined.School),Triple(Page.SETTINGS,tr("Ayarlar","Settings"),Icons.Outlined.Settings))
+ Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={if(paired)NavigationBar(containerColor=MaterialTheme.colorScheme.surface){tabs.forEach{(p,label,icon)->NavigationBarItem(selected=page==p,onClick={page=p},icon={Icon(icon,contentDescription=null)},label={Text(label,maxLines=1)},alwaysShowLabel=true)}}}){inner->
+ Column(Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(horizontal=24.dp,vertical=24.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
+ Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+  Column { Text("ATLASKID / FAMILY",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary,letterSpacing=1.6.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.height(8.dp));Text(if(!paired)tr("Birlikte başlayalım","Let's get started") else when(page){Page.HOME->tr("Ailenin alanı","Your family");Page.TIME->tr("Ekran zamanı","Screen time");Page.LEARN->tr("Akademi","Academy");Page.SETTINGS->tr("Ayarlar","Settings")},style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold) }
+  if(busy)CircularProgressIndicator(Modifier.size(24.dp),strokeWidth=2.dp)
+ }
+ if(message.isNotEmpty())Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp)){Text(message,Modifier.fillMaxWidth().padding(14.dp),style=MaterialTheme.typography.bodyMedium)}
+ if(!paired){
+  Text(tr("Ailenin alanını güvenli bir şekilde bağla.","Securely connect your family space."),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+  Panel { Section(tr("Güvenli eşleştirme","Secure pairing"),tr("Windows panelinde oluşturulan bilgileri kullan.","Use the details from the Windows panel."))
+   OutlinedTextField(address,{address=it},label={Text(tr("HTTPS adresi","HTTPS address"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+   OutlinedTextField(pin,{pin=it},label={Text(tr("Sertifika SHA-256","Certificate SHA-256"))},modifier=Modifier.fillMaxWidth())
+   OutlinedTextField(code,{code=it},label={Text(tr("Tek kullanımlık ebeveyn kodu","One-time parent code"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+   Button(enabled=!busy&&address.isNotBlank()&&pin.isNotBlank()&&code.isNotBlank(),onClick={launch{withContext(Dispatchers.IO){client.pair(address,pin,code)};paired=true}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Güvenle bağlan","Connect securely"))}
+  }
+ } else when(page){
+  Page.HOME->{
+   Text(tr("Önemli olan her şey, bir bakışta.","Everything that matters, at a glance."),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(tr("CİHAZLAR","DEVICES"),style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp);TextButton(enabled=!busy,onClick={launch{refresh()}}){Text(tr("Yenile","Refresh"))}}
+   if(devices.length()==0)Panel {Text(tr("Henüz tablet yok","No tablet yet"),style=MaterialTheme.typography.titleMedium);Text(tr("Eşleşmiş tablet göründüğünde durumu burada yer alır.","A paired tablet will appear here."),color=MaterialTheme.colorScheme.onSurfaceVariant)}
    for(i in 0 until devices.length()){
     val d=devices.getJSONObject(i);val id=d.getString("id");val seen=d.optDouble("last_seen",0.0);val online=seen>0&&System.currentTimeMillis()/1000.0-seen in 0.0..20.0
-    Card(onClick={device=id},shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=if(device==id)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)){
-     Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
-      Text(if(online)"●  Çevrimiçi" else "○  Çevrimdışı · son rapor",fontWeight=FontWeight.Bold)
-      Text("Tablet · "+id.takeLast(6));Text("Durum: "+d.optString("state","Bilinmiyor"));Text("Kalan: "+if(d.has("remaining_ms")&&!d.isNull("remaining_ms"))"${d.optLong("remaining_ms")/60000} dk" else "Bilinmiyor")
-      Text(if(d.optBoolean("pending"))"Ebeveyn onayı bekleniyor" else "Bekleyen istek yok")
+    Surface(onClick={device=id},shape=RoundedCornerShape(Atlas.radius),color=if(device==id)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth()){
+     Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(tr("Tablet","Tablet")+" · "+id.takeLast(6),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold);Text(if(online)tr("Çevrimiçi","Online") else tr("Çevrimdışı","Offline"),style=MaterialTheme.typography.labelMedium)}
+      Text(if(d.has("remaining_ms")&&!d.isNull("remaining_ms"))"${d.optLong("remaining_ms")/60000} "+tr("dk kaldı","min remaining") else tr("Süre bilgisi yok","Time unavailable"),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.SemiBold)
+      Text(if(d.optBoolean("pending"))tr("Ebeveyn onayı bekleniyor","Parent approval requested") else tr("Bekleyen istek yok","No pending requests"),style=MaterialTheme.typography.bodyMedium)
+      Text(tr("Durum: ","Status: ")+d.optString("state",tr("Bilinmiyor","Unknown")),style=MaterialTheme.typography.bodySmall)
      }
     }
    }
-   if(device.isNotEmpty()){
-    Card(shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-     Text("Oturum",fontWeight=FontWeight.Bold,fontSize=20.sp)
-     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true))};refresh()}},modifier=Modifier.weight(1f)){Text("Onayla")};OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f)){Text("Reddet")}}
-     OutlinedTextField(minutes,{minutes=it.filter(Char::isDigit).take(4)},label={Text("Süre (dakika)")},singleLine=true,modifier=Modifier.fillMaxWidth())
-     Button(enabled=!busy&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};error="Komut tablete iletilmek üzere sıraya alındı."}},modifier=Modifier.fillMaxWidth()){Text("Süreyi belirle")}
-     OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))}}},modifier=Modifier.fillMaxWidth()){Text("Oturumu durdur")}
-     Text("Komut sonucu tablette ayrıca doğrulanmalıdır.",style=MaterialTheme.typography.bodySmall)
-    }}
-    Card(shape=RoundedCornerShape(24.dp)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-     Text("Öğrenme ve ödül",fontWeight=FontWeight.Bold,fontSize=20.sp)
-     OutlinedButton(enabled=!busy,onClick={launch{val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks")}},modifier=Modifier.fillMaxWidth()){Text("Görevleri yükle")}
-     for(i in 0 until tasks.length()){val t=tasks.getJSONObject(i);Text("${t.optString("title")} · ${t.optInt("minutes")} dk")}
-     OutlinedTextField(title,{title=it},label={Text("Yeni okuma görevi")},modifier=Modifier.fillMaxWidth())
-     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedTextField(reward,{reward=it.filter(Char::isDigit).take(3)},label={Text("Ödül dk")},modifier=Modifier.weight(1f));OutlinedTextField(daily,{daily=it.filter(Char::isDigit).take(2)},label={Text("Günlük sınır")},modifier=Modifier.weight(1f))}
-     Button(enabled=!busy&&title.isNotBlank()&&reward.toIntOrNull() in 1..120&&daily.toIntOrNull() in 1..20,onClick={launch{val task=JSONObject().put("id",UUID.randomUUID().toString()).put("title",title).put("category","okuma").put("minutes",reward.toInt()).put("maxRewardsPerDay",daily.toInt()).put("validation","parent");withContext(Dispatchers.IO){client.request("/parent/task/save",JSONObject().put("deviceId",device).put("task",task))};title=""}},modifier=Modifier.fillMaxWidth()){Text("Görevi kaydet")}
-    }}
+   if(device.isNotEmpty())FilledTonalButton(onClick={page=Page.TIME},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu yönet","Manage session"))}
+  }
+  Page.TIME->{
+   if(device.isEmpty())Text(tr("Önce Aile sekmesinden bir tablet seç.","Select a tablet on the Family tab first.")) else Panel {
+    Section(tr("İstekler ve oturum","Requests and session"),tr("İşlemler seçili tablete gönderilir.","Actions apply to the selected tablet."))
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Onayla","Approve"))};OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Reddet","Reject"))}}
+    HorizontalDivider();OutlinedTextField(minutes,{minutes=it.filter(Char::isDigit).take(4)},label={Text(tr("Süre (dakika)","Duration (minutes)"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+    Button(enabled=!busy&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};message=tr("Komut sıraya alındı. Sonucu tablette doğrula.","Command queued. Verify the result on the tablet.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Süreyi belirle","Set duration"))}
+    OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))};message=tr("Komut sıraya alındı.","Command queued.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu durdur","End session"))}
    }
   }
+  Page.LEARN->{
+   if(device.isEmpty())Text(tr("Önce Aile sekmesinden bir tablet seç.","Select a tablet on the Family tab first.")) else Panel {
+    Section(tr("Öğrenme ve ödül","Learning and rewards"),tr("Etkinlikleri ve kazanılacak süreyi belirle.","Set activities and time rewards."))
+    OutlinedButton(enabled=!busy,onClick={launch{val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Görevleri yükle","Load activities"))}
+    for(i in 0 until tasks.length()){val t=tasks.getJSONObject(i);Text("${t.optString("title")} · ${t.optInt("minutes")} "+tr("dk","min"))}
+    HorizontalDivider();OutlinedTextField(title,{title=it},label={Text(tr("Yeni okuma görevi","New reading activity"))},modifier=Modifier.fillMaxWidth())
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedTextField(reward,{reward=it.filter(Char::isDigit).take(3)},label={Text(tr("Ödül dk","Reward min"))},modifier=Modifier.weight(1f));OutlinedTextField(daily,{daily=it.filter(Char::isDigit).take(2)},label={Text(tr("Günlük sınır","Daily limit"))},modifier=Modifier.weight(1f))}
+    Button(enabled=!busy&&title.isNotBlank()&&reward.toIntOrNull() in 1..120&&daily.toIntOrNull() in 1..20,onClick={launch{val task=JSONObject().put("id",UUID.randomUUID().toString()).put("title",title).put("category","okuma").put("minutes",reward.toInt()).put("maxRewardsPerDay",daily.toInt()).put("validation","parent");withContext(Dispatchers.IO){client.request("/parent/task/save",JSONObject().put("deviceId",device).put("task",task))};title="";message=tr("Görev kaydedildi.","Activity saved.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Görevi kaydet","Save activity"))}
+   }
+  }
+  Page.SETTINGS->{Panel {Section(tr("Bağlantı","Connection"),tr("Ebeveyn cihazının güvenli eşleşmesi.","This parent's secure connection."));OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.revoke()};paired=false;devices=JSONArray();device="";page=Page.HOME}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Eşleşmeyi kaldır","Remove pairing"))}}}
+ }
+ }
  }
 }
+@Composable private fun Panel(content:@Composable ColumnScope.()->Unit){Surface(shape=RoundedCornerShape(Atlas.radius),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp),content=content)}}
+@Composable private fun Section(title:String,description:String){Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold);Text(description,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)}}

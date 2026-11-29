@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Atlas design work in progress
+- Restructure Android Parent with family, screen time, Academy and settings navigation while retaining existing API operations. Add semantic light/dark palettes and Turkish/English UI labels.
+- Redesign Child Academy and active-time compositions, improve dark text contrast, add a Windows navigation rail to existing actions, and update uncompiled SwiftUI layouts.
+- This is a partial design preview, not 0.6.0-alpha acceptance. Windows dark mode, most requested screens, full localization and visual evidence remain incomplete.
+
 ### Product delivery preview — not 0.6.0 acceptance
 - Install Android Child 0.5.13-alpha on the physical tablet without data removal; waiting screen and Academy theme updated. Existing server received its version.
 - Add parent-specific HTTPS pairing and authenticated management API; build Android Parent 0.1.0-dev and test it with an isolated HTTPS family fixture.

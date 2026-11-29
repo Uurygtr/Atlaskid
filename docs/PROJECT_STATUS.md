@@ -102,3 +102,8 @@ Source and development tablet at that time: 0.5.1-alpha, versionCode 7. Device O
 ## Product delivery preview — 0.5.13 / 0.1.0-dev
 
 Physical Child debug update and existing-server communication verified. Android Parent and parent API validated against an isolated emulator fixture; Windows preview startup passed. iOS source is uncompiled. Full physical kiosk/recovery lifecycle, packaged server physical pairing and full visual redesign remain outstanding. 0.6.0-alpha is not accepted. See release-manifest.json and CHANGELOG.md.
+
+
+## Atlas design work in progress
+
+Design branch from 5a08f3b. Android parent and child preview APKs built; parent installed on its emulator, child installed on a separate emulator. Windows preview package startup tested in an isolated profile. SwiftUI has not been built. Screenshots cover only unpaired parent and offline child Academy. Full redesign, dark mode coverage, localized screens and visual acceptance are outstanding. 0.6.0-alpha remains unaccepted.

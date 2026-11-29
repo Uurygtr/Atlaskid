@@ -75,18 +75,20 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   }
  }
  Column(verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Surface(color=MaterialTheme.colorScheme.primaryContainer,contentColor=MaterialTheme.colorScheme.onPrimaryContainer,shape=RoundedCornerShape(32.dp)){
-   Column(Modifier.fillMaxWidth().padding(24.dp)){
-    Text("ÖĞRENME YOLCULUĞUN",style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp)
-    Spacer(Modifier.height(10.dp))
-    Text("AtlasKid Akademi",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
-    Text(if(preview)"Test görünümü · süren değişmez." else if(fromWaiting)"Öğrenmeye başlayabilirsin." else "Süren tamamlandı.",fontSize=22.sp)
-    Spacer(Modifier.height(8.dp))
-    Text("Öğren, keşfet ve yeni süre kazan.",style=MaterialTheme.typography.bodyLarge)
-    if(progress.has("completed"))Text("Tamamlanan: ${progress.optInt("completed")} etkinlik  ·  Kazanılan: ${progress.optInt("minutes_earned")} dk",fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
+  if(preview || fromWaiting)TextButton(onClick=onExitPreview){Icon(Icons.Outlined.ArrowBack,contentDescription=null);Spacer(Modifier.width(6.dp));Text(if(preview)"Test görünümünü kapat" else "Geri dön")}
+  Column(Modifier.fillMaxWidth().padding(horizontal=4.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+   Text("ATLAS / AKADEMİ",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,letterSpacing=1.6.sp,fontWeight=FontWeight.Bold)
+   Text("Merakın seni nereye götürecek?",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
+   Text(if(preview)"Test görünümü · süren değişmez." else if(fromWaiting)"Bir etkinlik seç, kendi hızında öğren." else "Bir mola ver ve yeni şeyler keşfet.",style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+  }
+  Surface(color=MaterialTheme.colorScheme.primaryContainer,contentColor=MaterialTheme.colorScheme.onPrimaryContainer,shape=RoundedCornerShape(24.dp)) {
+   Column(Modifier.fillMaxWidth().padding(22.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Text("ÖĞRENME YOLCULUĞUN",style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp,fontWeight=FontWeight.Bold)
+    Text(if(progress.has("completed"))"${progress.optInt("completed")} etkinlik tamamlandı" else "Küçük adımlar, büyük keşifler",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+    Text(if(progress.has("minutes_earned"))"${progress.optInt("minutes_earned")} dakika kazanıldı" else "Öğrenerek yeni süre kazanabilirsin.",style=MaterialTheme.typography.bodyMedium)
    }
   }
-  if(preview || fromWaiting)TextButton(onClick=onExitPreview){Text(if(preview)"Test görünümünü kapat" else "Geri dön")}
+  Text("BUGÜNKÜ ETKİNLİKLER",style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=6.dp))
   if(feedback.isNotEmpty())Text(feedback,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
   if(explanations.isNotEmpty())Text(explanations,fontSize=15.sp,lineHeight=22.sp)
   if(status=="PENDING_PARENT")Text("Çalışman ulaştı. Ebeveyninin incelemesi bekleniyor.",fontSize=18.sp)
@@ -102,7 +104,12 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
       attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
-     Column{Text(task.getString("title"),fontSize=22.sp);Text("${if(task.optString("validation")=="automatic") "Cevapların doğrulanınca" else "Ebeveyn onayıyla"} ${task.getInt("minutes")} dakika")}
+     Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+      Icon(if(task.optString("category")=="okuma") Icons.Outlined.MenuBook else Icons.Outlined.Calculate,contentDescription=null,modifier=Modifier.size(28.dp))
+      Spacer(Modifier.width(18.dp))
+      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(task.getString("title"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold);Text("${if(task.optString("validation")=="automatic") "Doğrulanınca" else "Ebeveyn onayıyla"} · ${task.getInt("minutes")} dk",style=MaterialTheme.typography.bodyMedium)}
+      Icon(Icons.Outlined.ArrowForward,contentDescription=null)
+     }
     }
    }
   }

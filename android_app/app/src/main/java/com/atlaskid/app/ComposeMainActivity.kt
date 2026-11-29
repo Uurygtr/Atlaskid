@@ -127,9 +127,10 @@ private fun AtlaskidTheme(content: @Composable () -> Unit) {
     }
     MaterialTheme(
         colorScheme = if (isSystemInDarkTheme()) AtlasDesign.dark else AtlasDesign.light,
-        typography = comicTypography,
-        content = content
-    )
+        typography = comicTypography
+    ) {
+        Surface(color=MaterialTheme.colorScheme.background,contentColor=MaterialTheme.colorScheme.onBackground,content=content)
+    }
 }
 
 @Composable
@@ -250,12 +251,12 @@ private fun FirstRunSetup(onComplete: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlobeMascot(Modifier.size(62.dp))
             Column(Modifier.padding(start = 12.dp)) {
-                Text("AtlasKid", color = Navy, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-                Text("Aile kurulumu", color = Secondary, fontSize = 14.sp)
+                Text("AtlasKid", color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                Text("Aile kurulumu", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             }
         }
-        Text("Hoş geldiniz!", color = Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("Başlamadan önce ebeveyn bilgilerini ve güvenlik şifresini oluşturalım.", color = Secondary, fontSize = 15.sp)
+        Text("Hoş geldiniz!", color = MaterialTheme.colorScheme.onBackground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Başlamadan önce ebeveyn bilgilerini ve güvenlik şifresini oluşturalım.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
         OutlinedTextField(parentName, { parentName = it; error = null }, label = { Text("Ebeveyn adı") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(childName, { childName = it; error = null }, label = { Text("Çocuğun adı") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(age, { age = it.filter(Char::isDigit); error = null }, label = { Text("Çocuğun yaşı") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
@@ -326,26 +327,16 @@ private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onAcademy: (
 
 @Composable
 private fun ActiveTimerContent(remainingMs: Long) {
+    val palette=MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = SkyBlue,
-            modifier = Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(28.dp))
-        ) {
-            Column(
-                Modifier.background(Brush.linearGradient(listOf(SkyBlue, SoftLavender))).padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("Bugünün ekran molası", color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                TimerRing((remainingMs / 1000L).toInt())
-                Text("Süren açık. Uygulama arka planda da saymaya devam eder.", color = Secondary, fontSize = 14.sp, textAlign = TextAlign.Center)
-            }
-        }
-        Surface(shape = RoundedCornerShape(20.dp), color = Mint, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Color(0xFF40765B), modifier = Modifier.size(23.dp))
-                Spacer(Modifier.width(9.dp))
-                Text("Harika gidiyorsun! Süren bitene kadar keyfini çıkar.", color = Color(0xFF40765B), fontSize = 15.sp)
+        Text("ZAMAN SENİN",style=MaterialTheme.typography.labelMedium,letterSpacing=1.5.sp,color=palette.primary,fontWeight=FontWeight.Bold)
+        Text("Keyifli bir mola",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold,color=palette.onBackground)
+        Text("Süre, AtlasKid arka plandayken de devam eder.",style=MaterialTheme.typography.bodyLarge,color=palette.onSurfaceVariant)
+        Surface(shape=RoundedCornerShape(24.dp),color=palette.primaryContainer,contentColor=palette.onPrimaryContainer,modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("KALAN SÜREN",style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp)
+                TimerRing((remainingMs / 1000L).toInt(),palette.onPrimaryContainer)
+                Text("Süren dolduğunda sana haber vereceğiz.",style=MaterialTheme.typography.bodyMedium,textAlign=TextAlign.Center)
             }
         }
     }
@@ -389,7 +380,7 @@ private fun ParentSettingsDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Ebeveyn ayarları", color = Navy, fontWeight = FontWeight.Bold) },
+        title = { Text("Ebeveyn ayarları", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (requestSent && !verified) Text("Çocuğun açma talebi bekliyor.", color = Secondary)
@@ -459,8 +450,8 @@ private fun MascotHeader() {
     Row(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 15.dp), verticalAlignment = Alignment.CenterVertically) {
         GlobeMascot(Modifier.size(64.dp))
         Column(Modifier.padding(start = 13.dp).weight(1f)) {
-            Text("AtlasKid", color = Navy, fontSize = 29.sp, fontWeight = FontWeight.Bold)
-            Text(dailyFact, color = Secondary, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("AtlasKid", color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+            Text(dailyFact, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Text("Merhaba! ✨", color = Lavender, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
