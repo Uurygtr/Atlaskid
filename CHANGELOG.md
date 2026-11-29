@@ -238,3 +238,7 @@
 
 - Restarted the existing Windows panel and recovered the unresponsive Android Parent emulator without clearing its userdata; a copy of the emulator data was retained first. The same paired tablet was shown online in Android Parent, and the physical recovery evidence and Device Owner remained present.
 - The owner reported that an incoming Windows Parent video call appeared in front on the physical tablet and connected. No independent audio/video quality or approved-session picture-in-picture result is claimed; that test is still awaiting the owner.
+
+## 2026-11-29 — owner-reported picture-in-picture result
+
+- The owner reported that the small call window and audio continued while using another application. The tablet reports picture-in-picture support and existing camera/microphone permission. No media was captured or inspected for this verification, and an active call was not present when device state was subsequently read.
