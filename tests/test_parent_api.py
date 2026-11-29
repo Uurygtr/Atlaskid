@@ -53,3 +53,21 @@ def test_tablet_parent_recovery_expires_and_limits_guesses(tmp_path):
         b._recovery['deadline']=time.monotonic()-1
         with pytest.raises(PermissionError): b.consume_parent_recovery(code)
     finally: b.close()
+
+
+def test_recovery_updates_only_password_and_preserves_family(tmp_path):
+    from unittest.mock import Mock, patch
+    from parent_console.family import FamilyUI, FamilyStore
+    b=Bridge(tmp_path/'lan')
+    try:
+        child=b.pair(b.code); code=b.issue_parent_recovery(child['token'])['code']
+        path=tmp_path/'family.json'; ui=FamilyUI(Mock(),path)
+        ui.store.data['tasks']=[{'id':'existing','title':'Korunan görev'}]
+        ui.store.set_password('previous-secret')
+        with patch('parent_console.family.simpledialog.askstring',side_effect=[code,'new-secret-123','new-secret-123']), patch('parent_console.family.messagebox.showinfo'):
+            assert ui.recover_password(b)
+        reloaded=FamilyStore(path)
+        assert reloaded.verify('new-secret-123') and not reloaded.verify('previous-secret')
+        assert reloaded.data['tasks']==[{'id':'existing','title':'Korunan görev'}]
+        with pytest.raises(PermissionError): b.consume_parent_recovery(code)
+    finally: b.close()
