@@ -125,7 +125,10 @@ def test_management_ui_edits_scoped_policy_and_profile(tmp_path):
         assert b.policies.profile(p['device_id'])[1]['name']=='Test child'
         view.task_vars['title'].set('Test task');view.save_task()
         assert any(t['title']=='Test task' for t in b.rewards.catalog(p['device_id']))
-        assert len(view.book.tabs())==8
+        assert 'safety' in view.pages
+        assert view.safety.values['location'].get()=='Henüz kullanılamıyor'
+        view.safety.language.set('English');view.safety.update({},0)
+        assert view.safety.values['calls'].get()=='Not available yet'
     finally:view.close();b.close()
 
 def test_hourly_aggregate_splits_boundary_and_deduplicates(store):

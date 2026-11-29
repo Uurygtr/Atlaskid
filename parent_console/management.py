@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from parent_console.policy_store import TYPES
 from parent_console.reward_engine import CATEGORIES
+from parent_console.safety_center import SafetyCenter
 
 class ManagementWindow:
     def __init__(self,panel):
@@ -26,9 +27,10 @@ class ManagementWindow:
         self.notice=tk.StringVar();ttk.Label(self.window,textvariable=self.notice,wraplength=1100).pack(fill='x',padx=16,pady=6)
         self.book=ttk.Notebook(self.window,style='Management.TNotebook');self.book.pack(fill='both',expand=True,padx=12,pady=12)
         self.pages={}
-        for key,label in [('overview','Genel bakış'),('analytics','Analiz'),('apps','Uygulamalar'),('web','Siteler'),('tasks','Görevler'),('children','Çocuklar'),('devices','Cihazlar'),('settings','Ayarlar')]:
+        for key,label in [('overview','Genel bakış'),('safety','Güvenlik Merkezi'),('analytics','Analiz'),('apps','Uygulamalar'),('web','Siteler'),('tasks','Görevler'),('children','Çocuklar'),('devices','Cihazlar'),('settings','Ayarlar')]:
             page=ttk.Frame(self.book,padding=14);self.book.add(page,text=label);self.pages[key]=page
         self.overview=self.text(self.pages['overview'])
+        self.safety=SafetyCenter(self.pages['safety'])
         self.analysis_summary=tk.StringVar();ttk.Label(self.pages['analytics'],textvariable=self.analysis_summary,wraplength=1000).pack(fill='x')
         self.chart_kind=tk.StringVar(value='Günlük kullanım')
         kind=ttk.Combobox(self.pages['analytics'],textvariable=self.chart_kind,state='readonly',values=['Günlük kullanım','Uygulama süreleri','Görev kategorileri','Görev başarısı','Engellenen DNS sorguları'])
@@ -138,17 +140,18 @@ class ManagementWindow:
         self.run(action)
     def task_form(self):
         f=ttk.Frame(self.pages['tasks']);f.pack(fill='x',pady=8)
-        self.task_vars={k:tk.StringVar(value=v) for k,v in {'title':'','category':'özel görev','minutes':'10','validation':'parent','difficulty':'1','questionCount':'5','minimumCorrect':'4','weekDays':'1,2,3,4,5,6,7'}.items()};self.task_vars['enabled']=tk.BooleanVar(value=True)
-        for i,(k,label) in enumerate([('title','Görev'),('category','Kategori'),('minutes','Ödül dakika'),('validation','Doğrulama'),('difficulty','Zorluk 1–10'),('questionCount','Soru sayısı'),('minimumCorrect','Gerekli doğru'),('weekDays','Günler 1–7')]):
+        self.task_vars={k:tk.StringVar(value=v) for k,v in {'title':'','category':'özel görev','minutes':'10','validation':'parent','difficulty':'1','questionCount':'5','minimumCorrect':'4','maxRewardsPerDay':'1','weekDays':'1,2,3,4,5,6,7'}.items()};self.task_vars['enabled']=tk.BooleanVar(value=True)
+        for i,(k,label) in enumerate([('title','Görev'),('category','Kategori'),('minutes','Ödül dakika'),('validation','Doğrulama'),('difficulty','Zorluk 1–10'),('questionCount','Soru sayısı'),('minimumCorrect','Gerekli doğru'),('weekDays','Günler 1–7'),('maxRewardsPerDay','Günlük ödül sınırı (UTC)')]):
             self.field(f,label,self.task_vars[k],i%4,(i//4)*3,values=list(CATEGORIES) if k=='category' else ['parent','automatic'] if k=='validation' else None)
-        self.template=tk.StringVar(value='reading');templates=ttk.Combobox(f,textvariable=self.template,values=['math-5','reading','room','language','exercise','custom'],state='readonly');templates.grid(row=6,column=0,sticky='ew');templates.bind('<<ComboboxSelected>>',lambda e:self.use_template())
-        ttk.Checkbutton(f,text='Etkin',variable=self.task_vars['enabled']).grid(row=6,column=1)
-        ttk.Button(f,text='Görevi kaydet',command=self.save_task).grid(row=6,column=2)
-        ttk.Button(f,text='Bekleyen sonuçları incele',command=self.review).grid(row=6,column=3)
+        self.template=tk.StringVar(value='reading');templates=ttk.Combobox(f,textvariable=self.template,values=['math-5','reading','room','language','exercise','custom'],state='readonly');templates.grid(row=9,column=0,sticky='ew');templates.bind('<<ComboboxSelected>>',lambda e:self.use_template())
+        ttk.Checkbutton(f,text='Etkin',variable=self.task_vars['enabled']).grid(row=9,column=1)
+        ttk.Button(f,text='Görevi kaydet',command=self.save_task).grid(row=9,column=2)
+        ttk.Button(f,text='Bekleyen sonuçları incele',command=self.review).grid(row=9,column=3)
     def use_template(self):
         with self.bridge.lock:t=next(x for x in self.bridge.rewards.templates() if x['id']==self.template.get())
         self.task_id=None;self.fill_task(t)
     def fill_task(self,t):
+        self.task_vars['maxRewardsPerDay'].set(str(t.get('maxRewardsPerDay',1)))
         for k,v in self.task_vars.items():
             if k in t:v.set(','.join(map(str,t[k])) if k=='weekDays' else t[k])
     def select_task(self,event=None):
@@ -158,7 +161,7 @@ class ManagementWindow:
     def save_task(self):
         def action():
             t={k:v.get() for k,v in self.task_vars.items()}
-            for k in ('minutes','difficulty','questionCount','minimumCorrect'):t[k]=int(t[k])
+            for k in ('minutes','difficulty','questionCount','minimumCorrect','maxRewardsPerDay'):t[k]=int(t[k])
             t['weekDays']=[int(d.strip()) for d in t['weekDays'].split(',') if d.strip()]
             if self.task_id:t['id']=self.task_id
             with self.bridge.lock:self.bridge.rewards.configure(self.require_device(),t)
@@ -195,6 +198,7 @@ class ManagementWindow:
                 for k,v in values.items():
                     if k in rule:v.set(rule[k])
             self.loaded=d
+        self.safety.update(state,time.time())
         online=time.time()-state.get('last_seen',0)<20
         self.notice.set(('Çevrimiçi' if online else 'Çevrimdışı')+' · '+state.get('state','Durum bekleniyor')+' · Politika v'+str(self.snapshot['version']))
         self.rows(self.apps,[(r['package'],(r.get('label',''),r['package'],r.get('version',''),'Yüklü' if r['installed'] else 'Kaldırılmış','—' if r.get('usageToday') is None else round(r['usageToday']/60000,1),', '.join(p['type'].replace('APP_','') for p in self.snapshot['policies'] if p['target']==r['package'] and p['enabled']) or self.snapshot['profile']['newAppPolicy'],'Evet' if r.get('suspended') is True else 'Hayır' if r.get('suspended') is False else '—')) for r in apps])

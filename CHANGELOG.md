@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Product milestone — Safety Center and learning rewards
+- Add a read-only Windows Safety Center with Turkish/English labels, authenticated paired-device status and explicit stale/unavailable information. Location, calls, battery and charging are not fabricated or implemented.
+- Expose a per-task daily reward cap in the Windows task editor. Enforce the cap again at reward issuance, including multiple pending attempts; record issue timestamps while migrating legacy reward databases without discarding data. The cap uses the UTC day.
+- Android Parent, iOS Parent, consent-based calls, location sharing, dark mode, and store submission remain unimplemented or unverified in this milestone.
+
 ### Controlled physical-device tests — 2026-11-29
 - On Samsung SM-X230 (Android 16), a dedicated non-system test package was suspended and recovered using AtlasKid's managed-mode recovery. Device Owner and ADB remained available; the test package was verified unsuspended afterward.
 - After that recovery passed, a temporary debug build restricted package policy operations to the dedicated test package. Android managed lock task was entered and then recovered successfully on the physical tablet; Device Owner was retained. The original 0.5.10-alpha build was restored after testing.

@@ -1,5 +1,12 @@
 # Project status
 
+## Product milestone — 2026-11-29
+
+- IMPLEMENTED: Windows Safety Center displays the latest authenticated tablet report with offline and unknown states, and Turkish/English labels. Battery, charging, location and calls are explicitly unavailable or not reported; no new sensors or permissions are used.
+- IMPLEMENTED: Per-task daily reward limit is editable in Windows and enforced again at approval or automatic issuance. New reward timestamps support the UTC-day limit; legacy entries retain their attempt-date fallback.
+- VERIFIED: Python tests passed in the isolated source copy; native Windows UI preview rendered with clearly labeled example data. This milestone does not include physical-device or mobile builds.
+- OPEN: Android Parent and iOS Parent product applications, live calls, authorized location sharing, dark mode and complete store compliance are not implemented or verified by this milestone. Existing managed-mode policy can affect personal apps and remains a blocker for physical kiosk use.
+
 Updated: 2026-11-29. Android Child 0.5.10-alpha (versionCode 16) is installed on the SM-X230 using the matching debug signing certificate. Java 21 debug and instrumentation builds and 14 JVM tests passed. Physical recovery smoke testing passed with no active restrictions: a pending recovery blocked a new kiosk entry and reconciliation cleared the marker; Device Owner remained active, lock task NONE.
 
 - Recovery and maintenance now persist a pending marker before cleanup and retain it after a failure, so later Activity reconciliation retries; new kiosk entry refuses to proceed while the marker exists. This is not evidence that Android actually reverses active lock task, user restrictions or app suspensions.

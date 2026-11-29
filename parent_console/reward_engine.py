@@ -54,6 +54,8 @@ class RewardEngine:
         CREATE TABLE IF NOT EXISTS rewards(id TEXT PRIMARY KEY, attempt TEXT UNIQUE NOT NULL, device TEXT NOT NULL, minutes INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 0);''')
         self.db.executescript('''CREATE TABLE IF NOT EXISTS task_definitions(id TEXT PRIMARY KEY,device TEXT NOT NULL,body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS attempt_definitions(attempt TEXT PRIMARY KEY,body TEXT NOT NULL);''')
+        if 'issued' not in {row[1] for row in self.db.execute('PRAGMA table_info(rewards)')}:
+            with self.db:self.db.execute('ALTER TABLE rewards ADD COLUMN issued REAL')
     def templates(self):
         return [dict(id=t.id,title=t.title,category=t.category,minutes=t.minutes,min_age=t.min_age,max_age=t.max_age,difficulty=t.difficulty,enabled=True,validation='parent',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))) for t in TASKS]+[
             dict(id='language',title='İngilizce kelime çalış',category='İngilizce',minutes=10,enabled=True,validation='parent'),
@@ -87,12 +89,16 @@ class RewardEngine:
         row=self.db.execute('SELECT body FROM attempt_definitions WHERE attempt=?',(key,)).fetchone()
         if row:return json.loads(row[0])
         return next(t for t in self.templates()[:3] if t['id']==task_id)
+    def _check_daily_limit(self,device,task):
+        # Old databases lack issuance timestamps; the attempt timestamp is the
+        # best available historical evidence. New rewards use actual issue time.
+        today=time.strftime('%Y-%m-%d',time.gmtime())
+        earned=self.db.execute("SELECT COUNT(*) FROM rewards r JOIN attempts a ON a.id=r.attempt WHERE r.device=? AND a.task=? AND date(COALESCE(r.issued,a.created),'unixepoch')=?",(device,task['id'],today)).fetchone()[0]
+        if earned>=task.get('maxRewardsPerDay',1):raise ValueError('Bu görevin bugünkü ödül sınırına ulaşıldı.')
     def begin(self,device,boot,profile,task_id):
         task=next((t for t in self.catalog(device) if t['id']==task_id),None)
         if not task:raise ValueError('Unknown task')
-        today=time.strftime('%Y-%m-%d',time.gmtime())
-        earned=self.db.execute("SELECT COUNT(*) FROM attempts WHERE device=? AND task=? AND status='APPROVED' AND date(created,'unixepoch')=?",(device,task_id,today)).fetchone()[0]
-        if earned>=task.get('maxRewardsPerDay',1):raise ValueError('Bu görevin bugünkü ödülü zaten kazanıldı.')
+        self._check_daily_limit(device,task)
         active=self.db.execute("SELECT id,questions,task FROM attempts WHERE device=? AND boot=? AND status='STARTED' ORDER BY created DESC LIMIT 1",(device,boot)).fetchone()
         if active and active[2]==task_id:return self.public_attempt(active[0],active[1],self.definition(active[0],task_id))
         questions=[]
@@ -120,7 +126,9 @@ class RewardEngine:
         if status=='PENDING_PARENT' and qs and task.get('validation')=='automatic':status='APPROVED'
         with self.db:
             self.db.execute('UPDATE attempts SET status=?,answers=?,score=? WHERE id=?',(status,json.dumps(answers),score,key))
-            if status=='APPROVED':self.db.execute('INSERT INTO rewards(id,attempt,device,minutes) VALUES(?,?,?,?)',(secrets.token_hex(16),key,device,task['minutes']))
+            if status=='APPROVED':
+                self._check_daily_limit(device,task)
+                self.db.execute('INSERT INTO rewards(id,attempt,device,minutes,issued) VALUES(?,?,?,?,?)',(secrets.token_hex(16),key,device,task['minutes'],time.time()))
         return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None}
     def pending(self,device):
         rows=self.db.execute("SELECT id,task,questions,answers,score FROM attempts WHERE device=? AND status='PENDING_PARENT' ORDER BY created",(device,)).fetchall()
@@ -129,9 +137,10 @@ class RewardEngine:
         with self.db:
             row=self.db.execute('SELECT task,status FROM attempts WHERE id=? AND device=?',(key,device)).fetchone()
             if not row or row[1]!='PENDING_PARENT':raise ValueError('No pending attempt')
-            minutes=self.definition(key,row[0])['minutes']
+            task=self.definition(key,row[0]);minutes=task['minutes']
+            if approved:self._check_daily_limit(device,task)
             self.db.execute('UPDATE attempts SET status=? WHERE id=?',('APPROVED' if approved else 'REJECTED',key))
-            if approved:self.db.execute('INSERT INTO rewards(id,attempt,device,minutes) VALUES(?,?,?,?)',(secrets.token_hex(16),key,device,minutes))
+            if approved:self.db.execute('INSERT INTO rewards(id,attempt,device,minutes,issued) VALUES(?,?,?,?,?)',(secrets.token_hex(16),key,device,minutes,time.time()))
     def grant(self,device):
         row=self.db.execute('SELECT id,attempt,minutes FROM rewards WHERE device=? AND delivered=0 ORDER BY rowid LIMIT 1',(device,)).fetchone()
         return {'grantId':row[0],'attemptId':row[1],'minutes':row[2]} if row else None
