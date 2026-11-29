@@ -137,9 +137,9 @@ public final class PolicyRuntime {
    List<String> failed=new ArrayList<>();JSONArray apps=inventory(c);
    Set<String> controlled=new HashSet<>(c.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet()));
    for(int i=0;i<apps.length();i++){JSONObject app=apps.getJSONObject(i);String pkg=app.getString("package");
-    // Do not suspend preinstalled system or safety components. Kiosk controls
-    // navigation separately; only user-installed launchable apps are eligible.
-    if(!PolicyDecisions.maySuspend(app.optBoolean("system",true),exempt.contains(pkg),c.getPackageManager().getLaunchIntentForPackage(pkg)!=null))continue;
+    // Essential and unknown system components remain exempt. A launchable YouTube app
+    // can be controlled only through an explicit matching parent rule below.
+    if(!PolicyDecisions.maySuspend(app.optBoolean("system",true),exempt.contains(pkg),c.getPackageManager().getLaunchIntentForPackage(pkg)!=null,pkg))continue;
     long used=usage.containsKey(pkg)?usage.get(pkg).getTotalTimeInForeground():0;
     boolean deny=blocked(c,pkg,false,used);
     // Release only suspensions recorded as AtlasKid's own.

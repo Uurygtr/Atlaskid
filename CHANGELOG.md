@@ -1,3 +1,9 @@
+## 2026-11-30 — Parent-defined YouTube application rule (physical validation pending)
+
+- Permit only the launchable YouTube package, when explicitly targeted by a parent application rule, in addition to ordinary non-system apps. Essential and unknown preinstalled packages remain exempt; owned restrictions retain existing recovery behavior. Expose YouTube in Windows application selectors independently of web rules.
+- Android unit tests, targeted Python tests, Windows frontend build and Windows package build passed. Tablet deployment, rollback and active-session behavior remain unverified; mandatory web-filter protection is unchanged.
+- The owner reported youtube.com blocked in Chrome; Chrome was observed on the device and the tablet recorded DNS denials. This is a browser-specific observation, not proof of complete web coverage.
+
 ## 2026-11-30 — Physical browser distinction
 
 - The owner opened youtube.com directly in Samsung Internet on the physical tablet. The browser showed a site-unreachable page while tablet event records showed denied www.youtube.com DNS queries. This verifies that single browser attempt, not universal website enforcement.

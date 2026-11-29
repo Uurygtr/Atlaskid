@@ -64,6 +64,16 @@ public class ManagedControlTest {
   assertFalse(PolicyDecisions.maySuspend(false,false,false));
   assertTrue(PolicyDecisions.maySuspend(false,false,true));
  }
+ @Test public void explicitlyManagedYouTubeDoesNotExemptSafetyApps(){
+  assertTrue(PolicyDecisions.maySuspend(true,false,true,"com.google.android.youtube"));
+  assertFalse(PolicyDecisions.maySuspend(true,true,true,"com.google.android.youtube"));
+  assertFalse(PolicyDecisions.maySuspend(true,false,false,"com.google.android.youtube"));
+  assertFalse(PolicyDecisions.maySuspend(true,false,true,"com.android.settings"));
+  assertFalse(PolicyDecisions.maySuspend(true,false,true,"com.android.phone"));
+  assertFalse(PolicyDecisions.changeSuspension(false,false,false));
+  assertTrue(PolicyDecisions.changeSuspension(true,false,false));
+  assertTrue(PolicyDecisions.changeSuspension(false,true,true));
+ }
  @Test public void suspensionChangesOnlyForExplicitRuleOrOwnedRollback(){
   assertFalse(PolicyDecisions.changeSuspension(false,false,false));
   assertFalse(PolicyDecisions.changeSuspension(false,false,true));
