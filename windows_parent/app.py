@@ -49,12 +49,20 @@ class Api:
         self.root = root
         self.legacy_requested = False
 
-    def snapshot(self):
+    def snapshot(self, suffix=None):
         result = family_snapshot(self.root)
         with self.bridge.lock:
             latest = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+            if suffix is not None:
+                try:
+                    selected = self._device(suffix)
+                    latest = (selected, self.bridge.devices[selected])
+                except ValueError:
+                    return {**result, 'error': 'Tablet seçimi doğrulanamadı.'}
             if latest[0] and result['devices']:
-                result['devices'][0]['approvalBlockReasons'] = approval_block_reasons(latest[1])
+                shown = next((item for item in result['devices'] if item['id'] == str(latest[0])[-6:]), None)
+                if shown is not None:
+                    shown['approvalBlockReasons'] = approval_block_reasons(latest[1])
                 try:
                     result['learning'] = self.bridge.rewards.progress(latest[0])
                     result['tasks'] = self.bridge.rewards.catalog(latest[0], True)
@@ -63,13 +71,13 @@ class Api:
                     result['learning'], result['tasks'] = None, []
         return result
 
-    def update_task(self, task_id, minutes, enabled):
+    def update_task(self, task_id, minutes, enabled, suffix=None):
         # Change only the selected existing task, preserving all other settings.
         if not isinstance(task_id, str) or type(minutes) is not int or not 1 <= minutes <= 120 or type(enabled) is not bool:
             return {'ok': False, 'message': 'Görev ayarları geçersiz.'}
         try:
             with self.bridge.lock:
-                device, _ = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+                device = self._device(suffix) if suffix is not None else max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))[0]
                 if not device:
                     raise ValueError('Kayıtlı tablet bulunamadı.')
                 task = next((t for t in self.bridge.rewards.catalog(device, True) if t['id'] == task_id), None)
@@ -78,6 +86,69 @@ class Api:
                 self.bridge.rewards.configure(device, {**task, 'minutes': minutes, 'enabled': enabled})
             return {'ok': True, 'message': 'Görev ayarları kaydedildi.'}
         except (KeyError, ValueError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def _device(self, suffix):
+        """Never silently apply an edit to a different or ambiguous tablet."""
+        if not isinstance(suffix, str) or len(suffix) != 6:
+            raise ValueError('Önce bir tablet seçin.')
+        matches = [key for key in self.bridge.devices if str(key).endswith(suffix)]
+        if len(matches) != 1:
+            raise ValueError('Tablet seçimi doğrulanamadı.')
+        return matches[0]
+
+    def management(self, suffix):
+        try:
+            with self.bridge.lock:
+                device = self._device(suffix)
+                snapshot = self.bridge.policies.snapshot(device)
+                apps = self.bridge.policies.apps(device)
+                analytics = self.bridge.policies.analytics(device)
+                return {'ok': True, 'profile': snapshot['profile'],
+                        'policies': snapshot['policies'], 'apps': apps,
+                        'usage': analytics, 'version': snapshot['version']}
+        except (KeyError, ValueError, RuntimeError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def save_profile(self, suffix, profile):
+        allowed = {'name', 'birthYear', 'dailyMinutes', 'newAppPolicy', 'allowedFrom', 'allowedUntil'}
+        if not isinstance(profile, dict) or set(profile) != allowed:
+            return {'ok': False, 'message': 'Profil bilgileri eksik veya geçersiz.'}
+        try:
+            with self.bridge.lock:
+                device = self._device(suffix)
+                existing = self.bridge.policies.snapshot(device)['profile']
+                self.bridge.update_profile(device, {**existing, **profile})
+            return {'ok': True, 'message': 'Profil kaydedildi. Yeni günlük süre bir sonraki yenilemede uygulanır.'}
+        except (KeyError, ValueError, RuntimeError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def save_rule(self, suffix, target, kind):
+        if kind not in ('APP_ALLOW', 'APP_BLOCK', 'WEB_ALLOW', 'WEB_BLOCK') or not isinstance(target, str):
+            return {'ok': False, 'message': 'Kural geçersiz.'}
+        try:
+            with self.bridge.lock:
+                device = self._device(suffix)
+                if kind.startswith('APP_') and not any(a['package'] == target and a.get('installed') and a.get('system') is False for a in self.bridge.policies.apps(device)):
+                    raise ValueError('Yalnızca bu tablette kayıtlı kullanıcı uygulaması seçilebilir.')
+                snapshot = self.bridge.policies.snapshot(device)
+                previous = next((p for p in snapshot['policies'] if p['target'] == target and p['type'] == kind), None)
+                policy = {**previous, 'enabled': True, 'expiresAt': 0} if previous else {'target': target, 'type': kind}
+                self.bridge.update_policy(device, policy)
+            return {'ok': True, 'message': 'Kural kaydedildi; tabletin uygulama sonucu bekleniyor.'}
+        except (KeyError, ValueError, RuntimeError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def disable_rule(self, suffix, rule_id):
+        try:
+            with self.bridge.lock:
+                device = self._device(suffix)
+                rule = next((p for p in self.bridge.policies.snapshot(device)['policies'] if p['id'] == rule_id), None)
+                if not rule or not rule['type'].startswith(('APP_', 'WEB_')):
+                    raise ValueError('Kural bulunamadı.')
+                self.bridge.update_policy(device, {**rule, 'enabled': False})
+            return {'ok': True, 'message': 'Kural kapatıldı; tabletin uygulama sonucu bekleniyor.'}
+        except (KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
     def open_advanced(self):
@@ -89,7 +160,7 @@ class Api:
             webview.windows[0].destroy()
         return {'ok': True}
 
-    def command(self, action, minutes=0):
+    def command(self, action, minutes=0, suffix=None):
         # Only explicit actions from this local window are accepted. No command
         # can be executed during refresh or application startup.
         if action not in ('approve', 'reject', 'set_time', 'gift_minutes', 'pause_lock'):
@@ -98,7 +169,11 @@ class Api:
             return {'ok': False, 'message': 'Geçersiz süre.'}
         try:
             with self.bridge.lock:
-                device_id, data = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+                if suffix is None:
+                    device_id, data = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+                else:
+                    device_id = self._device(suffix)
+                    data = self.bridge.devices[device_id]
                 if not device_id or not 0 <= time.time() - data.get('last_seen', 0) <= 20:
                     raise ValueError('Tablet çevrimdışı; komut gönderilmedi.')
                 if data.get('protocol') != 3:

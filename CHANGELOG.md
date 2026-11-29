@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Windows connected management preview
+- Add dedicated screens for recorded usage charts, learning tasks, safety status, child profile and explicit application/site rules, with light and dark palettes. Missing measurements remain unavailable rather than being filled with demo values.
+- Scope management changes and commands to the selected paired tablet, reject ambiguous identifiers, and only offer application rules for recorded non-system applications. Rules and profiles change only on explicit parent action. The device remains authoritative about whether a saved rule was applied.
+- Pairing, account recovery and several advanced controls still require the existing legacy window; this is not a complete migration or visual acceptance of 0.6.0-alpha.
+
 ### Physical safety verification and approval rollback guard
 - Prevent approvals when an enrolled Device Owner reports managed mode disabled, parent maintenance is active, or a failed kiosk entry left an error. This prevents a rolled-back managed-device failure from being treated as a healthy unmanaged session by the shared approval service.
 - Installed the matching-signed a1bcec0 child debug APK in place on the SM-X230. Following parent-authorized maintenance, a real reboot preserved the maintenance deadline and recorded installation-scoped reboot evidence; Device Owner and ADB remained available. On the same installation, the parent entered Lock Task, the isolated fixture alone was targeted and observed suspended, and the parent initiated maintenance with no active network: Lock Task became NONE, the Samsung launcher appeared, and the fixture was restored. Installation-scoped offline and reboot evidence were both recorded. The temporary fixture policy was removed and Wi-Fi restored. The full parent-driven session lifecycle remains unaccepted.

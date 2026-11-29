@@ -88,3 +88,49 @@ def test_task_controls_preserve_other_settings_and_are_device_scoped(tmp_path):
     assert updated['validation'] == task['validation']
     assert bridge.devices[child['device_id']].get('command') is None
     bridge.close()
+
+
+def test_modern_management_edits_only_the_selected_family_device(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    bridge = Bridge(tmp_path / 'data' / 'lan')
+    first = bridge.pair(bridge.code)
+    bridge.renew()
+    second = bridge.pair(bridge.code)
+    for child in (first, second):
+        bridge.sync(child['token'], {'remaining_ms': 60000, 'protocol': 3, 'boot_id': 'boot', 'approved': False})
+    one, two = first['device_id'], second['device_id']
+    api = module.Api(bridge, tmp_path)
+    before = bridge.policies.snapshot(two)
+    profile = dict(bridge.policies.snapshot(one)['profile'])
+    profile['name'] = 'Selected child'
+    assert api.save_profile(one[-6:], profile)['ok']
+    assert bridge.policies.snapshot(one)['profile']['name'] == 'Selected child'
+    assert bridge.policies.snapshot(two) == before
+    assert not api.save_profile('bad', profile)['ok']
+    assert not api.save_rule(one[-6:], 'personal.not.in.inventory', 'APP_BLOCK')['ok']
+    bridge.policies.ingest_inventory(one, [{'package': 'example.testapp', 'label': 'Test', 'version': '1', 'system': False}])
+    assert api.save_rule(one[-6:], 'example.testapp', 'APP_BLOCK')['ok']
+    rule = api.management(one[-6:])['policies'][0]
+    assert rule['enabled'] and rule['target'] == 'example.testapp'
+    assert not api.disable_rule(two[-6:], rule['id'])['ok']
+    assert api.disable_rule(one[-6:], rule['id'])['ok']
+    assert not api.management(one[-6:])['policies'][0]['enabled']
+    assert bridge.policies.snapshot(two) == before
+    assert all(not bridge.devices[d['device_id']].get('command') for d in (first, second))
+    bridge.close()
+
+
+def test_modern_commands_respect_explicit_tablet_selection(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    bridge = Bridge(tmp_path / 'data' / 'lan')
+    first = bridge.pair(bridge.code)
+    bridge.renew()
+    second = bridge.pair(bridge.code)
+    for child in (first, second):
+        bridge.sync(child['token'], {'remaining_ms': 60000, 'protocol': 3, 'boot_id': 'boot', 'approved': False})
+    api = module.Api(bridge, tmp_path)
+    assert api.command('set_time', 17, first['device_id'][-6:])['ok']
+    assert bridge.devices[first['device_id']]['command']['minutes'] == 17
+    assert bridge.devices[second['device_id']].get('command') is None
+    assert not api.command('set_time', 20, 'bad')['ok']
+    bridge.close()

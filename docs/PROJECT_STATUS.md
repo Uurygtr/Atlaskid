@@ -1,5 +1,10 @@
 # Project status
 
+## Windows connected management preview — 2026-11-29
+
+- The new frontend includes separate views for recorded usage, task rewards, safety status, profile and explicit application/site rules. It supports light and dark palettes and displays unavailable measurements without invented data. Actions are scoped to the selected tablet and use the existing family store and bridge. Cross-device and explicit-write behavior have targeted regression coverage.
+- This is partial migration: pairing, account recovery, full learning configuration, advanced policies, accessibility review, complete visual matching and four-platform acceptance remain outstanding. The production physical lifecycle has not been exercised with real-family approval or timer commands.
+
 ## Physical verification update — 2026-11-29
 
 - Authorized USB ADB returned. The matching-signed a1bcec0 debug APK was installed in place on the SM-X230 without clearing app data; Android reports 0.5.14-design.1 (20). After a parent-authorized maintenance reboot, the installation-scoped `maintenance_reboot` evidence was true, maintenance was active, Lock Task was NONE, and Device Owner and ADB remained available.

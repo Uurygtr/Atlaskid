@@ -1,5 +1,7 @@
 # Version history
 
+- 0.6.0-alpha integration in progress: connected Windows management views and physical offline recovery evidence; final visual and lifecycle acceptance remain open. Existing component versions are unchanged.
+
 - 0.6.0-alpha: target only, acceptance criteria remain open.
 - Android Child 0.5.12-alpha: Academy access, explanations, offline unrewarded practice and minimal device status; debug build, not physically deployed.
 - Android Child 0.5.11-alpha / commit 01c360e: reading comprehension and local reward calendar.
