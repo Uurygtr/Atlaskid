@@ -215,3 +215,9 @@
 
 - If Windows microphone access fails, keep the visible family call open with receive-only audio and tell the parent that the tablet cannot hear them. Video remains available when requested; terminating the call still closes the connection. A normal microphone grant still uses two-way audio.
 - Frontend production build passed. A synthetic browser test verified microphone denial, a receive-only audio offer, a disabled microphone control and call termination; real hardware and the packaged panel remain to be verified.
+
+## 2026-11-29 — incoming-call candidate installed on the physical tablet
+
+- The owner authorized ending the active session. The first parent request timed out; after confirming the device remained active and no command was pending, a second request succeeded. The matching-signed Child APK from 642d1b0 was installed over the existing installation without clearing data. Device Owner and ADB were retained; Android overlay access was enabled by the owner.
+- Maintenance persisted across a physical reboot and the current-installation reboot evidence was recorded. The controlled offline fixture recovery was not completed: managed-mode entry could not be observed, and the temporary fixture policy was disabled with the test application unsuspended. The tablet remained in maintenance with the central approval guard intact.
+- The running Windows package was found to be an older 2bba66a build without the later direct-call setting. A new Windows package was built with the current backend and microphone fallback, and opened against the existing family. No real-family call result is claimed until a manual call is completed.
