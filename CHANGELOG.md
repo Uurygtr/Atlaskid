@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Controlled physical-device tests — 2026-11-29
+- On Samsung SM-X230 (Android 16), a dedicated non-system test package was suspended and recovered using AtlasKid's managed-mode recovery. Device Owner and ADB remained available; the test package was verified unsuspended afterward.
+- After that recovery passed, a temporary debug build restricted package policy operations to the dedicated test package. Android managed lock task was entered and then recovered successfully on the physical tablet; Device Owner was retained. The original 0.5.10-alpha build was restored after testing.
+- An approval-to-expiry cycle was attempted but its instrumentation timed out waiting for the activity to resume; the tablet placed the activity in a hidden freeform task. No approval, expiration, or relock was verified in that attempt. The simulated approval action was not reached, so the live parent approval and real-time expiry flow remain unverified in managed mode.
+- The production policy engine can suspend other user-installed apps while a managed session is inactive. Do not enable production managed mode for this test until the policy scope is reviewed against the parent's choices and personal-app protection is verified.
+- Tablet left in normal mode, with lock task inactive and the dedicated test package unsuspended. The dedicated test package remains installed for follow-up testing.
+
 ### Fixed
 - Preserve interrupted recovery operations for retry and prevent new kiosk entry while recovery remains pending.
 - Persist an in-progress kiosk entry marker before applying policy and retry rollback after an interrupted entry; report rollback failures rather than hiding them.
