@@ -1,3 +1,9 @@
+## 2026-11-29 — manual testing guide and current recovery
+
+- Add a Turkish guide to the actual Windows, Child and Android Parent screens, parent-operated test procedures, settings, recovery, current limits and known verification gaps.
+- On the physical Samsung installation from `99aaae6`, maintenance persisted across reboot and offline recovery was verified with the dedicated fixture: Lock Task exited and the fixture was unsuspended. The temporary fixture rule was disabled, existing family rules preserved, Wi-Fi restored, and Device Owner and ADB retained. The central approval check briefly reported no blockers after managed mode resumed. The tablet later entered parent maintenance again; no parent approval, rejection or session-time command was automated.
+- The existing web rule reports VPN permission required. The family profile and parent settings were not changed. 0.6.0-alpha remains unaccepted.
+
 ## 2026-11-29 — consistent in-app and desktop branding
 
 - The Child app's setup, waiting and active-session headers now use the same generated A-and-star icon as the launcher, instead of the earlier globe mark. The globe remains available as a decorative character elsewhere.

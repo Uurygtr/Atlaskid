@@ -1,3 +1,8 @@
+## 2026-11-29 — manual test handoff
+
+- On the physical `99aaae6` Child installation, both maintenance reboot and offline fixture recovery evidence are now recorded. The isolated test rule was disabled, existing family rules preserved, and Device Owner and ADB retained. Managed mode was restored and the shared approval check returned no blockers; the tablet subsequently entered authorized maintenance again, so approval remains blocked until managed mode is restored.
+- Family profile limits and permitted hours were preserved; VPN permission is currently required for web filtering. Parent-operated procedures, screenshots' UI terminology and remaining verification limits are documented in `KULLANIM_VE_TEST_KILAVUZU_TR.md`.
+
 ## 2026-11-29 — consistent in-app and desktop branding
 
 - The Child setup, waiting and active-session headers use the canonical generated application icon. The updated debug APK was installed with compatible signing on the physical tablet and the running header was visually verified. A matching Windows desktop application shortcut was created separately from the project folder.
