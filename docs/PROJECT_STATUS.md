@@ -1,5 +1,10 @@
 # Project status
 
+## Physical delivery in progress — 2026-11-29
+
+- Maintenance now persists bounded wall-clock deadlines across reboot and reconstructs monotonic remaining time. Clock rollback uses at most the originally authorized duration; repeated clock rollback and reboot can extend it, a limitation until a trusted clock is available. Android unit tests and debug build passed; physical reboot behavior has not been verified.
+- Existing and candidate APK signing certificates matched. A data-preserving update was attempted but Android rejected it because managed mode disallows installation. Awaiting parent authentication for maintenance; no data or ownership was removed.
+
 ## Kiosk safety correction in progress — 2026-11-29
 
 - Shared Bridge approval and open_device paths now reject stale, unknown and managed state; Android Parent and direct API use the same decision function. Managed approval remains blocked until device-scoped safety evidence and physical lifecycle verification exist.

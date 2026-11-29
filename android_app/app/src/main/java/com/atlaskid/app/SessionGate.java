@@ -14,10 +14,13 @@ public final class SessionGate {
   if(!p.contains("boot_id")||p.getInt("boot_count",-2)!=boot){
    // Keep the durable command receipt: a committed time grant may not yet be acknowledged.
    // The new boot ID and sequence scope invalidate all old authorizations independently.
-   p.edit().putInt("boot_count",boot).putString("boot_id",UUID.randomUUID().toString()).putBoolean("parent_approved",false)
+   long maintenanceRemaining=MaintenanceClock.remaining(System.currentTimeMillis(),p.getLong("maintenance_wall_start",0),p.getLong("maintenance_wall_end",0));
+   SharedPreferences.Editor bootEdit=p.edit().putInt("boot_count",boot).putString("boot_id",UUID.randomUUID().toString()).putBoolean("parent_approved",false)
     .putBoolean("unlock_requested",false).remove("approval_request").remove("lan_request")
-    .remove("education_preview").remove("session_id").putLong("command_sequence",0).putLong("maintenance_until",0)
-    .putString("state","WAITING_FOR_PARENT").putLong("last_sync_elapsed",0).putLong("tick_elapsed",SystemClock.elapsedRealtime()).commit();
+    .remove("education_preview").remove("session_id").putLong("command_sequence",0).putLong("maintenance_until",SystemClock.elapsedRealtime()+maintenanceRemaining)
+    .putString("state","WAITING_FOR_PARENT").putLong("last_sync_elapsed",0).putLong("tick_elapsed",SystemClock.elapsedRealtime());
+   if(maintenanceRemaining==0)bootEdit.remove("maintenance_wall_start").remove("maintenance_wall_end");
+   bootEdit.commit();
   }
  }
  public static synchronized void newBoot(Context c){prefs(c).edit().remove("boot_id").commit();ensureBoot(c);}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Maintenance across restart
+- Persist the parent-authorized maintenance deadline and reconstruct the remaining time after reboot; a backwards wall clock restores at most the originally chosen duration, and expired or malformed deadlines do not restart maintenance. Explicit exit clears the deadline.
+- Android JVM tests and debug build passed. Physical in-place installation remains pending: the active managed policy prevents APK installation until an authenticated parent enters maintenance.
+
 ### Kiosk safety correction in progress
 - Centralize the fail-closed managed approval guard in the shared bridge, including direct open_device. Unknown, stale and managed state cannot approve; rejection remains available. Duplicate requests remain consumed once.
 - Separate lock task navigation from explicit app policy; do not blanket suspend apps, avoid releasing untracked suspensions, exempt enabled accessibility services. Add selectable 5/15/30-minute parent maintenance and explicit re-entry.

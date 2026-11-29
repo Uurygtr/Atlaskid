@@ -38,6 +38,14 @@ public class ManagedControlTest {
   assertFalse(PolicyDecisions.changeSuspension(true,false,true));
   assertTrue(PolicyDecisions.changeSuspension(false,true,true));
  }
+ @Test public void maintenanceDeadlineSurvivesRestartAndClockRollback(){
+  long start=1000000L,end=start+15*60000L;
+  assertEquals(10*60000L,MaintenanceClock.remaining(start+5*60000L,start,end));
+  assertEquals(0,MaintenanceClock.remaining(end,start,end));
+  assertEquals(15*60000L,MaintenanceClock.remaining(start-1000,start,end));
+  assertEquals(0,MaintenanceClock.remaining(start,0,end));
+  assertEquals(0,MaintenanceClock.remaining(start,start,start+31*60000L));
+ }
  @Test public void appAllowBlockAndDailyLimit(){
   assertFalse(PolicyDecisions.denies("APP_ALLOW",0,0,false,true));
   assertTrue(PolicyDecisions.denies("APP_BLOCK",0,0,true,true));
