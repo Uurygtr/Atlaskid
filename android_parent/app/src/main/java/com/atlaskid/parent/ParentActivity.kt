@@ -125,6 +125,18 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
      }
     }
    }
+   if(selected!=null)Panel {
+    Section(tr("Güvenlik durumu","Safety status"),tr("Tabletten gelen son ölçüm; çevrimdışıyken güncel olmayabilir.","Latest tablet report; it may be stale when offline."))
+    val status=selected.optJSONObject("device_status")
+    val battery=if(status!=null&&status.has("battery_percent")&&!status.isNull("battery_percent"))"%"+status.optInt("battery_percent") else tr("Kullanılamıyor","Unavailable")
+    val charging=if(status?.optBoolean("charging")==true)tr(" · Şarj oluyor"," · Charging") else ""
+    val network=when(status?.optString("network")){"wifi"->"Wi-Fi";"cellular"->tr("Mobil ağ","Cellular");"ethernet"->"Ethernet";"none"->tr("Bağlı değil","Disconnected");"other"->tr("Diğer ağ","Other network");else->tr("Kullanılamıyor","Unavailable")}
+    Text(tr("Pil: ","Battery: ")+battery+charging,style=MaterialTheme.typography.bodyMedium)
+    Text(tr("Ağ: ","Network: ")+network,style=MaterialTheme.typography.bodyMedium)
+    val received=selected.optDouble("device_status_received_at",0.0)
+    Text(if(received>0)tr("Ölçüm: ","Reported: ")+java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date((received*1000).toLong())) else tr("Ölçüm zamanı yok","Report time unavailable"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(tr("Konum ve aile içi sesli/görüntülü görüşme bu sürümde kullanılamıyor.","Location and family audio/video calls are unavailable in this build."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+   }
    if(device.isNotEmpty())FilledTonalButton(onClick={page=Page.TIME},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu yönet","Manage session"))}
   }
   Page.TIME->{
