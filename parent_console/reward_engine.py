@@ -4,6 +4,8 @@ import json
 import secrets
 import sqlite3
 import time
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 @dataclass(frozen=True)
 class Question:
@@ -46,6 +48,17 @@ class ChildProgress:
 TASKS=[Task('math-5','5 matematik sorusu','matematik',10,4,12),Task('reading','10 dakika kitap oku','okuma',15),Task('room','Odanı topla','günlük sorumluluklar',10)]
 CATEGORIES=('matematik','okuma','kelime bilgisi','İngilizce','mantık','hafıza','günlük sorumluluklar','fiziksel aktivite','özel görev')
 
+# Original short story and comprehension questions. Expected answers stay server-side.
+READING_PASSAGE = "Elif, okul yolunda solmuş bir fidan gördü. Evden küçük bir şişe su getirip fidanı suladı. Ertesi gün arkadaşlarıyla fidanın çevresini temizledi. Birkaç hafta sonra fidanın yeni yaprakları çıktı. Elif, küçük bir iyiliğin zamanla büyüyebileceğini düşündü."
+READING_QUESTIONS = (
+    ("Elif okul yolunda ne gördü?", ("Solmuş bir fidan", "Kırık bir bisiklet", "Küçük bir kedi"), "A"),
+    ("Elif fidan için önce ne yaptı?", ("Çevresini boyadı", "Su getirdi", "Yerini değiştirdi"), "B"),
+    ("Ertesi gün Elif'e kimler yardım etti?", ("Komşuları", "Öğretmenleri", "Arkadaşları"), "C"),
+    ("Birkaç hafta sonra ne oldu?", ("Fidanın yeni yaprakları çıktı", "Fidan kayboldu", "Okul kapandı"), "A"),
+    ("Hikâyenin ana düşüncesi nedir?", ("Her gün aynı yolu yürümek gerekir", "Küçük iyilikler zamanla büyüyebilir", "Bitkiler hiç su istemez"), "B"),
+)
+
+
 class RewardEngine:
     def __init__(self,path):
         self.db=sqlite3.connect(path,check_same_thread=False)
@@ -53,11 +66,13 @@ class RewardEngine:
         self.db.executescript('''CREATE TABLE IF NOT EXISTS attempts(id TEXT PRIMARY KEY, device TEXT NOT NULL, boot TEXT NOT NULL, profile TEXT NOT NULL, task TEXT NOT NULL, status TEXT NOT NULL, questions TEXT NOT NULL, answers TEXT, score INTEGER, created REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS rewards(id TEXT PRIMARY KEY, attempt TEXT UNIQUE NOT NULL, device TEXT NOT NULL, minutes INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 0);''')
         self.db.executescript('''CREATE TABLE IF NOT EXISTS task_definitions(id TEXT PRIMARY KEY,device TEXT NOT NULL,body TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS attempt_definitions(attempt TEXT PRIMARY KEY,body TEXT NOT NULL);''')
+        CREATE TABLE IF NOT EXISTS attempt_definitions(attempt TEXT PRIMARY KEY,body TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS reward_settings(device TEXT PRIMARY KEY, timezone TEXT NOT NULL);''')
         if 'issued' not in {row[1] for row in self.db.execute('PRAGMA table_info(rewards)')}:
             with self.db:self.db.execute('ALTER TABLE rewards ADD COLUMN issued REAL')
     def templates(self):
         return [dict(id=t.id,title=t.title,category=t.category,minutes=t.minutes,min_age=t.min_age,max_age=t.max_age,difficulty=t.difficulty,enabled=True,validation='parent',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))) for t in TASKS]+[
+            dict(id='reading-story',title='Hikâyeyi oku ve keşfet',category='okuma',minutes=10,min_age=7,max_age=12,difficulty=1,enabled=True,validation='parent',contentKind='reading_comprehension',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))),
             dict(id='language',title='İngilizce kelime çalış',category='İngilizce',minutes=10,enabled=True,validation='parent'),
             dict(id='exercise',title='10 dakika hareket et',category='fiziksel aktivite',minutes=10,enabled=True,validation='parent'),
             dict(id='custom',title='Özel görev',category='özel görev',minutes=10,enabled=True,validation='parent')]
@@ -68,32 +83,46 @@ class RewardEngine:
         if type(t.get('minutes')) is not int or not 1<=t['minutes']<=120 or type(t['enabled']) is not bool:raise ValueError('Invalid reward/enabled')
         if any(type(t[k]) is not int for k in ('min_age','max_age','difficulty')) or not 3<=t['min_age']<=t['max_age']<=17 or not 1<=t['difficulty']<=10:raise ValueError('Invalid age/difficulty')
         if t['validation'] not in ('parent','automatic'):raise ValueError('Invalid validation')
+        if t.get('contentKind') is not None and (t.get('contentKind')!='reading_comprehension' or t['category']!='okuma'):raise ValueError('Invalid content kind')
         if not isinstance(t['weekDays'],list) or any(type(d) is not int or not 1<=d<=7 for d in t['weekDays']):raise ValueError('Invalid schedule')
         if t['category']=='matematik':
             t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
             if type(t['questionCount']) is not int or type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=t['questionCount']<=30:raise ValueError('Invalid quiz threshold')
+        elif t['category']=='okuma' and t['validation']=='automatic':
+            t.setdefault('minimumCorrect',4)
+            if type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=len(READING_QUESTIONS):raise ValueError('Invalid reading threshold')
         elif t['validation']=='automatic':raise ValueError('This activity requires parent verification')
         t['id']=t.get('id') or secrets.token_hex(16)
         old=self.db.execute('SELECT device FROM task_definitions WHERE id=?',(t['id'],)).fetchone()
         if old and old[0]!=device:raise ValueError('Task scope mismatch')
         # Seed overrides use per-device IDs so one family's template cannot change another's.
-        if t['id'] in {x.id for x in TASKS}:t['id']=device+':'+t['id']
+        if t['id'] in {x['id'] for x in self.templates()[:4]}:t['id']=device+':'+t['id']
         with self.db:self.db.execute('INSERT OR REPLACE INTO task_definitions VALUES(?,?,?)',(t['id'],device,json.dumps(t)))
         return t
     def catalog(self,device=None,include_disabled=False):
         rows=[json.loads(r[0]) for r in self.db.execute('SELECT body FROM task_definitions WHERE device=?',(device,))] if device else []
         overridden={r['id'].split(':',1)[-1] for r in rows}
-        items=[t for t in self.templates()[:3] if t['id'] not in overridden]+rows
+        items=[t for t in self.templates()[:4] if t['id'] not in overridden]+rows
         return items if include_disabled else [t for t in items if t.get('enabled',True) and time.localtime().tm_wday+1 in t.get('weekDays',list(range(1,8)))]
     def definition(self,key,task_id=None):
         row=self.db.execute('SELECT body FROM attempt_definitions WHERE attempt=?',(key,)).fetchone()
         if row:return json.loads(row[0])
-        return next(t for t in self.templates()[:3] if t['id']==task_id)
+        return next(t for t in self.templates()[:4] if t['id']==task_id)
+    def reward_timezone(self,device):
+        row=self.db.execute('SELECT timezone FROM reward_settings WHERE device=?',(device,)).fetchone()
+        return row[0] if row else 'Europe/Istanbul'
+    def set_reward_timezone(self,device,name):
+        if not isinstance(name,str) or len(name)>100:raise ValueError('Invalid IANA time zone')
+        try:ZoneInfo(name)
+        except (ZoneInfoNotFoundError,ValueError):raise ValueError('Invalid IANA time zone')
+        with self.db:self.db.execute('INSERT OR REPLACE INTO reward_settings VALUES(?,?)',(device,name))
     def _check_daily_limit(self,device,task):
-        # Old databases lack issuance timestamps; the attempt timestamp is the
-        # best available historical evidence. New rewards use actual issue time.
-        today=time.strftime('%Y-%m-%d',time.gmtime())
-        earned=self.db.execute("SELECT COUNT(*) FROM rewards r JOIN attempts a ON a.id=r.attempt WHERE r.device=? AND a.task=? AND date(COALESCE(r.issued,a.created),'unixepoch')=?",(device,task['id'],today)).fetchone()[0]
+        # Use the parent's current IANA calendar; old rewards fall back to attempt time.
+        now=time.time();zone=ZoneInfo(self.reward_timezone(device))
+        today=datetime.fromtimestamp(now,timezone.utc).astimezone(zone).date()
+        rows=self.db.execute("SELECT COALESCE(r.issued,a.created) FROM rewards r JOIN attempts a ON a.id=r.attempt WHERE r.device=? AND a.task=?",(device,task['id'])).fetchall()
+        if any(stamp>now+300 for (stamp,) in rows):raise ValueError('Saat geriye alındı; ödül sınırı için saat düzeltilmeli.')
+        earned=sum(datetime.fromtimestamp(stamp,timezone.utc).astimezone(zone).date()==today for (stamp,) in rows)
         if earned>=task.get('maxRewardsPerDay',1):raise ValueError('Bu görevin bugünkü ödül sınırına ulaşıldı.')
     def begin(self,device,boot,profile,task_id):
         task=next((t for t in self.catalog(device) if t['id']==task_id),None)
@@ -106,13 +135,19 @@ class RewardEngine:
             for i in range(task.get('questionCount',5)):
                 a,b=secrets.randbelow(10*task.get('difficulty',1))+1,secrets.randbelow(10*task.get('difficulty',1))+1
                 questions.append(vars(Question(str(i),f'{a} + {b} = ?',str(a+b))))
+        elif task['category']=='okuma' and (task.get('validation')=='automatic' or task.get('contentKind')=='reading_comprehension'):
+            task={**task,'passage':READING_PASSAGE}
+            for i,(prompt,choices,expected) in enumerate(READING_QUESTIONS):
+                questions.append({'id':str(i),'prompt':prompt,'expected':expected,'choices':[{'id':chr(65+j),'text':text} for j,text in enumerate(choices)]})
         key=secrets.token_hex(16);raw=json.dumps(questions)
         with self.db:
             self.db.execute("UPDATE attempts SET status='ABANDONED' WHERE device=? AND status='STARTED'",(device,))
             self.db.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?,?)',(key,device,boot,profile,task['id'],'STARTED',raw,None,None,time.time()))
             self.db.execute('INSERT INTO attempt_definitions VALUES(?,?)',(key,json.dumps(task)))
         return self.public_attempt(key,raw,task)
-    def public_attempt(self,key,raw,task):return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'minimumCorrect':task.get('minimumCorrect',4) if json.loads(raw) else None,'questions':[{'id':q['id'],'prompt':q['prompt']} for q in json.loads(raw)]}
+    def public_attempt(self,key,raw,task):
+        questions=json.loads(raw)
+        return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'passage':task.get('passage'), 'minimumCorrect':task.get('minimumCorrect',4) if questions else None,'questions':[{'id':q['id'],'prompt':q['prompt'],**({'choices':q['choices']} if 'choices' in q else {})} for q in questions]}
     def submit(self,device,boot,key,answers):
         row=self.db.execute('SELECT status,questions,boot,created,task FROM attempts WHERE id=? AND device=?',(key,device)).fetchone()
         if not row or row[2]!=boot:raise ValueError('Attempt scope mismatch')
@@ -129,7 +164,7 @@ class RewardEngine:
             if status=='APPROVED':
                 self._check_daily_limit(device,task)
                 self.db.execute('INSERT INTO rewards(id,attempt,device,minutes,issued) VALUES(?,?,?,?,?)',(secrets.token_hex(16),key,device,task['minutes'],time.time()))
-        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None}
+        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None,'results':[{'id':q['id'],'correct':answers[q['id']].strip()==q['expected']} for q in qs]}
     def pending(self,device):
         rows=self.db.execute("SELECT id,task,questions,answers,score FROM attempts WHERE device=? AND status='PENDING_PARENT' ORDER BY created",(device,)).fetchall()
         return [{'id':r[0],'title':self.definition(r[0],r[1])['title'],'questions':json.loads(r[2]),'answers':json.loads(r[3]),'score':r[4]} for r in rows]

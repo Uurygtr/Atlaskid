@@ -143,7 +143,7 @@ def test_http_handlers_in_process_without_socket(session):
     handler.send_response=Mock();handler.send_header=Mock();handler.end_headers=Mock()
     handler.do_POST()
     handler.send_response.assert_called_once_with(200)
-    assert len(json.loads(handler.wfile.getvalue())['tasks'])==3
+    assert 'reading-story' in {task['id'] for task in json.loads(handler.wfile.getvalue())['tasks']}
     handler.send_response.reset_mock();handler.rfile=io.BytesIO(raw);handler.wfile=io.BytesIO();handler.headers['Authorization']='Bearer invalid'
     handler.do_POST();handler.send_response.assert_called_once_with(401)
 

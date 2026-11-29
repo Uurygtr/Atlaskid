@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +52,8 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
  val prefs=remember{c.getSharedPreferences("child_session",0)}
  val scope=rememberCoroutineScope()
  var catalog by remember{mutableStateOf(org.json.JSONArray())}
+ var progress by remember{mutableStateOf(JSONObject())}
+ var feedback by rememberSaveable{mutableStateOf("")}
  var attempt by remember{mutableStateOf(prefs.getString("active_attempt",null)?.let{JSONObject(it)})}
  var message by remember{mutableStateOf("")}
  var busy by remember{mutableStateOf(false)}
@@ -60,6 +64,8 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
    try{
     val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/tasks",JSONObject())}
     catalog=reply.getJSONArray("tasks")
+    progress=reply.optJSONObject("progress") ?: JSONObject()
+    message=""
     val recent=reply.optJSONObject("latestAttempt")
     if(recent!=null&&recent.optString("id")==attempt?.optString("attemptId"))status=recent.optString("status")
    }catch(e:Exception){message="Bağlantı gerekli: ${e.message}"}
@@ -69,12 +75,14 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
  Column(verticalArrangement=Arrangement.spacedBy(14.dp)){
   Surface(color=Color(0xFFEDE5FF),shape=RoundedCornerShape(26.dp)){
    Column(Modifier.fillMaxWidth().padding(24.dp)){
-    Text("Eğitim/görev modu",fontSize=28.sp,fontWeight=FontWeight.Bold)
+    Text("AtlasKid Akademi",fontSize=28.sp,fontWeight=FontWeight.Bold)
     Text(if(preview)"Test görünümü · süren değişmez." else "Süren tamamlandı.",fontSize=22.sp)
-    Text("Yeni süre kazanmak için bir görev seçebilirsin.",fontSize=17.sp)
+    Text("Öğren, keşfet ve yeni süre kazan.",fontSize=17.sp)
+    if(progress.has("completed"))Text("Tamamlanan: ${progress.optInt("completed")} etkinlik  ·  Kazanılan: ${progress.optInt("minutes_earned")} dk",fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
    }
   }
   if(preview)TextButton(onClick=onExitPreview){Text("Test görünümünü kapat")}
+  if(feedback.isNotEmpty())Text(feedback,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
   if(status=="PENDING_PARENT")Text("Çalışman ulaştı. Ebeveyninin incelemesi bekleniyor.",fontSize=18.sp)
   else {
    if(status=="RETRY_REQUIRED")Text("Biraz daha çalışalım. Görevdeki doğru cevap hedefine ulaşmayı dene.")
@@ -85,7 +93,7 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
     FilledTonalButton(enabled=!busy,onClick={scope.launch{
      busy=true
      try{val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts",JSONObject().put("taskId",task.getString("id")))}
-      attempt=reply;status="STARTED";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
+      attempt=reply;status="STARTED";feedback="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
      Column{Text(task.getString("title"),fontSize=22.sp);Text("${if(task.optString("validation")=="automatic") "Cevapların doğrulanınca" else "Ebeveyn onayıyla"} ${task.getInt("minutes")} dakika")}
@@ -102,7 +110,25 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
   var declared by remember(current.optString("attemptId")){mutableStateOf(false)}
   AlertDialog(onDismissRequest={status=""},title={Text(current.getString("title"))},text={
    Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
-    for(i in 0 until questions.length())OutlinedTextField(answers[i],{answers[i]=it.take(100)},label={Text(questions.getJSONObject(i).getString("prompt"))})
+    if(!current.isNull("passage")){
+     Text("Okuma zamanı",fontWeight=FontWeight.Bold,fontSize=18.sp)
+     Text(current.getString("passage"),modifier=Modifier.padding(vertical=12.dp),fontSize=16.sp,lineHeight=24.sp)
+    }
+    for(i in 0 until questions.length()){
+     val question=questions.getJSONObject(i)
+     val choices=question.optJSONArray("choices")
+     if(choices==null)OutlinedTextField(answers[i],{answers[i]=it.take(100)},label={Text(question.getString("prompt"))})
+     else {
+      Text("${i+1}. ${question.getString("prompt")}",fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=12.dp))
+      for(j in 0 until choices.length()){
+       val option=choices.getJSONObject(j);val id=option.getString("id")
+       Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+        RadioButton(selected=answers[i]==id,onClick={answers[i]=id},modifier=Modifier.semantics { contentDescription=option.getString("text") })
+        Text(option.getString("text"))
+       }
+      }
+     }
+    }
     if(questions.length()==0)Row{Checkbox(declared,{declared=it});Text("Görevimi tamamladım.")}
     if(message.isNotEmpty())Text(message)
    }
@@ -111,6 +137,11 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
    try{val data=JSONObject();if(questions.length()==0)data.put("declaration","Tamamladım") else for(i in answers.indices)data.put(questions.getJSONObject(i).getString("id"),answers[i])
     val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts/submit",JSONObject().put("attemptId",current.getString("attemptId")).put("answers",data))}
     status=reply.getString("status");prefs.edit().putString("attempt_status",status).commit()
+    val results=reply.optJSONArray("results")
+    feedback=if(results!=null && results.length()>0){
+     val marks=(0 until results.length()).joinToString("  "){i->"${i+1}: ${if(results.getJSONObject(i).optBoolean("correct")) "✓" else "✗"}"}
+     "${reply.optInt("score")}/${results.length()} doğru  ·  $marks"
+    } else ""
     if(!preview&&status=="PENDING_PARENT")SessionGate.event(c,ChildStateMachine.Event.SUBMIT)
     message=""
    }catch(e:Exception){message="Gönderilemedi. Cevapların bu ekranda duruyor; tekrar deneyebilirsin."}finally{busy=false}

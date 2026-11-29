@@ -1,0 +1,68 @@
+import json
+import pytest
+from parent_console.reward_engine import RewardEngine
+
+def test_reading_quiz_public_data_feedback_and_reward_once(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db')
+    assert any(t['id']=='reading-story' for t in engine.catalog('tablet'))
+    attempt=engine.begin('tablet','boot','child','reading-story')
+    assert 'fidan' in attempt['passage'] and len(attempt['questions'])==5
+    assert all(len(q['choices'])==3 and 'expected' not in q for q in attempt['questions'])
+    assert 'expected' not in json.dumps(attempt)
+    private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+    answers={q['id']:q['expected'] for q in private}
+    answers['0']='C'
+    result=engine.submit('tablet','boot',attempt['attemptId'],answers)
+    assert result['status']=='PENDING_PARENT' and result['score']==4
+    assert engine.grant('tablet') is None
+    engine.decide('tablet',attempt['attemptId'],True)
+    assert result['results'][0]=={'id':'0','correct':False}
+    assert engine.progress('tablet')=={'completed':1,'minutes_earned':10}
+    assert engine.submit('tablet','boot',attempt['attemptId'],answers)['status']=='APPROVED'
+    assert engine.progress('tablet')['minutes_earned']==10
+    with pytest.raises(ValueError):engine.submit('other','boot',attempt['attemptId'],answers)
+    engine.db.close()
+
+def test_reading_incorrect_answers_do_not_grant_reward(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db');a=engine.begin('tablet','boot','child','reading-story')
+    private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(a['attemptId'],)).fetchone()[0])
+    answers={q['id']:('B' if q['expected']!='B' else 'C') for q in private}
+    result=engine.submit('tablet','boot',a['attemptId'],answers)
+    assert result['status']=='RETRY_REQUIRED' and result['score']==0 and engine.grant('tablet') is None
+    engine.db.close()
+
+def test_parent_can_configure_reading_and_threshold(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db')
+    task=engine.configure('tablet',{'title':'Okuma','category':'okuma','minutes':8,'validation':'automatic','minimumCorrect':3})
+    assert engine.begin('tablet','boot','child',task['id'])['minimumCorrect']==3
+    with pytest.raises(ValueError):engine.configure('tablet',{**task,'minimumCorrect':6})
+    engine.db.close()
+
+
+def test_reward_timezone_midnight_and_parent_change(tmp_path):
+    from datetime import datetime, timezone
+    from unittest.mock import patch
+    engine=RewardEngine(tmp_path/'academy.db')
+    assert engine.reward_timezone('tablet')=='Europe/Istanbul'
+    before=datetime(2026,1,1,20,59,tzinfo=timezone.utc).timestamp()
+    after=before+120
+    with patch('parent_console.reward_engine.time.time',return_value=before):
+        a=engine.begin('tablet','boot','child','reading')
+        engine.submit('tablet','boot',a['attemptId'],{'declaration':'ok'})
+        engine.decide('tablet',a['attemptId'],True)
+    with patch('parent_console.reward_engine.time.time',return_value=after):
+        assert engine.begin('tablet','boot','child','reading')
+        engine.set_reward_timezone('tablet','UTC')
+        with pytest.raises(ValueError,match='sınırına'):engine.begin('tablet','boot','child','reading')
+        with pytest.raises(ValueError,match='time zone'):engine.set_reward_timezone('tablet','Not/AZone')
+    engine.db.close()
+
+def test_clock_rollback_fails_closed(tmp_path):
+    from unittest.mock import patch
+    engine=RewardEngine(tmp_path/'academy.db');now=1800000000
+    with patch('parent_console.reward_engine.time.time',return_value=now):
+        a=engine.begin('tablet','boot','child','reading')
+        engine.submit('tablet','boot',a['attemptId'],{'declaration':'ok'});engine.decide('tablet',a['attemptId'],True)
+    with patch('parent_console.reward_engine.time.time',return_value=now-600):
+        with pytest.raises(ValueError,match='Saat geriye'):engine.begin('tablet','boot','child','reading')
+    engine.db.close()

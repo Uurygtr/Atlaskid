@@ -12,8 +12,8 @@ android {
         applicationId 'com.atlaskid.app'
         minSdk 26
         targetSdk 36
-        versionCode 16
-        versionName '0.5.10-alpha'
+        versionCode 17
+        versionName '0.5.11-alpha'
     }
 
     buildFeatures { compose true }

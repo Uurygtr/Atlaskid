@@ -107,7 +107,7 @@ def test_parent_task_disable_and_validation(tmp_path):
         t=e.configure('d',{'id':'reading','title':'Kitap','category':'okuma','minutes':20,'enabled':False})
         assert not any(x['id'] in ('reading',t['id']) for x in e.catalog('d'))
         with pytest.raises(ValueError):e.begin('d','boot','child',t['id'])
-        with pytest.raises(ValueError):e.configure('d',{'title':'Beyan','category':'okuma','minutes':15,'validation':'automatic'})
+        with pytest.raises(ValueError):e.configure('d',{'title':'Beyan','category':'özel görev','minutes':15,'validation':'automatic'})
         assert any(x['id']=='reading' for x in e.catalog('other'))
     finally:e.db.close()
 

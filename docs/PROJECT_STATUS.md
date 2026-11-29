@@ -1,5 +1,13 @@
 # Project status
 
+## Academy and reward calendar milestone — 2026-11-29
+
+- IMPLEMENTED: Android Child Academy reading passage, five comprehension questions, choice UI, question-level feedback and recorded progress. Default reward approval remains with the parent; supported automatic grading is explicitly configurable. Existing server-side arithmetic engine is retained.
+- IMPLEMENTED: per-device IANA reward time zone with Europe/Istanbul default, parent editor, issue-time accounting, pending-reward cap checks and backward-clock guard. The UTC default from the previous milestone is superseded. Invalid IANA IDs are rejected; Windows requires tzdata.
+- VERIFIED: 94 Python tests; Android Java 21 debug build and JVM tests. Isolated emulator fixture used example data to verify that the actual Academy composable renders, accepts a selection and displays feedback and pending-review state. This was not a real network, physical-device or kiosk test.
+- SOURCE ONLY: SwiftUI iOS Parent prototype displays disconnected/unavailable state; no Xcode project, network or build validation is included. Android Parent APK and its emulator release test are not implemented.
+- OPEN: actual before/after redesign of Android and Windows, dark mode, learning history and grade adaptation, physical end-to-end Academy and screen-time enforcement, online/offline synchronization, battery/network telemetry, location and consent-based calls. Existing managed-mode kiosk risk remains unresolved; no restrictive policy was activated.
+
 ## Product milestone — 2026-11-29
 
 - IMPLEMENTED: Windows Safety Center displays the latest authenticated tablet report with offline and unknown states, and Turkish/English labels. Battery, charging, location and calls are explicitly unavailable or not reported; no new sensors or permissions are used.

@@ -52,7 +52,7 @@ class ManagementWindow:
         self.devices_tree=self.tree(self.pages['devices'],('Özellik','Durum'))
         self.devices_text=self.text(self.pages['devices'],height=8)
         self.text(self.pages['settings'],text='Bağlantı: panelin içindeki HTTPS hizmeti ve anlık değişiklik kanalı.\nEşleştirme ve cihaz yetkileri ana panelden yönetilir.\n\nÇocuk yeni süre veya onay üretemez. Kurallar PC’de saklanır ve tablete doğrulanmış olarak iletilir.\n\nDevice Owner kurulumu bu panelden otomatik yapılmaz. Fabrika ayarı veya hesap silme komutu gönderilmez.\n\nGörev takvimleri PC yerel saatini, uygulama saat kuralları tablet yerel saatini kullanır. Cihazların saat dilimini aynı tutun.\nBu masaüstü yönetim ekranı mobil web arayüzü değildir.')
-        self.loaded=None;self.task_id=None;self.app_policy_id=None;self.web_policy_id=None
+        self.loaded=None;self.task_id=None;self.task_content_kind=None;self.app_policy_id=None;self.web_policy_id=None
         self.window.protocol('WM_DELETE_WINDOW',self.close);self.timer=None
         self.refresh(True);self.schedule()
     def text(self,parent,text='',height=20):
@@ -141,15 +141,23 @@ class ManagementWindow:
     def task_form(self):
         f=ttk.Frame(self.pages['tasks']);f.pack(fill='x',pady=8)
         self.task_vars={k:tk.StringVar(value=v) for k,v in {'title':'','category':'özel görev','minutes':'10','validation':'parent','difficulty':'1','questionCount':'5','minimumCorrect':'4','maxRewardsPerDay':'1','weekDays':'1,2,3,4,5,6,7'}.items()};self.task_vars['enabled']=tk.BooleanVar(value=True)
-        for i,(k,label) in enumerate([('title','Görev'),('category','Kategori'),('minutes','Ödül dakika'),('validation','Doğrulama'),('difficulty','Zorluk 1–10'),('questionCount','Soru sayısı'),('minimumCorrect','Gerekli doğru'),('weekDays','Günler 1–7'),('maxRewardsPerDay','Günlük ödül sınırı (UTC)')]):
+        for i,(k,label) in enumerate([('title','Görev'),('category','Kategori'),('minutes','Ödül dakika'),('validation','Doğrulama'),('difficulty','Zorluk 1–10'),('questionCount','Soru sayısı'),('minimumCorrect','Gerekli doğru'),('weekDays','Günler 1–7'),('maxRewardsPerDay','Günlük ödül sınırı')]):
             self.field(f,label,self.task_vars[k],i%4,(i//4)*3,values=list(CATEGORIES) if k=='category' else ['parent','automatic'] if k=='validation' else None)
-        self.template=tk.StringVar(value='reading');templates=ttk.Combobox(f,textvariable=self.template,values=['math-5','reading','room','language','exercise','custom'],state='readonly');templates.grid(row=9,column=0,sticky='ew');templates.bind('<<ComboboxSelected>>',lambda e:self.use_template())
+        self.template=tk.StringVar(value='reading');templates=ttk.Combobox(f,textvariable=self.template,values=['math-5','reading','room','reading-story','language','exercise','custom'],state='readonly');templates.grid(row=9,column=0,sticky='ew');templates.bind('<<ComboboxSelected>>',lambda e:self.use_template())
         ttk.Checkbutton(f,text='Etkin',variable=self.task_vars['enabled']).grid(row=9,column=1)
         ttk.Button(f,text='Görevi kaydet',command=self.save_task).grid(row=9,column=2)
         ttk.Button(f,text='Bekleyen sonuçları incele',command=self.review).grid(row=9,column=3)
+        self.reward_zone=tk.StringVar(value='Europe/Istanbul')
+        self.field(f,'Ödül saat dilimi (IANA)',self.reward_zone,0,12)
+        ttk.Button(f,text='Saat dilimini kaydet',command=self.save_reward_zone).grid(row=13,column=1,sticky='ew')
+    def save_reward_zone(self):
+        def action():
+            with self.bridge.lock:self.bridge.rewards.set_reward_timezone(self.require_device(),self.reward_zone.get().strip())
+        self.run(action)
+
     def use_template(self):
         with self.bridge.lock:t=next(x for x in self.bridge.rewards.templates() if x['id']==self.template.get())
-        self.task_id=None;self.fill_task(t)
+        self.task_id=None;self.task_content_kind=t.get('contentKind');self.fill_task(t)
     def fill_task(self,t):
         self.task_vars['maxRewardsPerDay'].set(str(t.get('maxRewardsPerDay',1)))
         for k,v in self.task_vars.items():
@@ -157,13 +165,14 @@ class ManagementWindow:
     def select_task(self,event=None):
         chosen=self.tasks.selection()
         if chosen:
-            self.task_id=chosen[0];self.fill_task(next(t for t in self.task_rows if t['id']==chosen[0]))
+            self.task_id=chosen[0];task=next(t for t in self.task_rows if t['id']==chosen[0]);self.task_content_kind=task.get('contentKind');self.fill_task(task)
     def save_task(self):
         def action():
             t={k:v.get() for k,v in self.task_vars.items()}
             for k in ('minutes','difficulty','questionCount','minimumCorrect','maxRewardsPerDay'):t[k]=int(t[k])
             t['weekDays']=[int(d.strip()) for d in t['weekDays'].split(',') if d.strip()]
             if self.task_id:t['id']=self.task_id
+            if self.task_content_kind and t['category']=='okuma':t['contentKind']=self.task_content_kind
             with self.bridge.lock:self.bridge.rewards.configure(self.require_device(),t)
         self.run(action)
     def review(self):
@@ -197,6 +206,7 @@ class ManagementWindow:
                 rule=next((p for p in self.snapshot['policies'] if p['type']==kind),{})
                 for k,v in values.items():
                     if k in rule:v.set(rule[k])
+            with self.bridge.lock:self.reward_zone.set(self.bridge.rewards.reward_timezone(d))
             self.loaded=d
         self.safety.update(state,time.time())
         online=time.time()-state.get('last_seen',0)<20

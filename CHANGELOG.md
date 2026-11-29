@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Academy and local reward calendar
+- Android Child 0.5.11-alpha adds a server-graded reading comprehension activity, accessible multiple-choice controls, per-question feedback, and recorded learning/reward totals in the Academy screen. The default reading activity needs parent approval; parents may configure automatic grading.
+- Daily reward limits use a per-device parent-configurable IANA zone, defaulting to Europe/Istanbul. Backward clock jumps greater than five minutes block new rewards until corrected; legacy reward timestamps retain their historical fallback. Windows installations need the tzdata dependency.
+- Add an initial, unbuilt SwiftUI Parent dashboard source prototype; it does not connect or pair. No Android Parent release is included in this milestone.
+
 ### Product milestone — Safety Center and learning rewards
 - Add a read-only Windows Safety Center with Turkish/English labels, authenticated paired-device status and explicit stale/unavailable information. Location, calls, battery and charging are not fabricated or implemented.
 - Expose a per-task daily reward cap in the Windows task editor. Enforce the cap again at reward issuance, including multiple pending attempts; record issue timestamps while migrating legacy reward databases without discarding data. The cap uses the UTC day.
