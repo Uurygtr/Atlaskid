@@ -445,5 +445,33 @@
       "Daily total recreational time limit across all grant paths and offline sessions is not implemented",
       "0.6.0-alpha not accepted"
     ]
+  },
+  "daily_limit_and_safety_controls_2bba66a": {
+    "status": "not_accepted",
+    "source_commit": "2bba66a",
+    "child_source_commit": "ca8059a",
+    "recovery_procedure_commit": "8cc2cf9",
+    "android_child": {
+      "version": "0.5.15-dev.1",
+      "versionCode": 21,
+      "sha256": "5c770f8f50fba033f5f80f4bf0720378b9a0c31d8eea008687deeaf7b5412180",
+      "installed": "SM-X230 in place, signature compatible; retrieved installed APK matched; Device Owner and ADB preserved",
+      "maintenance_reboot": "verified for this installation",
+      "offline_fixture_recovery": "pending"
+    },
+    "windows": {
+      "artifact": "AtlasKid-Windows-SafetyCenter-2bba66a.zip",
+      "sha256": "a5a165de8f9cbc981dd803e1e28998cbe7a8e35552be80e8653e422f4f90eb44",
+      "status": "running on existing family data; Windows Firewall blocks inbound connection for this exact executable"
+    },
+    "android_parent": "0.1.3-dev.1 on existing emulator; unchanged",
+    "tests": "173 Python tests plus five subtests; 28 Android JVM tests; isolated Android integration test for parent approval, reward and offline daily-limit expiration; Windows frontend build",
+    "migration": "unknown first-day historical usage conservatively treated as exhausted; family records preserved",
+    "limitations": [
+      "Windows inbound firewall requires user or administrator action",
+      "installation-specific offline fixture recovery pending; central guard remains active",
+      "real physical call and current-build full lifecycle unverified",
+      "no store publication or alpha acceptance"
+    ]
   }
 }
