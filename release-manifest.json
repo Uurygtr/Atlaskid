@@ -361,6 +361,19 @@
       "device_owner": "preserved",
       "wifi": "restored",
       "approval": "not executed"
+    },
+    "manual_test_readiness": {
+      "verified_utc": "2026-11-29T11:15:59.259865+00:00",
+      "lock_task": "LOCKED",
+      "maintenance": false,
+      "recovery_reboot": true,
+      "offline_fixture_recovery": true,
+      "approval_blockers": 0,
+      "fixture": "unsuspended; temporary rule disabled and delivered",
+      "windows_parent": "new unified executable running",
+      "android_parent": "existing emulator activity foreground",
+      "physical_tablet": "same family; owner and ADB preserved",
+      "parent_commands": "no automated approval, rejection, or screen-time operation"
     }
   }
 }
