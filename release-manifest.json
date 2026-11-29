@@ -287,5 +287,16 @@
       "No new Android Parent JVM tests; runtime screenshots show UI only.",
       "Location and calls unavailable."
     ]
+  },
+  "installation_5b07177": {
+    "recorded_utc": "2026-11-29T10:39:07.697416+00:00",
+    "source_commit": "5b071776bf69239ad8def9af6b6ba62e872e2011",
+    "device_suffix": "4ea090",
+    "android_child": "Installed over existing data; APK hash matched candidate; Device Owner preserved.",
+    "windows_parent": "New package launched with existing family data; tablet synchronized.",
+    "android_parent": "Build 187cb9b installed on parent emulator preserving app data.",
+    "maintenance": "Active at verification; install-scoped offline fixture and reboot recovery evidence false.",
+    "approval_safety": "Not bypassed; fresh recovery evidence required for managed approval.",
+    "status": "not_accepted"
   }
 }
