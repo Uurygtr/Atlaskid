@@ -1,3 +1,9 @@
+## 2026-11-30 — Physical always-on VPN permission test
+
+- On Samsung SM-X230, with parent-authorized web filtering temporarily enabled, Device Policy Manager recorded AtlasKid as always-on VPN with lockdown disabled. The DNS-only service ran while managed kiosk was locked, in maintenance, after reboot and after reinstalling the same signed APK over existing data. Local family synchronization continued.
+- For the final installation, maintenance survived reboot and offline recovery exited Lock Task and released only the isolated fixture; both installation-bound recovery evidence flags were observed. Device Owner and ADB remained available.
+- Restored the isolated fixture rule and previous disabled filtering preference; restored managed kiosk. Disabling filtering intentionally clears the always-on package, and the device then reports VPN permission missing: persistent permission while filtering is off is not established. Mandatory DNS filtering remains unavailable for session approval; no full internet protection is claimed. This does not constitute final 0.6.0-alpha acceptance.
+
 ## 2026-11-30 — Always-on VPN groundwork (not deployed)
 
 - Add a single deterministic Android always-on entry point, persistent parent-policy configuration without VPN lockdown, and temporary restoration of the existing VPN configuration restriction. Keep unrelated always-on VPN packages untouched.
