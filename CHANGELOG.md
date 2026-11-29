@@ -210,3 +210,8 @@
 - Show incoming family calls in front of other applications when the tablet is unlocked and the parent has enabled the feature and Android's overlay permission. Provide a parent-facing switch and links to Android's special-access settings; retain a high-priority call notification as a fallback. No camera or microphone is activated by the overlay itself.
 - The call screen continues to use the existing acceptance or previously configured direct-call behavior and visible media indicators. Android may restrict display over protected screens; neither operating-system permissions nor the central recovery guard are bypassed.
 - Java 21 build and 29 Android JVM tests passed. An isolated emulator brought the incoming call screen above Settings. The physical tablet update, installation-specific recovery checks and a real end-to-end call remain pending; the reported failure to start a call has not yet been diagnosed. 0.6.0-alpha remains unaccepted.
+
+## 2026-11-29 — Windows call without an available microphone
+
+- If Windows microphone access fails, keep the visible family call open with receive-only audio and tell the parent that the tablet cannot hear them. Video remains available when requested; terminating the call still closes the connection. A normal microphone grant still uses two-way audio.
+- Frontend production build passed. A synthetic browser test verified microphone denial, a receive-only audio offer, a disabled microphone control and call termination; real hardware and the packaged panel remain to be verified.
