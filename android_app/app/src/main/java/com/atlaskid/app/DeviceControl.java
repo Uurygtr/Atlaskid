@@ -11,6 +11,10 @@ public final class DeviceControl {
  private static String appliedPolicy="";
  private static long lastLaunch;
  private static String presentedState="";
+ // Android can report NONE briefly after startLockTask returns. While waiting,
+ // the durable marker still makes a process restart recover rather than assume success.
+ private static boolean entryPending;
+ private static long entryGeneration;
  public static final String AVAILABLE="available", MISSING="permission missing", OWNER="requires Device Owner", UNSUPPORTED="unsupported by Android/OEM";
  private static DevicePolicyManager dpm(Context c){return c.getSystemService(DevicePolicyManager.class);}
  private static ComponentName admin(Context c){return new ComponentName(c,AtlasAdminReceiver.class);}
@@ -65,6 +69,7 @@ public final class DeviceControl {
   return null;
  }
  public static synchronized void present(Activity a){
+  if(entryPending)return;
   String state=SessionGate.state(a);if(!managed(a)||maintenance(a)||state.equals(presentedState))return;
   try{
    if("CHILD_ACTIVE".equals(state)){
@@ -73,32 +78,59 @@ public final class DeviceControl {
     ComponentName home=launcher(a);if(home==null)throw new IllegalStateException("Launcher missing");
     a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     a.moveTaskToBack(true);
-   }else enter(a);
+   }else if(!"SUCCESS".equals(enter(a).optString("status")))return;
    presentedState=state;
   }catch(Exception e){error(a,e);SessionGate.event(a,ChildStateMachine.Event.FAILURE);}
  }
  public static synchronized JSONObject enter(Activity a){
   if(!owner(a))return result("DEVICE_OWNER_REQUIRED","Cihaz Device Owner olarak kurulmalı; ekran sabitleme kiosk yerine kullanılmaz.");
   SharedPreferences control=a.getSharedPreferences("control",0);
+  if(entryPending)return result("PENDING","Android çocuk modunu doğruluyor.");
   if(control.getBoolean("entry_in_progress",false))return result("ERROR","Önce bekleyen kurtarma tamamlanmalı.");
   if("CHILD_ACTIVE".equals(SessionGate.state(a)))return result("PERMISSION_REQUIRED","Yönetilen modu etkinleştirmeden önce oturumu durdurun.");
   if(a.getSystemService(KeyguardManager.class).isKeyguardLocked())return result("PERMISSION_REQUIRED","Önce Android ekran kilidini açın.");
+  if(managed(a)&&locked(a)&&!maintenance(a))return result("SUCCESS","AtlasKid dışında kullanım kısıtlandı.");
   if(!control.edit().putBoolean("entry_in_progress",true).commit())return result("ERROR","Kurtarma kaydı yazılamadı; yönetilen mod başlatılmadı.");
-  try{policies(a);a.startLockTask();if(!locked(a))throw new IllegalStateException("Android kilitli görev durumunu henüz doğrulamadı.");
-   if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
-   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).remove("maintenance_wall_start").remove("maintenance_wall_end").commit())throw new IllegalStateException("Bakım modu sonlandırılamadı.");
-   return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");
-  }catch(Exception e){
+  final long generation=++entryGeneration;entryPending=true;
+  try{policies(a);if(!locked(a))a.startLockTask();
+   if(locked(a)){completeEntry(a);return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");}
+   waitForEntry(a,generation,SystemClock.elapsedRealtime());
+   return result("PENDING","Android çocuk modunu doğruluyor.");
+  }catch(Exception e){return failEntry(a,e);}
+ }
+ private static void completeEntry(Activity a){
+  if("CHILD_ACTIVE".equals(SessionGate.state(a)))throw new IllegalStateException("Oturum durumu kiosk doğrulanırken değişti.");
+  SharedPreferences control=a.getSharedPreferences("control",0);
+  if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).remove("maintenance_wall_start").remove("maintenance_wall_end").commit())throw new IllegalStateException("Bakım modu sonlandırılamadı.");
+  if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
+  entryPending=false;
+ }
+ private static void waitForEntry(Activity a,long generation,long started){
+  new Handler(Looper.getMainLooper()).postDelayed(()->{
+   synchronized(DeviceControl.class){
+    if(!entryPending||entryGeneration!=generation)return;
+    try{
+     KioskEntryConfirmation.State state=KioskEntryConfirmation.evaluate(locked(a),SystemClock.elapsedRealtime()-started);
+     if(state==KioskEntryConfirmation.State.CONFIRMED)completeEntry(a);
+     else if(state==KioskEntryConfirmation.State.WAITING)waitForEntry(a,generation,started);
+     else failEntry(a,new IllegalStateException("Android kilitli görev durumunu doğrulamadı."));
+    }catch(Exception e){failEntry(a,e);}
+   }
+  },100);
+ }
+ private static JSONObject failEntry(Activity a,Exception e){
+   entryPending=false;entryGeneration++;
+   SharedPreferences control=a.getSharedPreferences("control",0);
    // A failed entry may already have applied some restrictions. Stop automatic
    // reapplication and make a best-effort rollback before returning the error.
    control.edit().putBoolean("enabled",false).commit();
-   try{releasePolicies(a);if(!control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Recovery marker could not be cleared");}
+   try{synchronized(PolicyRuntime.class){releasePolicies(a);}if(!control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Recovery marker could not be cleared");}
    catch(Exception cleanup){e.addSuppressed(cleanup);error(a,cleanup);return result("ERROR","Yönetilen mod başlatılamadı; kurtarma tamamlanamadı: "+cleanup.getClass().getSimpleName());}
    error(a,e);return result("ERROR",e.toString());
-  }
  }
  public static synchronized void reconcile(Activity a){
   SharedPreferences control=a.getSharedPreferences("control",0);
+  if(entryPending)return;
   if(control.getBoolean("entry_in_progress",false)){
    control.edit().putBoolean("enabled",false).commit();
    try{synchronized(PolicyRuntime.class){releasePolicies(a);}if(!control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Recovery marker could not be cleared");}
@@ -107,6 +139,7 @@ public final class DeviceControl {
   presentedState="";if(managed(a)&&!maintenance(a))present(a);
  }
  public static synchronized void enforce(Context c){
+  if(entryPending||c.getSharedPreferences("control",0).getBoolean("entry_in_progress",false))return;
   if(!managed(c)||maintenance(c))return;
   String state=SessionGate.state(c);
   try{
@@ -180,6 +213,7 @@ public final class DeviceControl {
  public static JSONObject beginMaintenance(Activity a){return beginMaintenance(a,5);}
  public static synchronized JSONObject beginMaintenance(Activity a,int minutes){
   if(minutes!=5&&minutes!=15&&minutes!=30) return result("ERROR","Geçersiz bakım süresi.");
+  entryPending=false;entryGeneration++;
   SharedPreferences control=a.getSharedPreferences("control",0);
   final String fixture="com.atlaskid.suspensionfixture";
   boolean lockedBefore=locked(a), noNetwork=false, fixtureWasSuspended=false;
@@ -206,6 +240,7 @@ public final class DeviceControl {
  }
  /** Called only from the password-verified parent settings screen. */
  public static synchronized JSONObject disableManaged(Activity a){
+  entryPending=false;entryGeneration++;
   try{
    SharedPreferences control=a.getSharedPreferences("control",0);
    boolean recorded=control.edit().putBoolean("entry_in_progress",true).putBoolean("enabled",false).commit();

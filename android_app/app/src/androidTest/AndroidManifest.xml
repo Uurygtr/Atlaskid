@@ -2,5 +2,6 @@
     <instrumentation android:name="com.atlaskid.app.LanSmokeTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.IsolatedRecoveryTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.RecoverySmokeTest" android:targetPackage="com.atlaskid.app" />
+    <instrumentation android:name="com.atlaskid.app.KioskEntrySmokeTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.ExpiryFixtureTest" android:targetPackage="${applicationId}" />
 </manifest>

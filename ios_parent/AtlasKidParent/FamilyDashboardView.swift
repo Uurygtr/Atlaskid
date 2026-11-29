@@ -31,6 +31,21 @@ struct FamilyDashboardView: View {
                                     Text(device.remaining_ms.map { "\($0 / 60000) dk kaldı" } ?? "Süre bilgisi yok").font(.title2.bold())
                                     Text(device.pending ? "Ebeveyn onayı bekleniyor" : "Bekleyen istek yok").font(.subheadline)
                                     Text(device.state ?? "Durum bilinmiyor").font(.caption).foregroundStyle(.secondary)
+                                    Label(device.online ? "Çevrimiçi" : "Çevrimdışı", systemImage: device.online ? "wifi" : "wifi.slash")
+                                        .font(.caption.weight(.semibold)).foregroundStyle(device.online ? Color.green : Color.secondary)
+                                    if let status=device.device_status {
+                                        HStack {
+                                            Label(status.battery_percent.map { "%\($0)" } ?? "Pil bilgisi yok", systemImage: status.charging == true ? "battery.100.bolt" : "battery.75")
+                                            Spacer()
+                                            Text(status.network ?? "Ağ bilgisi yok")
+                                        }.font(.caption).foregroundStyle(.secondary)
+                                        if let received=device.device_status_received_at {
+                                            Text("Son cihaz ölçümü: \(Date(timeIntervalSince1970: received).formatted(date: .abbreviated, time: .shortened))")
+                                                .font(.caption2).foregroundStyle(.secondary)
+                                        } else {
+                                            Text("Cihaz ölçüm zamanı bilinmiyor").font(.caption2).foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -38,12 +53,12 @@ struct FamilyDashboardView: View {
                             ForEach(model.devices) { device in
                                 AtlasPanel {
                                     Text("İstekler ve oturum").font(.title3.bold())
-                                    HStack { Button("Onayla") { Task { await model.decide(device.id, approved: true) } }.buttonStyle(.borderedProminent); Button("Reddet") { Task { await model.decide(device.id, approved: false) } }.buttonStyle(.bordered) }
+                                    HStack { Button("Onayla") { Task { await model.decide(device.id, approved: true) } }.buttonStyle(.borderedProminent).disabled(!device.online || !device.pending); Button("Reddet") { Task { await model.decide(device.id, approved: false) } }.buttonStyle(.bordered).disabled(!device.online || !device.pending) }
                                     Divider()
                                     TextField("Dakika", text: $model.minutes).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                                     Button("Süreyi belirle") { Task { await model.setTime(device.id) } }.buttonStyle(.borderedProminent)
                                     Button("Oturumu durdur") { Task { await model.pause(device.id) } }.buttonStyle(.bordered)
-                                }.disabled(model.busy)
+                                }.disabled(model.busy || !device.online)
                             }
                         }
                         if selection == 2 {
@@ -63,7 +78,12 @@ struct FamilyDashboardView: View {
                     }
                 }.frame(maxWidth: 700, alignment: .leading).padding(24)
             }.background(AtlasDesign.background).tint(AtlasDesign.accent).navigationTitle("AtlasKid").navigationBarTitleDisplayMode(.inline)
-             .task { if model.paired { await model.refresh() } }
+             .task {
+                 while !Task.isCancelled {
+                     if model.paired { await model.refresh() }
+                     try? await Task.sleep(nanoseconds: 10_000_000_000)
+                 }
+             }
         }
     }
 }

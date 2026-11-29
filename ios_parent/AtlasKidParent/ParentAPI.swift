@@ -42,7 +42,14 @@ enum ParentKeychain {
 
 struct ParentDevice: Decodable, Identifiable {
     let id:String; let state:String?; let remaining_ms:Int?; let last_seen:Double?; let pending:Bool
+    let device_status:ParentDeviceStatus?; let device_status_received_at:Double?
+    var online:Bool {
+        guard let seen=last_seen else { return false }
+        let age=Date().timeIntervalSince1970-seen
+        return age >= 0 && age <= 20
+    }
 }
+struct ParentDeviceStatus: Decodable { let battery_percent:Int?; let charging:Bool?; let network:String? }
 struct DeviceList: Decodable { let devices:[ParentDevice] }
 struct PairReply: Decodable { let token:String; let parentId:String; let expiresAt:Int }
 

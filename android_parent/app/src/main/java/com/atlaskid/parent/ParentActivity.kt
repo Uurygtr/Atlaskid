@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -51,8 +52,17 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
  val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
  var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember{mutableStateOf(JSONArray())}
  fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
- suspend fun refresh(){val result=withContext(Dispatchers.IO){client.request("/parent/devices")};devices=result.getJSONArray("devices");if(device.isEmpty()&&devices.length()>0)device=devices.getJSONObject(0).getString("id")}
- LaunchedEffect(paired){if(paired)try{refresh()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}}
+ suspend fun refresh(){
+  val result=withContext(Dispatchers.IO){client.request("/parent/devices")}
+  val received=result.getJSONArray("devices")
+  val sorted=(0 until received.length()).map{received.getJSONObject(it)}.sortedByDescending{it.optDouble("last_seen",0.0)}
+  devices=JSONArray().apply{sorted.forEach{put(it)}}
+  if(device.isEmpty()||sorted.none{it.optString("id")==device})device=sorted.firstOrNull()?.optString("id").orEmpty()
+ }
+ LaunchedEffect(paired){while(paired){try{refresh()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")};delay(10000)}}
+ val selected=(0 until devices.length()).map{devices.getJSONObject(it)}.firstOrNull{it.optString("id")==device}
+ val selectedSeen=selected?.optDouble("last_seen",0.0)?:0.0
+ val selectedOnline=selectedSeen>0&&System.currentTimeMillis()/1000.0-selectedSeen in 0.0..20.0
  val tabs=listOf(Triple(Page.HOME,tr("Aile","Family"),Icons.Outlined.Home),Triple(Page.TIME,tr("Süre","Time"),Icons.Outlined.Schedule),Triple(Page.LEARN,tr("Akademi","Academy"),Icons.Outlined.School),Triple(Page.SETTINGS,tr("Ayarlar","Settings"),Icons.Outlined.Settings))
  Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={if(paired)NavigationBar(containerColor=MaterialTheme.colorScheme.surface){tabs.forEach{(p,label,icon)->NavigationBarItem(selected=page==p,onClick={page=p},icon={Icon(icon,contentDescription=null)},label={Text(label,maxLines=1)},alwaysShowLabel=true)}}}){inner->
  Column(Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(horizontal=24.dp,vertical=24.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
@@ -83,7 +93,7 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
       Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(tr("Tablet","Tablet")+" · "+id.takeLast(6),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold);Text(if(online)tr("Çevrimiçi","Online") else tr("Çevrimdışı","Offline"),style=MaterialTheme.typography.labelMedium)}
       Text(if(d.has("remaining_ms")&&!d.isNull("remaining_ms"))"${d.optLong("remaining_ms")/60000} "+tr("dk kaldı","min remaining") else tr("Süre bilgisi yok","Time unavailable"),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.SemiBold)
       Text(if(d.optBoolean("pending"))tr("Ebeveyn onayı bekleniyor","Parent approval requested") else tr("Bekleyen istek yok","No pending requests"),style=MaterialTheme.typography.bodyMedium)
-      Text(tr("Durum: ","Status: ")+d.optString("state",tr("Bilinmiyor","Unknown")),style=MaterialTheme.typography.bodySmall)
+      Text(tr("Durum: ","Status: ")+(if(d.isNull("state"))tr("Bilinmiyor","Unknown") else d.optString("state")),style=MaterialTheme.typography.bodySmall)
      }
     }
    }
@@ -92,10 +102,10 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
   Page.TIME->{
    if(device.isEmpty())Text(tr("Önce Aile sekmesinden bir tablet seç.","Select a tablet on the Family tab first.")) else Panel {
     Section(tr("İstekler ve oturum","Requests and session"),tr("İşlemler seçili tablete gönderilir.","Actions apply to the selected tablet."))
-    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Onayla","Approve"))};OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Reddet","Reject"))}}
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Onayla","Approve"))};OutlinedButton(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Reddet","Reject"))}}
     HorizontalDivider();OutlinedTextField(minutes,{minutes=it.filter(Char::isDigit).take(4)},label={Text(tr("Süre (dakika)","Duration (minutes)"))},singleLine=true,modifier=Modifier.fillMaxWidth())
-    Button(enabled=!busy&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};message=tr("Komut sıraya alındı. Sonucu tablette doğrula.","Command queued. Verify the result on the tablet.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Süreyi belirle","Set duration"))}
-    OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))};message=tr("Komut sıraya alındı.","Command queued.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu durdur","End session"))}
+    Button(enabled=!busy&&selectedOnline&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};message=tr("Komut sıraya alındı. Sonucu tablette doğrula.","Command queued. Verify the result on the tablet.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Süreyi belirle","Set duration"))}
+    OutlinedButton(enabled=!busy&&selectedOnline,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))};message=tr("Komut sıraya alındı.","Command queued.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu durdur","End session"))}
    }
   }
   Page.LEARN->{

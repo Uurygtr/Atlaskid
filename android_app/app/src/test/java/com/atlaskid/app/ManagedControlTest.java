@@ -5,6 +5,13 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void kioskConfirmationWaitsForAndroidAndFailsClosedAtDeadline(){
+  assertEquals(KioskEntryConfirmation.State.WAITING,KioskEntryConfirmation.evaluate(false,0));
+  assertEquals(KioskEntryConfirmation.State.WAITING,KioskEntryConfirmation.evaluate(false,4999));
+  assertEquals(KioskEntryConfirmation.State.CONFIRMED,KioskEntryConfirmation.evaluate(true,200));
+  assertEquals(KioskEntryConfirmation.State.TIMED_OUT,KioskEntryConfirmation.evaluate(false,5000));
+  assertEquals(KioskEntryConfirmation.State.TIMED_OUT,KioskEntryConfirmation.evaluate(false,-1));
+ }
  @Test public void approvedSessionRemainsActiveWhenConnectionDrops(){
   assertEquals(CHILD_ACTIVE,ChildStateMachine.next(CHILD_ACTIVE,OFFLINE,true));
   assertEquals(OFFLINE_LOCKED,ChildStateMachine.next(WAITING_FOR_PARENT,OFFLINE,true));

@@ -1,5 +1,12 @@
 # Project status
 
+## Current integration update — 2026-11-29
+
+- The physical tablet later reported `IllegalStateException: Android kilitli görev durumunu henüz doğrulamadı` and rolled back managed mode; Android logs show Lock Task startup during the transition. Source now waits up to five seconds for OS confirmation, retains a restart-safe entry marker, and rolls back if confirmation fails. The earlier distinct authorization error has not been diagnosed as resolved.
+- Java 21 child unit tests and debug build passed; a dedicated isolated owner-emulator test confirmed entry, repeat entry and recovery. The matching-signed updated APK was installed in place on the Samsung, retaining Device Owner. Installation invalidates the prior installation-scoped recovery evidence: reboot and offline fixture recovery must be verified for the new installation before managed approvals. Do not claim the physical fix or full lifecycle is verified yet.
+- Android Parent was updated in place on the existing emulator and shows the actual tablet first; it refreshes status and prevents stale/non-pending decisions at the interface, with the backend guard retained. iOS source gained recorded device status and polling but remains uncompiled and untested on iOS.
+- The Windows connected-management build is running against the existing family store. Windows UI screenshot inspection was rejected by the Computer Use automatic approval system; no screenshot or visual acceptance is claimed.
+
 ## Windows connected management preview — 2026-11-29
 
 - The new frontend includes separate views for recorded usage, task rewards, safety status, profile and explicit application/site rules. It supports light and dark palettes and displays unavailable measurements without invented data. Actions are scoped to the selected tablet and use the existing family store and bridge. Cross-device and explicit-write behavior have targeted regression coverage.

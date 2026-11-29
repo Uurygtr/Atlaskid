@@ -1,5 +1,7 @@
 # Version history
 
+- Integration candidate, 2026-11-29: Child 0.5.14-design.1 (20) adds asynchronous kiosk confirmation; Android Parent 0.1.1-design.1 (2) sorts and refreshes actual devices. Component version numbers remain unchanged pending release acceptance.
+
 - 0.6.0-alpha integration in progress: connected Windows management views and physical offline recovery evidence; final visual and lifecycle acceptance remain open. Existing component versions are unchanged.
 
 - 0.6.0-alpha: target only, acceptance criteria remain open.

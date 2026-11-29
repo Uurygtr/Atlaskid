@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Kiosk confirmation and mobile parent integration
+- Replace the immediate Lock Task confirmation check with a bounded asynchronous confirmation. Keep the durable interrupted-entry marker until Android confirms the lock; roll back on failure or timeout, and do not treat a pending lock as a successful approval condition. Repeated entry while already locked is idempotent.
+- A physical Samsung reported a premature `NONE` confirmation followed by rollback during a real session transition. The proposed correction passed Android JVM tests and a targeted Device Owner emulator lock/cleanup test; physical recovery and lifecycle revalidation are required for the updated installation. A separate earlier `Can't lock due to auth` report remains unexplained.
+- Android Parent sorts tablets by most recent report, preserves explicit selection, refreshes status, and disables decisions for stale or non-pending requests. The matching-signed APK was installed over the existing emulator app without clearing pairing data.
+- iOS source renders recorded status with timestamps, refreshes periodically, and disables stale or non-pending requests; macOS/Xcode compilation and runtime remain unverified.
+
 ### Windows connected management preview
 - Add dedicated screens for recorded usage charts, learning tasks, safety status, child profile and explicit application/site rules, with light and dark palettes. Missing measurements remain unavailable rather than being filled with demo values.
 - Scope management changes and commands to the selected paired tablet, reject ambiguous identifiers, and only offer application rules for recorded non-system applications. Rules and profiles change only on explicit parent action. The device remains authoritative about whether a saved rule was applied.
