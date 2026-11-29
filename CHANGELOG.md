@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Kiosk safety correction in progress
+- Centralize the fail-closed managed approval guard in the shared bridge, including direct open_device. Unknown, stale and managed state cannot approve; rejection remains available. Duplicate requests remain consumed once.
+- Separate lock task navigation from explicit app policy; do not blanket suspend apps, avoid releasing untracked suspensions, exempt enabled accessibility services. Add selectable 5/15/30-minute parent maintenance and explicit re-entry.
+- Isolated owner-enabled emulator: active Lock Task, suspension and restoration of the dedicated expiry fixture, listed restrictions clearing, maintenance and owner retention passed. Physical end-to-end lifecycle and comprehensive physical recovery remain unverified. Existing deployed packages require replacement before these fixes are active.
+
 ### Physical maintenance recovery observation
 - On the Samsung SM-X230, after parent authentication and with Wi-Fi disabled, the maintenance action changed Android lock task from LOCKED to NONE and displayed the Samsung launcher while Device Owner remained active. Wi-Fi was restored and live synchronization resumed.
 - This is not complete lifecycle acceptance: network isolation beyond Wi-Fi and every restored restriction were not independently verified. The current policy runtime can suspend all launchable user-installed apps while locked, conflicting with the instruction to leave personal apps untouched. Managed approval protection remains in place and no real-family approval, rejection or time command was sent.

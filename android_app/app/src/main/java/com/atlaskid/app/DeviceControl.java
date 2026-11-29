@@ -86,6 +86,7 @@ public final class DeviceControl {
   if(!control.edit().putBoolean("entry_in_progress",true).commit())return result("ERROR","Kurtarma kaydı yazılamadı; yönetilen mod başlatılmadı.");
   try{policies(a);a.startLockTask();if(!locked(a))throw new IllegalStateException("Android kilitli görev durumunu henüz doğrulamadı.");
    if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
+   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).commit())throw new IllegalStateException("Bakım modu sonlandırılamadı.");
    return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");
   }catch(Exception e){
    // A failed entry may already have applied some restrictions. Stop automatic
@@ -166,14 +167,16 @@ public final class DeviceControl {
   steps.requireSuccess();
  }
  /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
- public static synchronized JSONObject beginMaintenance(Activity a){
+ public static JSONObject beginMaintenance(Activity a){return beginMaintenance(a,5);}
+ public static synchronized JSONObject beginMaintenance(Activity a,int minutes){
+  if(minutes!=5&&minutes!=15&&minutes!=30) return result("ERROR","Geçersiz bakım süresi.");
   SharedPreferences control=a.getSharedPreferences("control",0);
   try{boolean recorded=control.edit().putBoolean("entry_in_progress",true).commit();
-   appliedPolicy="";SessionGate.pause(a);a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+300000).commit();
+   appliedPolicy="";SessionGate.pause(a);a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+minutes*60000L).commit();
    synchronized(PolicyRuntime.class){releasePolicies(a);}
    if(!recorded || !control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
    ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-   return result("SUCCESS","Ebeveyn bakım modu 5 dakika açık; yeniden başlatmada iptal edilir.");
+   return result("SUCCESS","Ebeveyn bakım modu "+minutes+" dakika açık; yeniden başlatmada iptal edilir.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
  }
  /** Called only from the password-verified parent settings screen. */

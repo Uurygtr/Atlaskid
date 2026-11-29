@@ -29,7 +29,7 @@ class PanelTests(unittest.TestCase):
         self.report()
 
     def report(self, **changes):
-        body=dict(remaining_ms=2303000,approved=False,protocol=3,boot_id='test-boot',vpn_ready=True,internet_state='open',approval_request={'deviceId':self.key,'profileId':'test-child','bootId':'test-boot','requestId':'request1','nonce':'nonce1','timestamp':int(time.time()*1000),'sessionType':'CHILD_SESSION'})
+        body=dict(remaining_ms=2303000,approved=False,protocol=3,boot_id='test-boot',vpn_ready=True,internet_state='open',capabilities={'managed_enabled':False},approval_request={'deviceId':self.key,'profileId':'test-child','bootId':'test-boot','requestId':'request1','nonce':'nonce1','timestamp':int(time.time()*1000),'sessionType':'CHILD_SESSION'})
         body.update(changes)
         if 'ack' in changes:body['command_result']={'id':changes['ack'],'status':'SUCCESS','message':'Test only'}
         self.bridge.sync(self.pair['token'],body)

@@ -231,7 +231,7 @@ fun ChildHomeScreen() {
             requestSent = false
             remainingMs = prefs.getLong("remaining_ms", DAILY_MS)
         },
-        onCloseApp = { context.hostActivity()?.let { DeviceControl.beginMaintenance(it) }; settings = false },
+        onCloseApp = { minutes -> context.hostActivity()?.let { DeviceControl.beginMaintenance(it, minutes) }; settings = false },
         onDismiss = { settings = false }
     )
 }
@@ -360,7 +360,7 @@ private fun ParentSettingsDialog(
     prefs: SharedPreferences,
     requestSent: Boolean,
     onApproved: () -> Unit,
-    onCloseApp: () -> Unit,
+    onCloseApp: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val auth = remember(context) { ParentAuth(context) }
@@ -368,6 +368,7 @@ private fun ParentSettingsDialog(
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
     var verified by remember { mutableStateOf(false) }
+    var maintenanceMinutes by remember { mutableIntStateOf(5) }
     LaunchedEffect(verified){if(verified){delay(60000);verified=false;password=""}}
     var error by remember { mutableStateOf<String?>(null) }
     val approve = {
@@ -402,6 +403,9 @@ private fun ParentSettingsDialog(
                 )
                 error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 13.sp) }
                 if (verified) {
+                    Text(if (DeviceControl.maintenance(context)) "Ebeveyn bakım modu etkin." else "Bakım modu kapalı.")
+                    Text("Bakım süresi: $maintenanceMinutes dakika")
+                    Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
                     ControlSetup()
                     MonitoringSetup()
                     LanPairingForm(context)
@@ -411,7 +415,7 @@ private fun ParentSettingsDialog(
             }
         },
         dismissButton = {
-            if (verified) TextButton(onClick = onCloseApp) { Text("5 dakika ebeveyn bakım modu", color = Color(0xFFB3261E)) }
+            if (verified) TextButton(onClick = { onCloseApp(maintenanceMinutes) }) { Text("Bakım moduna geç", color = Color(0xFFB3261E)) }
             else TextButton(onClick = onDismiss) { Text("Vazgeç", color = Secondary) }
         },
         confirmButton = {

@@ -1,5 +1,12 @@
 # Project status
 
+## Kiosk safety correction in progress — 2026-11-29
+
+- Shared Bridge approval and open_device paths now reject stale, unknown and managed state; Android Parent and direct API use the same decision function. Managed approval remains blocked until device-scoped safety evidence and physical lifecycle verification exist.
+- Child source separates lock task from explicit app restrictions, exempts enabled accessibility services and rolls back only tracked suspensions. Parent maintenance offers 5, 15 and 30 minutes, and the authenticated managed-mode control allows explicit early re-entry. Maintenance still ends on reboot.
+- An isolated Android emulator with Device Owner entered Lock Task; one dedicated fixture was suspended and then restored, listed user restrictions cleared, maintenance stayed active and owner survived. This does not prove physical OEM behavior, full navigation, network independence or all personal-app safety. Physical tablet has not received the new build. No real-family parental command sent.
+- 0.6.0-alpha remains unaccepted. Android Parent remains unpaired; do not treat old running executables as including source changes until rebuilt and restarted.
+
 ## Physical maintenance recovery observation — 2026-11-29
 
 - Parent authenticated on the tablet. With Wi-Fi disabled, the maintenance action released lock task (LOCKED to NONE), showed the Samsung launcher and retained Device Owner. Wi-Fi was restored; live authenticated synchronization resumed with maintenance active and no reported runtime error.

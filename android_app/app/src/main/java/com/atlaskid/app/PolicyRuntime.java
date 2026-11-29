@@ -47,7 +47,7 @@ public final class PolicyRuntime {
  }
  public static boolean blocked(Context c,String target,boolean web,long used){
   JSONObject s=snapshot(c),profile=s.optJSONObject("profile");
-  boolean result=!web&&(profile==null||!profile.optString("newAppPolicy","DEFAULT_BLOCK").equals("DEFAULT_ALLOW"));int rank=-1;
+  boolean result=false;int rank=-1; // Suspend only for explicit parent-defined rules.
   JSONArray list=s.optJSONArray("policies");if(list==null)return result;
   long now=System.currentTimeMillis();
   for(int i=0;i<list.length();i++){
@@ -98,6 +98,9 @@ public final class PolicyRuntime {
    if(TabletTelemetry.hasUsageAccess(c)){long start=LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();usage=c.getSystemService(UsageStatsManager.class).queryAndAggregateUsageStats(start,now);}
    Set<String> exempt=new HashSet<>();exempt.add(c.getPackageName());
    ComponentName home=DeviceControl.launcher(c);if(home!=null)exempt.add(home.getPackageName());
+   android.view.accessibility.AccessibilityManager accessibility=(android.view.accessibility.AccessibilityManager)c.getSystemService(Context.ACCESSIBILITY_SERVICE);
+   if(accessibility!=null)for(android.accessibilityservice.AccessibilityServiceInfo service:accessibility.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK))
+    if(service.getResolveInfo()!=null&&service.getResolveInfo().serviceInfo!=null)exempt.add(service.getResolveInfo().serviceInfo.packageName);
    List<String> failed=new ArrayList<>();JSONArray apps=inventory(c);
    Set<String> controlled=new HashSet<>(c.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet()));
    for(int i=0;i<apps.length();i++){JSONObject app=apps.getJSONObject(i);String pkg=app.getString("package");
@@ -105,8 +108,9 @@ public final class PolicyRuntime {
     // navigation separately; only user-installed launchable apps are eligible.
     if(!PolicyDecisions.maySuspend(app.optBoolean("system",true),exempt.contains(pkg),c.getPackageManager().getLaunchIntentForPackage(pkg)!=null))continue;
     long used=usage.containsKey(pkg)?usage.get(pkg).getTotalTimeInForeground():0;
-    boolean deny=blocked(c,pkg,false,used)||!"CHILD_ACTIVE".equals(SessionGate.state(c));
-    if(d.isPackageSuspended(admin,pkg)!=deny){
+    boolean deny=blocked(c,pkg,false,used);
+    // Release only suspensions recorded as AtlasKid's own.
+    if(PolicyDecisions.changeSuspension(deny,controlled.contains(pkg),d.isPackageSuspended(admin,pkg))){
      // Record intended suspensions before touching device policy, so recovery
      // can retry even if the process dies immediately after Android applies it.
      if(deny){controlled.add(pkg);c.getSharedPreferences("policy",0).edit().putStringSet("suspended_by_atlaskid",new HashSet<>(controlled)).commit();}

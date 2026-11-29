@@ -3,6 +3,7 @@ import java.util.Set;
 /** Deterministic rules; no Android APIs, network, or mutable clock dependencies. */
 public final class PolicyDecisions {
  public static boolean maySuspend(boolean system,boolean exempt,boolean launchable){return !system&&!exempt&&launchable;}
+ public static boolean changeSuspension(boolean deny,boolean owned,boolean suspended){return (deny||owned)&&suspended!=deny;}
  public static boolean domainMatches(String host,String rule){return host.equals(rule)||host.endsWith("."+rule);}
  public static int rank(int priority,boolean blocked){return priority*2+(blocked?1:0);}
  public static boolean denies(String type,long used,long limit,boolean usageAccess,boolean inWindow){

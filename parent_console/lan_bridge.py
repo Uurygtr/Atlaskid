@@ -201,9 +201,16 @@ class Bridge:
                 reply.update(policy_payload=signed['command_payload'],policy_mac=signed['command_mac'],event_ack=[e['id'] for e in body.get('events',[])])
             return reply
 
+    def require_safe_approval(self, device):
+        # Shared fail-closed guard for all clients, including direct open_device.
+        if not 0 <= time.time() - device.get('last_seen', 0) <= 20 or device.get('capabilities', {}).get('managed_enabled') is not False:
+            raise ValueError('Güvenli onay için güncel ve kurtarması doğrulanmış cihaz gerekli.')
+
     def decide(self, device_id, approved):
         with self.lock:
             device = self.devices[device_id]
+            if approved:
+                self.require_safe_approval(device)
             if not device['pending'] or device['command']:
                 raise ValueError('Bekleyen talep yok veya önceki komut henüz alınmadı.')
             if device.get('protocol') == 3:
@@ -230,7 +237,9 @@ class Bridge:
         with self.lock:
             device = self.devices[device_id]
             if device['command']: raise ValueError('Önceki komut henüz alınmadı.')
-            if action=='open_device' and device.get('protocol')==3:
+            if action=='open_device':
+                self.require_safe_approval(device)
+                if device.get('protocol') != 3:raise ValueError('Güvenli onay için yeni APK gerekli.')
                 if device.get('pending'):self.decide(device_id,True)
                 elif device.get('policy_client') and device.get('profile_id'):
                     if time.time()-device.get('last_seen',0)>20:raise ValueError('Tablet offline')

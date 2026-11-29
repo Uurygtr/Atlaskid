@@ -12,7 +12,7 @@ from parent_console.control_protocol import validate_request
 def session(tmp_path):
     b=Bridge(tmp_path);pair=b.pair(b.code)
     request={'deviceId':pair['device_id'],'profileId':'child1','requestId':'request1','nonce':'nonce1','bootId':'boot1','timestamp':int(time.time()*1000),'sessionType':'CHILD_SESSION'}
-    body={'remaining_ms':60000,'approved':False,'protocol':3,'boot_id':'boot1','approval_request':request}
+    body={'remaining_ms':60000,'approved':False,'protocol':3,'boot_id':'boot1','approval_request':request,'capabilities':{'managed_enabled':False}}
     b.sync(pair['token'],body)
     yield b,pair,body
     b.close()
@@ -174,3 +174,42 @@ def test_listener_uses_exclusive_windows_binding(monkeypatch):
     if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
         server.socket.setsockopt.assert_called_once_with(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
     parent_bind.assert_called_once_with()
+
+
+def test_all_approval_paths_fail_closed_for_managed_unknown_or_stale(session):
+    b,p,body=session
+    d=b.devices[p['device_id']]
+    for caps in ({'managed_enabled':True}, {}, {'managed_enabled':None}):
+        d['capabilities']=caps
+        with pytest.raises(ValueError,match='Güvenli onay'):
+            b.decide(p['device_id'],True)
+        assert d['pending'] and not d['command']
+    d['capabilities']={'managed_enabled':False}
+    d['last_seen']=0
+    with pytest.raises(ValueError,match='Güvenli onay'):
+        b.decide(p['device_id'],True)
+    assert d['pending'] and not d['command']
+
+
+def test_authenticated_parent_api_cannot_bypass_managed_approval_guard(session):
+    b,p,body=session
+    code=b.parents.begin()
+    token=b.parent_api('', '/parent/pair', {'code':code})['token']
+    device=b.devices[p['device_id']]
+    device['capabilities']={'managed_enabled':True}
+    with pytest.raises(ValueError,match='Güvenli onay'):
+        b.parent_api(token,'/parent/decision',{'deviceId':p['device_id'],'approve':True})
+    assert device['pending'] and device['command'] is None
+    device['capabilities']={'managed_enabled':False}
+    assert b.parent_api(token,'/parent/decision',{'deviceId':p['device_id'],'approve':True})['status']=='queued'
+    with pytest.raises(ValueError):
+        b.parent_api(token,'/parent/decision',{'deviceId':p['device_id'],'approve':True})
+
+
+def test_direct_open_device_cannot_bypass_managed_guard(session):
+    b,p,_=session
+    device=b.devices[p['device_id']]
+    device['capabilities']={'managed_enabled':True}
+    with pytest.raises(ValueError, match='Güvenli onay'):
+        b.send_command(p['device_id'],'open_device')
+    assert device['command'] is None and device['pending']

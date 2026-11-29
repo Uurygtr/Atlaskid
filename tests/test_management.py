@@ -180,7 +180,7 @@ def test_approval_session_and_expiry_are_signed(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);now=int(time.time()*1000)
     request=dict(deviceId=p['device_id'],profileId='child',requestId='r',nonce='n',bootId='b',timestamp=now,sessionType='CHILD_SESSION',sessionId='s',expiry=now+300000)
     try:
-        body={'protocol':3,'boot_id':'b','remaining_ms':60000,'approved':False,'approval_request':request}
+        body={'protocol':3,'boot_id':'b','remaining_ms':60000,'approved':False,'approval_request':request,'capabilities':{'managed_enabled':False}}
         b.sync(p['token'],body);b.decide(p['device_id'],True)
         command=json.loads(b.sync(p['token'],body)['command_payload']);assert command['sessionId']=='s'
         with pytest.raises(ValueError):validate_request({**request,'expiry':now-1},p['device_id'],'b')

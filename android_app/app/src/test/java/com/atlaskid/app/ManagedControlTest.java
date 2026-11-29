@@ -31,6 +31,13 @@ public class ManagedControlTest {
   assertFalse(PolicyDecisions.maySuspend(false,false,false));
   assertTrue(PolicyDecisions.maySuspend(false,false,true));
  }
+ @Test public void suspensionChangesOnlyForExplicitRuleOrOwnedRollback(){
+  assertFalse(PolicyDecisions.changeSuspension(false,false,false));
+  assertFalse(PolicyDecisions.changeSuspension(false,false,true));
+  assertTrue(PolicyDecisions.changeSuspension(true,false,false));
+  assertFalse(PolicyDecisions.changeSuspension(true,false,true));
+  assertTrue(PolicyDecisions.changeSuspension(false,true,true));
+ }
  @Test public void appAllowBlockAndDailyLimit(){
   assertFalse(PolicyDecisions.denies("APP_ALLOW",0,0,false,true));
   assertTrue(PolicyDecisions.denies("APP_BLOCK",0,0,true,true));
