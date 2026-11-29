@@ -3,11 +3,12 @@
 ## Unreleased
 
 ### Fixed
+- Keep safe boot, factory reset, date/time and account configuration restrictions out of newly applied managed policies; an earlier safeguard was present only in a temporary copy. Recovery still clears these legacy restrictions.
 - Use the same initial time allowance for approval decisions and display.
 - Permit a fresh parent response when an unacknowledged response expires.
 - Report device ownership separately from managed-mode activation.
 - Add a parent-authorized managed-mode exit and attempt to undo every AtlasKid device restriction; preserve suspension recovery records before applying package changes. Physical recovery verification is pending.
-- Exclude system apps from suspension and preserve safe boot, factory reset, and date/time settings in managed mode.
+- Exclude system apps from suspension and preserve access to platform recovery and account settings in managed mode.
 
 ### Added
 - Add a time-limited QR pairing flow, preserving TLS certificate pinning and manual pairing fallback.

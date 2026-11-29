@@ -1,0 +1,10 @@
+# Version history
+
+This file records observed development versions, not published releases.
+
+- Android Child 0.5.4-alpha, versionCode 10: installed on the development tablet on 2026-11-29; recovery API and parent-authenticated offline UI smoke tests passed with managed mode off. Recovery from active policies remains unverified.
+- Android Child 0.5.3-alpha, versionCode 9: present in source and on the development tablet on 2026-11-29. Recovery safeguards were introduced, but physical recovery acceptance remains open.
+- Android Child 0.5.1-alpha, versionCode 7: earlier verified approval and timer observation. See project status for limits.
+- Android Child 0.4.1-alpha: historical changes recorded in CHANGELOG.md.
+
+Product, parent applications and protocol versions must be inventoried before producing a unified release manifest. No commercial release is asserted here.

@@ -44,8 +44,10 @@ public final class DeviceControl {
   DevicePolicyManager d=dpm(c);ComponentName a=admin(c);
   d.setLockTaskPackages(a,packages(c));if(Build.VERSION.SDK_INT>=28)d.setLockTaskFeatures(a,DevicePolicyManager.LOCK_TASK_FEATURE_KEYGUARD | (Build.VERSION.SDK_INT>=30?DevicePolicyManager.LOCK_TASK_FEATURE_BLOCK_ACTIVITY_START_IN_TASK:0));
   d.setUninstallBlocked(a,c.getPackageName(),true);
-  d.addUserRestriction(a,UserManager.DISALLOW_SAFE_BOOT);d.addUserRestriction(a,UserManager.DISALLOW_FACTORY_RESET);d.addUserRestriction(a,UserManager.DISALLOW_ADD_USER);d.addUserRestriction(a,UserManager.DISALLOW_APPS_CONTROL);d.addUserRestriction(a,UserManager.DISALLOW_CREATE_WINDOWS);
-  d.setStatusBarDisabled(a,true);d.addUserRestriction(a,UserManager.DISALLOW_CONFIG_DATE_TIME);d.addUserRestriction(a,UserManager.DISALLOW_CONFIG_VPN);d.addUserRestriction(a,UserManager.DISALLOW_MODIFY_ACCOUNTS);
+  // Keep platform recovery and account access available; releasePolicies still
+  // clears these restrictions if an earlier version applied them.
+  d.addUserRestriction(a,UserManager.DISALLOW_ADD_USER);d.addUserRestriction(a,UserManager.DISALLOW_APPS_CONTROL);d.addUserRestriction(a,UserManager.DISALLOW_CREATE_WINDOWS);
+  d.setStatusBarDisabled(a,true);d.addUserRestriction(a,UserManager.DISALLOW_CONFIG_VPN);
   IntentFilter home=new IntentFilter(Intent.ACTION_MAIN);home.addCategory(Intent.CATEGORY_HOME);home.addCategory(Intent.CATEGORY_DEFAULT);
   if("CHILD_ACTIVE".equals(SessionGate.state(c))){
    d.setLockTaskPackages(a,new String[0]);

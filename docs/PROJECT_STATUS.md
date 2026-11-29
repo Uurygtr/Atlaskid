@@ -1,6 +1,17 @@
 # Project status
 
-Updated: 2026-11-29. Source and development tablet: 0.5.1-alpha, versionCode 7. Device Owner and test-only admin remain active; lock task was NONE after update.
+Updated: 2026-11-29. Android Child 0.5.4-alpha (versionCode 10) was installed on the physical SM-X230 after checking that its signing certificate matches the previous installed APK. Device Owner remained active and lock task NONE. The Android Parent AVD AtlasKid_Android_Parent booted on API 36, x86_64, with a 16384-byte page size; no parent app has been verified on it. At baseline, the local branch was five commits ahead of the remote, whose read-only SHA was f7b3d5f8e62dd74aebc5aa6253d4fd2e9774f62e. No tags were listed locally.
+
+- PASSED: 38 unittest tests and 83 pytest tests on an isolated Git snapshot; Android debug build and 11 JVM tests completed with JDK 21. The Android Studio JDK 25 is incompatible with this Gradle 8.7 build. Build also warns that the Android Gradle plugin was tested only through API 34.
+- PASSED on the physical tablet, with managed mode off: a bounded instrumentation test invoked recovery, observed success, and verified Device Owner retained and lock task NONE. The revised test waits for the Activity lifecycle rather than indefinitely waiting for UI idle. This does not test parent authentication, offline operation, or recovery from active restrictions.
+- PASSED on the physical tablet with managed mode off: the parent authenticated in the app, Wi-Fi was temporarily disabled and no default network was reported, and the recovery button returned SUCCESS; Wi-Fi was re-enabled. This establishes only the unrestricted offline UI path, not reversal of active policies or app suspensions.
+- FIXED AND INSTALLED, RESTRICTIVE-MODE ACCEPTANCE PENDING: the previous status and changelog incorrectly implied that safe boot, factory reset, date/time and account restrictions were removed from policy application. They remained in the primary source and installed version 0.5.3-alpha. The 0.5.4-alpha source fix removes their application; cleanup retains the ability to clear old restrictions.
+- BLOCKED: do not enable restrictive managed mode until recovery from the actual intended policies and package suspensions is verified under a controlled plan. Earlier instrumentation crashed due to an Activity context cast (fixed in source) and its idle wait subsequently hung, including with the Activity in the foreground. A lifecycle-based test completes, but the precise cause of the earlier hang is unconfirmed.
+- NOT RUN: active-lock-task and active-policy recovery, QR pairing on the physical tablet, Android Parent application testing, iOS builds and final store compliance. Previous HTTPS approval tests predate the current installed build.
+
+## Earlier observations (historical, not current acceptance)
+
+Source and development tablet at that time: 0.5.1-alpha, versionCode 7. Device Owner and test-only admin remained active; lock task was NONE after update.
 
 - IMPLEMENTED BUT NOT VERIFIED ON DEVICE: QR pairing using Google Play services code scanner; scanner module may require download and manual entry remains available.
 - VERIFIED: the PC received recent protocol 3 synchronization after the update. The QR scan itself has not been verified end-to-end.
