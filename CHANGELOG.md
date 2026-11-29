@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Report rejected status bar restoration as a recovery failure and continue attempting the remaining recovery actions.
 - Keep safe boot, factory reset, date/time and account configuration restrictions out of newly applied managed policies; an earlier safeguard was present only in a temporary copy. Recovery still clears these legacy restrictions.
 - Use the same initial time allowance for approval decisions and display.
 - Permit a fresh parent response when an unacknowledged response expires.

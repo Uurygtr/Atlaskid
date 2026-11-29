@@ -5,6 +5,20 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void recoveryAttemptsRemainingActionsAndReportsAllFailures(){
+  RecoverySteps steps=new RecoverySteps();List<String> calls=new ArrayList<>();
+  steps.attempt("first",()->{calls.add("first");throw new SecurityException();});
+  steps.attempt("second",()->calls.add("second"));
+  steps.attempt("third",()->{calls.add("third");throw new IllegalStateException();});
+  assertEquals(Arrays.asList("first","second","third"),calls);
+  try{steps.requireSuccess();fail();}catch(IllegalStateException expected){
+   assertTrue(expected.getMessage().contains("first: SecurityException"));
+   assertTrue(expected.getMessage().contains("third: IllegalStateException"));
+  }
+ }
+ @Test public void recoveryReportsSuccessOnlyWhenEveryActionSucceeds(){
+  RecoverySteps steps=new RecoverySteps();steps.attempt("first",()->{});steps.requireSuccess();
+ }
  @Test public void systemAndRecoveryAppsAreNeverSuspensionTargets(){
   assertFalse(PolicyDecisions.maySuspend(true,false,true));
   assertFalse(PolicyDecisions.maySuspend(false,true,true));

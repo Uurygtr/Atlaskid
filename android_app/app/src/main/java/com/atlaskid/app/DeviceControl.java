@@ -132,11 +132,11 @@ public final class DeviceControl {
  }
  /** Remove AtlasKid's own restrictions without removing device ownership. */
  private static void releasePolicies(Activity a){
-  DevicePolicyManager d=dpm(a);ComponentName admin=admin(a);List<String> failures=new ArrayList<>();
-  java.util.function.BiConsumer<String,Runnable> attempt=(name,action)->{try{action.run();}catch(Exception e){failures.add(name+": "+e.getClass().getSimpleName());}};
+  DevicePolicyManager d=dpm(a);ComponentName admin=admin(a);RecoverySteps steps=new RecoverySteps();
+  java.util.function.BiConsumer<String,Runnable> attempt=steps::attempt;
   if(locked(a))attempt.accept("stopLockTask",()->a.stopLockTask());
   if(owner(a)){
-   attempt.accept("statusBar",()->d.setStatusBarDisabled(admin,false));
+   attempt.accept("statusBar",()->{if(!d.setStatusBarDisabled(admin,false))throw new IllegalStateException("Status bar restoration rejected");});
    for(String restriction:new String[]{UserManager.DISALLOW_SAFE_BOOT,UserManager.DISALLOW_FACTORY_RESET,UserManager.DISALLOW_ADD_USER,UserManager.DISALLOW_APPS_CONTROL,UserManager.DISALLOW_CREATE_WINDOWS,UserManager.DISALLOW_CONFIG_DATE_TIME,UserManager.DISALLOW_CONFIG_VPN,UserManager.DISALLOW_MODIFY_ACCOUNTS,UserManager.DISALLOW_INSTALL_APPS})
     attempt.accept(restriction,()->d.clearUserRestriction(admin,restriction));
    attempt.accept("uninstall",()->d.setUninstallBlocked(admin,a.getPackageName(),false));
@@ -150,7 +150,7 @@ public final class DeviceControl {
     if(rejected.length>0)throw new IllegalStateException("Some packages remain suspended");
    });
   }
-  if(!failures.isEmpty())throw new IllegalStateException("Kurtarma tamamlanamadı: "+String.join(", ",failures));
+  steps.requireSuccess();
  }
  /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
  public static synchronized JSONObject beginMaintenance(Activity a){

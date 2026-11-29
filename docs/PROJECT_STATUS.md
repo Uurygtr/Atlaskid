@@ -1,5 +1,12 @@
 # Project status
 
+Updated: 2026-11-29. Android Child 0.5.5-alpha (versionCode 11) was installed on the physical SM-X230 after checking signature compatibility. Device Owner remained present and lock task NONE. Java 21 built the debug and instrumentation APKs; 13 Android JVM tests passed, including two recovery-step tests. The bounded recovery API smoke test passed with managed mode off. A recovery action that returns false while restoring the status bar now causes an error while subsequent recovery actions are still attempted.
+
+- PASSED: tablet's stored most recent synchronization timestamp was one second old during the connection check; the existing Windows panel process and TCP listener were running. This is not an end-to-end approval, rejection or QR pairing test.
+- STILL NOT VERIFIED: rollback of active managed restrictions or suspended applications, recovery during active lock task, and end-to-end approval on this build. Do not enable restrictive mode without the required verified recovery plan.
+
+## Earlier baseline (0.5.4-alpha)
+
 Updated: 2026-11-29. Android Child 0.5.4-alpha (versionCode 10) was installed on the physical SM-X230 after checking that its signing certificate matches the previous installed APK. Device Owner remained active and lock task NONE. The Android Parent AVD AtlasKid_Android_Parent booted on API 36, x86_64, with a 16384-byte page size; no parent app has been verified on it. At baseline, the local branch was five commits ahead of the remote, whose read-only SHA was f7b3d5f8e62dd74aebc5aa6253d4fd2e9774f62e. No tags were listed locally.
 
 - PASSED: 38 unittest tests and 83 pytest tests on an isolated Git snapshot; Android debug build and 11 JVM tests completed with JDK 21. The Android Studio JDK 25 is incompatible with this Gradle 8.7 build. Build also warns that the Android Gradle plugin was tested only through API 34.
