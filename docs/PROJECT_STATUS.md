@@ -1,5 +1,10 @@
 # Project status
 
+## Physical maintenance recovery observation — 2026-11-29
+
+- Parent authenticated on the tablet. With Wi-Fi disabled, the maintenance action released lock task (LOCKED to NONE), showed the Samsung launcher and retained Device Owner. Wi-Fi was restored; live authenticated synchronization resumed with maintenance active and no reported runtime error.
+- Full offline isolation and complete restoration of every policy or suspended package were not independently verified. Maintenance expires after five minutes. PolicyRuntime currently targets all launchable user-installed packages while not in CHILD_ACTIVE, which conflicts with the owner's instruction to leave personal apps untouched. Managed approval remains blocked until that risk and full recovery are resolved. No lifecycle acceptance or automatic family approval/rejection/time command. Android Parent remains unpaired.
+
 ## Windows preview update — 2026-11-29
 
 - New Windows frontend displays recorded learning analytics and edits existing task reward minutes and enabled state through the existing family reward engine. Isolated tests do not send real-family commands.

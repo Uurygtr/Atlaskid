@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Physical maintenance recovery observation
+- On the Samsung SM-X230, after parent authentication and with Wi-Fi disabled, the maintenance action changed Android lock task from LOCKED to NONE and displayed the Samsung launcher while Device Owner remained active. Wi-Fi was restored and live synchronization resumed.
+- This is not complete lifecycle acceptance: network isolation beyond Wi-Fi and every restored restriction were not independently verified. The current policy runtime can suspend all launchable user-installed apps while locked, conflicting with the instruction to leave personal apps untouched. Managed approval protection remains in place and no real-family approval, rejection or time command was sent.
+
 ### Windows Parent — recorded analytics and learning settings
 - Render real recorded learning history and allow parents to edit existing task rewards and enabled status in the new frontend; changes occur only on explicit save.
 - Managed kiosk approval remains guarded. Offline active-policy recovery, full lifecycle, and migration of other advanced controls remain open.
