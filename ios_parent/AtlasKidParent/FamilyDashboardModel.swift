@@ -7,6 +7,7 @@ import Combine
     @Published var fingerprint=UserDefaults.standard.string(forKey:"parentFingerprint") ?? ""
     @Published var code=""; @Published var minutes="30"
     @Published var pairingDetails=""
+    @Published var timeline:[ParentLifecycleEvent]=[]; @Published var timelineDevice=""
     @Published var taskTitle=""; @Published var taskMinutes="10"; @Published var taskLimit="1"; @Published var tasks:[ParentLearningTask]=[]
     var paired:Bool { ParentKeychain.load() != nil && UserDefaults.standard.double(forKey:"parentExpires") > Date().timeIntervalSince1970 }
     func usePairingDetails() {
@@ -30,6 +31,9 @@ import Combine
     func decide(_ device:String,approved:Bool) async {await command("parent/decision",body:["deviceId":device,"approve":approved])}
     func setTime(_ device:String) async {guard let n=Int(minutes),(0...1440).contains(n) else {message="Geçerli süre girin.";return};await command("parent/time",body:["deviceId":device,"minutes":n])}
     func pause(_ device:String) async {await command("parent/pause",body:["deviceId":device])}
+    func loadTimeline(_ device:String) async {
+        do { guard let token=ParentKeychain.load() else{return};let api=try ParentAPI(address:address,fingerprint:fingerprint);let reply=try await api.send("parent/analytics",body:["deviceId":device],token:token,as:ParentAnalyticsReply.self);timeline=reply.timeline;timelineDevice=device } catch { timeline=[];timelineDevice="";message=error.localizedDescription }
+    }
     func loadTasks(_ device:String) async {
         do{guard let token=ParentKeychain.load() else{return};let api=try ParentAPI(address:address,fingerprint:fingerprint);let reply=try await api.send("parent/tasks",body:["deviceId":device],token:token,as:TaskListReply.self);tasks=reply.tasks}catch{message=error.localizedDescription}
     }

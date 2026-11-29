@@ -47,6 +47,7 @@ class PolicyStore:
         CREATE TABLE IF NOT EXISTS inventory(device TEXT NOT NULL, package TEXT NOT NULL, body TEXT NOT NULL, first_seen REAL NOT NULL, last_seen REAL NOT NULL, installed INTEGER NOT NULL, PRIMARY KEY(device,package));
         CREATE TABLE IF NOT EXISTS events(device TEXT NOT NULL, id TEXT NOT NULL, type TEXT NOT NULL, stamp INTEGER NOT NULL, session TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(device,id));
         CREATE INDEX IF NOT EXISTS events_day ON events(device,stamp);
+        CREATE TABLE IF NOT EXISTS event_metadata(device TEXT NOT NULL, id TEXT NOT NULL, app_version TEXT NOT NULL, protocol_version INTEGER, verification TEXT NOT NULL, PRIMARY KEY(device,id));
         CREATE TABLE IF NOT EXISTS usage_daily(device TEXT NOT NULL, day TEXT NOT NULL, package TEXT NOT NULL, milliseconds INTEGER NOT NULL, PRIMARY KEY(device,day,package));
         CREATE TABLE IF NOT EXISTS event_daily(device TEXT NOT NULL, day TEXT NOT NULL, type TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(device,day,type));
         CREATE TABLE IF NOT EXISTS event_metrics(device TEXT NOT NULL, day TEXT NOT NULL, type TEXT NOT NULL, duration INTEGER NOT NULL, PRIMARY KEY(device,day,type));
@@ -108,6 +109,12 @@ class PolicyStore:
                 self.db.executemany('INSERT INTO usage_daily VALUES(?,?,?,?)',[(device,day['date'],a['package'],a['foreground_ms']) for a in day['apps']])
     def event(self,device,e):
         if not isinstance(e,dict) or not isinstance(e.get('id'),str) or not 1<=len(e['id'])<=100 or not isinstance(e.get('type'),str) or not 1<=len(e['type'])<=60:raise ValueError('Invalid event')
+        claimed=e.get('deviceId','')
+        if not isinstance(claimed,str) or (claimed and claimed!=device):raise ValueError('Event device mismatch')
+        app_version=e.get('appVersion','');protocol=e.get('protocolVersion');verification=e.get('verification','UNAVAILABLE')
+        if not isinstance(app_version,str) or len(app_version)>80 or (protocol is not None and (type(protocol) is not int or not 1<=protocol<=100)) or verification not in ('DEVICE_REPORTED','UNAVAILABLE'):raise ValueError('Invalid event metadata')
+        session=e.get('sessionId','')
+        if not isinstance(session,str) or len(session)>100:raise ValueError('Invalid event session')
         stamp=e.get('timestamp');data=e.get('payload',{});payload=json.dumps(data)
         if not isinstance(data,dict):raise ValueError('Event payload must be an object')
         duration=data.get('durationMs',0)
@@ -115,8 +122,9 @@ class PolicyStore:
         if type(stamp) is not int or not 0<=stamp<=int(time.time()*1000)+30000 or len(payload)>4000:raise ValueError('Invalid event payload')
         day=datetime.fromtimestamp(stamp/1000,timezone.utc).date().isoformat()
         with self.db:
-            cur=self.db.execute('INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)',(device,e['id'],e['type'],stamp,str(e.get('sessionId',''))[:100],payload))
+            cur=self.db.execute('INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)',(device,e['id'],e['type'],stamp,session,payload))
             if cur.rowcount:
+                self.db.execute('INSERT INTO event_metadata VALUES(?,?,?,?,?)',(device,e['id'],app_version,protocol,verification))
                 self.db.execute('INSERT INTO event_daily VALUES(?,?,?,1) ON CONFLICT(device,day,type) DO UPDATE SET count=count+1',(device,day,e['type']))
                 self.db.execute('INSERT INTO event_metrics VALUES(?,?,?,?) ON CONFLICT(device,day,type) DO UPDATE SET duration=duration+excluded.duration',(device,day,e['type'],duration))
                 if e['type']=='APP_USAGE_RECORDED':
@@ -134,4 +142,7 @@ class PolicyStore:
         durations=[dict(day=r[0],type=r[1],milliseconds=r[2]) for r in self.db.execute('SELECT day,type,duration FROM event_metrics WHERE device=? ORDER BY day DESC LIMIT 300',(device,))]
         hourly=[dict(day=r[0],hour=r[1],milliseconds=r[2]) for r in self.db.execute('SELECT day,hour,milliseconds FROM hourly_usage WHERE device=? ORDER BY day DESC,hour LIMIT 720',(device,))]
         activity=[dict(day=r[0],package=r[1],firstUse=r[2],lastUse=r[3]) for r in self.db.execute('SELECT day,package,first_use,last_use FROM app_activity_daily WHERE device=? ORDER BY day DESC LIMIT 300',(device,))]
-        return {'daily':daily,'apps':apps,'events':counts,'durations':durations,'hourly':hourly,'activity':activity,'usageDay':latest,'limitations':['UsageStats aggregates are approximate','Event dates are UTC; usage dates follow tablet local time','No data is not zero usage']}
+        lifecycle_types=('LEARNING_TASK_STARTED','LEARNING_TASK_COMPLETED','LEARNING_RESULT_EVALUATED','SCREEN_TIME_REQUESTED','PARENT_APPROVED','PARENT_REJECTED','SESSION_STARTED','SESSION_ENDED','SESSION_EXPIRED','TIME_EXPIRED','KIOSK_EXITED','KIOSK_RESTORED','PARENT_RECOVERY_STARTED','PARENT_RECOVERY_COMPLETED','MAINTENANCE_STARTED','MAINTENANCE_ENDED','SESSION_EXTENDED')
+        placeholders=','.join('?' for _ in lifecycle_types)
+        timeline=[dict(id=r[0],type=r[1],timestamp=r[2],sessionId=r[3],appVersion=r[4] or '',protocolVersion=r[5],verification=r[6] or 'UNAVAILABLE') for r in self.db.execute(f'SELECT e.id,e.type,e.stamp,e.session,m.app_version,m.protocol_version,m.verification FROM events e LEFT JOIN event_metadata m ON e.device=m.device AND e.id=m.id WHERE e.device=? AND e.type IN ({placeholders}) ORDER BY e.stamp DESC,e.id LIMIT 50',(device,*lifecycle_types))]
+        return {'daily':daily,'apps':apps,'events':counts,'durations':durations,'hourly':hourly,'activity':activity,'timeline':timeline,'usageDay':latest,'limitations':['UsageStats aggregates are approximate','Event dates are UTC; usage dates follow tablet local time','No data is not zero usage']}

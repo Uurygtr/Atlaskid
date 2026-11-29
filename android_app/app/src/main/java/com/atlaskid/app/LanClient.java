@@ -128,6 +128,7 @@ public final class LanClient {
    }
    result.put("id",command.getString("id"));
    edit.putString("command_result",result.toString()).putLong("command_sequence",command.getLong("sequence")).putString("lan_ack",command.getString("id")).commit();
+   if("gift_minutes".equals(action)&&command.optLong("minutes",0)>0)EventJournal.recordAt(c,"extension-"+command.getString("id"),"CHILD_ACTIVE".equals(SessionGate.state(c))?"SESSION_EXTENDED":"TIME_GRANTED",System.currentTimeMillis(),new JSONObject().put("minutes",command.getLong("minutes")));
    if(resumeReward)SessionGate.event(c,ChildStateMachine.Event.REWARD_APPROVE);
   }
  }

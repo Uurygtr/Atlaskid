@@ -40,12 +40,15 @@ public final class SessionGate {
   r.put("sessionId",UUID.randomUUID().toString()).put("expiry",timestamp+300000);
   event(c,ChildStateMachine.Event.REQUEST);
   p.edit().putString("approval_request",r.toString()).putString("lan_request",r.getString("requestId"))
-   .putLong("request_elapsed",elapsed).putBoolean("unlock_requested",true).commit();return r;
+   .putLong("request_elapsed",elapsed).putBoolean("unlock_requested",true).commit();
+  EventJournal.recordForSession(c,r.getString("requestId"),"SCREEN_TIME_REQUESTED",timestamp,r.getString("sessionId"),new JSONObject());return r;
  }
  public static synchronized void pause(Context c){event(c,ChildStateMachine.Event.PAUSE);}
  public static synchronized void event(Context c,ChildStateMachine.Event e){
   SharedPreferences p=prefs(c);ChildStateMachine.State s;
   try{s=ChildStateMachine.State.valueOf(p.getString("state","BOOTING"));}catch(Exception ignored){s=ChildStateMachine.State.ERROR;}
+  String requestSession="";
+  if(e==ChildStateMachine.Event.DENY)try{requestSession=new JSONObject(p.getString("approval_request","{}")).optString("sessionId","");}catch(Exception ignored){}
   ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",3600000)>0);
   if(n==ChildStateMachine.State.APPROVED)n=ChildStateMachine.next(n,ChildStateMachine.Event.ACTIVATE,true);
   SharedPreferences.Editor edit=p.edit().putString("state",n.name()).putBoolean("parent_approved",n==ChildStateMachine.State.CHILD_ACTIVE);
@@ -59,8 +62,9 @@ public final class SessionGate {
    JSONObject detail=new JSONObject();try{if(event.equals("SESSION_ENDED"))detail.put("durationMs",Math.max(0,SystemClock.elapsedRealtime()-activeStart));}catch(JSONException ignored){}
    EventJournal.record(c,event,detail);
   }
-  if(e==ChildStateMachine.Event.APPROVE||e==ChildStateMachine.Event.DENY)EventJournal.record(c,e==ChildStateMachine.Event.APPROVE?"PARENT_APPROVED":"PARENT_DENIED",new JSONObject());
-  if(s==ChildStateMachine.State.CHILD_ACTIVE&&n==ChildStateMachine.State.TIME_EXPIRED)EventJournal.record(c,"TIME_EXPIRED",new JSONObject());
+  if(e==ChildStateMachine.Event.APPROVE)EventJournal.record(c,"PARENT_APPROVED",new JSONObject());
+  if(e==ChildStateMachine.Event.DENY)EventJournal.recordForSession(c,UUID.randomUUID().toString(),"PARENT_REJECTED",System.currentTimeMillis(),requestSession,new JSONObject());
+  if(s==ChildStateMachine.State.CHILD_ACTIVE&&n==ChildStateMachine.State.TIME_EXPIRED)EventJournal.record(c,"SESSION_EXPIRED",new JSONObject());
  }
  public static synchronized boolean matches(Context c,JSONObject command)throws JSONException{
   SharedPreferences p=prefs(c);JSONObject r=new JSONObject(p.getString("approval_request","{}"));

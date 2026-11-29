@@ -62,6 +62,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
  var message by remember{mutableStateOf("")}
  var busy by remember{mutableStateOf(false)}
  var offlinePractice by remember{mutableStateOf(false)}
+ var offlineReading by remember{mutableStateOf(false)}
  var status by remember{mutableStateOf(prefs.getString("attempt_status","") ?: "")}
  LaunchedEffect(Unit){
   if(!preview && !fromWaiting)SessionGate.event(c,ChildStateMachine.Event.TASK)
@@ -105,7 +106,8 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
     FilledTonalButton(enabled=!busy,onClick={scope.launch{
      busy=true
      try{val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts",JSONObject().put("taskId",task.getString("id")))}
-      attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
+      attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();
+      EventJournal.recordAt(c,"learning-start-"+reply.getString("attemptId"),"LEARNING_TASK_STARTED",System.currentTimeMillis(),JSONObject().put("attemptId",reply.getString("attemptId")));message=""
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
      Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
@@ -119,9 +121,11 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   }
   if(message.isNotEmpty())Text(message)
   TextButton(onClick={offlinePractice=true}){Text("Bağlantısız matematik alıştırması")}
+  TextButton(onClick={offlineReading=true}){Text("Bağlantısız okuma ve anlama")}
   TextButton(onClick={SessionGate.request(c);message="Açma isteğin kaydedildi. Bağlantı varsa ebeveyne gönderilecek."}){Text("Ebeveynden kullanım onayı iste")}
  }
  if(offlinePractice)OfflineMathPractice(onClose={offlinePractice=false})
+ if(offlineReading)OfflineReadingPractice(onClose={offlineReading=false})
  if(attempt!=null&&status=="STARTED"){
   val current=attempt!!
   val questions=current.getJSONArray("questions")
@@ -159,6 +163,8 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
    try{val data=JSONObject();if(questions.length()==0)data.put("declaration","Tamamladım") else for(i in answers.indices)data.put(questions.getJSONObject(i).getString("id"),answers[i])
     val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts/submit",JSONObject().put("attemptId",current.getString("attemptId")).put("answers",data))}
     status=reply.getString("status");prefs.edit().putString("attempt_status",status).commit()
+    EventJournal.recordAt(c,"learning-complete-"+current.getString("attemptId"),"LEARNING_TASK_COMPLETED",System.currentTimeMillis(),JSONObject().put("attemptId",current.getString("attemptId")))
+    EventJournal.recordAt(c,"learning-result-"+current.getString("attemptId"),"LEARNING_RESULT_EVALUATED",System.currentTimeMillis(),JSONObject().put("attemptId",current.getString("attemptId")).put("status",status))
     val results=reply.optJSONArray("results")
     feedback=if(results!=null && results.length()>0){
      val marks=(0 until results.length()).joinToString("  "){i->"${i+1}: ${if(results.getJSONObject(i).optBoolean("correct")) "✓" else "✗"}"}
@@ -193,5 +199,38 @@ private fun OfflineMathPractice(onClose: () -> Unit){
  },confirmButton={
   if(result.startsWith("Harika"))TextButton(onClick={left=kotlin.random.Random.nextInt(1,10);right=kotlin.random.Random.nextInt(1,10);answer="";result=""}){Text("Yeni soru")}
   else TextButton(enabled=answer.isNotEmpty(),onClick={result=if(answer.toIntOrNull()==left+right)"Harika, doğru buldun!" else "Bir kez daha deneyebilirsin."}){Text("Kontrol et")}
+ },dismissButton={TextButton(onClick=onClose){Text("Kapat")}})
+}
+
+
+/** Original offline passages; practice results never create a screen-time grant. */
+private data class ReadingCard(val title:String,val passage:String,val question:String,val choices:List<String>,val answer:Int)
+private val offlineReadingCards=listOf(
+ ReadingCard("Küçük tohum","Deniz, pencerenin yanındaki saksıya bir tohum ekti. Her sabah toprağını kontrol etti. Birkaç gün sonra küçük, yeşil bir filiz gördü.","Deniz birkaç gün sonra ne gördü?",listOf("Yeşil bir filiz","Uçan bir kuş","Mavi bir taş"),0),
+ ReadingCard("Kütüphane yolu","Ece ile dedesi yağmurdan sonra kütüphaneye yürüdü. Ece, gökyüzünü anlatan bir kitap seçti. Eve dönünce resimlerine birlikte baktılar.","Ece hangi konuyla ilgili kitap seçti?",listOf("Deniz canlıları","Gökyüzü","Müzik aletleri"),1),
+ ReadingCard("Paylaşılan kalemler","Arda resim yaparken arkadaşının kalemlerini evde unuttuğunu fark etti. Kendi boya kalemlerini onunla paylaştı. İkisi birlikte renkli bir bahçe çizdi.","Arda arkadaşına nasıl yardım etti?",listOf("Ona bir kitap verdi","Kalemlerini paylaştı","Bahçeyi tek başına çizdi"),1)
+)
+@Composable
+private fun OfflineReadingPractice(onClose:()->Unit){
+ var cardIndex by rememberSaveable { mutableIntStateOf(0) }
+ var chosen by rememberSaveable(cardIndex) { mutableIntStateOf(-1) }
+ var checked by rememberSaveable(cardIndex) { mutableStateOf(false) }
+ val card=offlineReadingCards[cardIndex]
+ AlertDialog(onDismissRequest=onClose,title={Text(card.title)},text={
+  Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+   Text("Bağlantısız alıştırma · Bu çalışma süre ödülü kazandırmaz.",style=MaterialTheme.typography.bodySmall)
+   Text(card.passage,style=MaterialTheme.typography.bodyLarge,lineHeight=24.sp)
+   Text(card.question,fontWeight=FontWeight.Bold)
+   card.choices.forEachIndexed { index,choice ->
+    Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+     RadioButton(selected=chosen==index,onClick={chosen=index;checked=false})
+     Text(choice,modifier=Modifier.weight(1f))
+    }
+   }
+   if(checked)Text(if(chosen==card.answer)"Harika, doğru buldun!" else "Metne bir daha bakıp tekrar deneyebilirsin.")
+  }
+ },confirmButton={
+  if(checked&&chosen==card.answer)TextButton(onClick={cardIndex=(cardIndex+1)%offlineReadingCards.size}){Text("Yeni hikâye")}
+  else TextButton(enabled=chosen>=0,onClick={checked=true}){Text("Kontrol et")}
  },dismissButton={TextButton(onClick=onClose){Text("Kapat")}})
 }

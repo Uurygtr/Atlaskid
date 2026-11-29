@@ -60,6 +60,19 @@ struct FamilyDashboardView: View {
                                     TextField("Dakika", text: $model.minutes).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
                                     Button("Süreyi belirle") { Task { await model.setTime(device.id) } }.buttonStyle(.borderedProminent)
                                     Button("Oturumu durdur") { Task { await model.pause(device.id) } }.buttonStyle(.bordered)
+                                    Divider()
+                                    Text("Oturum kayıtları").font(.headline)
+                                    Text("Yalnızca cihazdan alınan olaylar gösterilir.").font(.caption).foregroundStyle(.secondary)
+                                    Button("Kayıtları yükle") { Task { await model.loadTimeline(device.id) } }.buttonStyle(.bordered)
+                                    if model.timelineDevice == device.id {
+                                        if model.timeline.isEmpty { Text("Kayıtlı olay yok.").foregroundStyle(.secondary) }
+                                        ForEach(model.timeline.prefix(20)) { event in
+                                            VStack(alignment: .leading) {
+                                                Text(event.type.replacingOccurrences(of:"_",with:" ")).font(.subheadline)
+                                                Text("\(Date(timeIntervalSince1970:event.timestamp / 1000).formatted(date:.abbreviated,time:.shortened)) · \(event.verification == "DEVICE_REPORTED" ? "Cihaz bildirimi" : "Doğrulama yok")").font(.caption).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                    }
                                 }.disabled(model.busy || !device.online)
                             }
                         }

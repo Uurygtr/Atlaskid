@@ -310,6 +310,9 @@ class Bridge:
                 self.send_command(device,'set_time',body.get('minutes'));return {'status':'queued'}
             if route=='/parent/pause':
                 self.send_command(device,'pause_lock');return {'status':'queued'}
+            if route=='/parent/analytics':
+                data=self.policies.analytics(device)
+                return {'daily':data['daily'],'timeline':data['timeline'],'limitations':data['limitations']}
             if route=='/parent/tasks':return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device)}
             if route=='/parent/task/save':
                 task=body.get('task')

@@ -73,3 +73,6 @@ struct CommandReply:Decodable { let status:String }
 struct ParentLearningTask: Decodable, Identifiable { let id:String; let title:String; let minutes:Int }
 struct TaskListReply: Decodable { let tasks:[ParentLearningTask] }
 struct SavedTaskReply: Decodable { let task:ParentLearningTask }
+
+struct ParentLifecycleEvent: Decodable, Identifiable { let id:String; let type:String; let timestamp:Double; let verification:String }
+struct ParentAnalyticsReply: Decodable { let timeline:[ParentLifecycleEvent] }

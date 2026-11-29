@@ -212,3 +212,30 @@ def test_reward_cannot_resume_managed_session_without_recovery_evidence(tmp_path
         command=json.loads(b.sync(p['token'],body)['command_payload'])
         assert command['action']=='reward_grant' and command['resumeSession'] is False
     finally:b.close()
+
+def test_lifecycle_metadata_is_scoped_and_old_records_remain_readable(store):
+    stamp=int(time.time()*1000)
+    old={'id':'old','type':'SESSION_STARTED','timestamp':stamp-1,'sessionId':'prior','payload':{}}
+    new={'id':'new','deviceId':'family-device','type':'SESSION_EXPIRED','timestamp':stamp,'sessionId':'session-1','appVersion':'0.5.14-design.1','protocolVersion':3,'verification':'DEVICE_REPORTED','payload':{}}
+    store.event('family-device',old)
+    store.event('family-device',new)
+    store.event('family-device',new)
+    timeline=store.analytics('family-device')['timeline']
+    assert len(timeline)==2
+    assert timeline[0]['sessionId']=='session-1' and timeline[0]['verification']=='DEVICE_REPORTED'
+    assert timeline[0]['appVersion']=='0.5.14-design.1' and timeline[0]['protocolVersion']==3
+    assert timeline[1]['verification']=='UNAVAILABLE'
+    assert store.analytics('other')['timeline']==[]
+    with pytest.raises(ValueError):store.event('other',{**new,'id':'forged'})
+    with pytest.raises(ValueError):store.event('family-device',{**new,'id':'forged','verification':'VERIFIED'})
+
+
+def test_lifecycle_retry_is_deduplicated_and_acknowledged(tmp_path):
+    b=Bridge(tmp_path);paired=b.pair(b.code);device=paired['device_id'];token=paired['token']
+    try:
+        event={'id':'event-1','deviceId':device,'type':'SESSION_STARTED','timestamp':int(time.time()*1000),'sessionId':'s','appVersion':'test','protocolVersion':3,'verification':'DEVICE_REPORTED','payload':{}}
+        body={'protocol':3,'boot_id':'boot','remaining_ms':0,'approved':False,'policy_client':True,'events':[event]}
+        assert b.sync(token,body)['event_ack']==['event-1']
+        assert b.sync(token,body)['event_ack']==['event-1']
+        assert len(b.policies.analytics(device)['timeline'])==1
+    finally:b.close()

@@ -71,3 +71,16 @@ def test_recovery_updates_only_password_and_preserves_family(tmp_path):
         assert reloaded.data['tasks']==[{'id':'existing','title':'Korunan görev'}]
         with pytest.raises(PermissionError): b.consume_parent_recovery(code)
     finally: b.close()
+
+def test_parent_analytics_requires_parent_and_scopes_device(tmp_path):
+    import time
+    b=Bridge(tmp_path);child=b.pair(b.code);device=child['device_id']
+    try:
+        b.policies.event(device,{'id':'session','type':'SESSION_STARTED','timestamp':int(time.time()*1000),'sessionId':'s','payload':{}})
+        with pytest.raises(PermissionError):b.parent_api(child['token'],'/parent/analytics',{'deviceId':device})
+        token=b.parent_api('','/parent/pair',{'code':b.parents.begin()})['token']
+        result=b.parent_api(token,'/parent/analytics',{'deviceId':device})
+        assert result['timeline'][0]['type']=='SESSION_STARTED'
+        assert 'payload' not in result['timeline'][0]
+        with pytest.raises(ValueError):b.parent_api(token,'/parent/analytics',{'deviceId':'unknown'})
+    finally:b.close()

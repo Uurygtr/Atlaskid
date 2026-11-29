@@ -1,3 +1,12 @@
+## 2026-11-29 — lifecycle observability work in progress
+
+- Added a private SQLite event outbox with legacy migration, idempotent IDs, 100-event upload pages, and deletion only after acknowledgement. The server stores optional device-reported version/protocol metadata separately and presents recent lifecycle events without payloads. Old events remain readable with verification unavailable.
+- Added request, learning, OS lock-task callback, maintenance, recovery and extension events; expiry no longer produces two identical TIME_EXPIRED records. Windows has a real event timeline and 7/30 recorded-day selector; authenticated Android/iOS Parent source can request the same device-scoped timeline.
+- Added three original offline reading-comprehension passages with supportive feedback and no screen-time grant; offline results are not yet synchronized to learning history.
+- Owner reports the complete physical lifecycle; its missing historical start/expiry evidence was not reconstructed. New recording has been tested on an isolated emulator, not yet verified through a physical lifecycle after this change. State changes and event insertion are separate persistence operations, so process termination between them can still lose a transition; durable storage and deduplication do not eliminate that window.
+- Earlier `Can't lock due to auth`: static inspection identifies the relevant boundaries as Android DevicePolicyManager allowlisting and lock-task entry; no conclusive cause or fix has been established. Do not infer it from the separately corrected delayed lock confirmation. No new physical policy action was performed.
+- This is incremental development, not completed four-platform redesign, full academy, Safety Center or acceptance of 0.6.0-alpha. iOS source has not been built on Xcode. The PC preview must be rebuilt and restarted before mobile analytics is available; the existing physical tablet has not received this source.
+
 # Project status
 
 ## Integration delivery progress — 2026-11-29

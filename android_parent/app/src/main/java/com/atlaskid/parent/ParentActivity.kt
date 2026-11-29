@@ -57,6 +57,7 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
  val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var pairPayload by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
  var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember{mutableStateOf(JSONArray())}
  var manualPairing by remember{mutableStateOf(false)}
+ var timeline by remember(device){mutableStateOf<JSONArray?>(null)}
  fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
  fun acceptPairing(raw:String){
   try{
@@ -133,6 +134,16 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
     HorizontalDivider();OutlinedTextField(minutes,{minutes=it.filter(Char::isDigit).take(4)},label={Text(tr("Süre (dakika)","Duration (minutes)"))},singleLine=true,modifier=Modifier.fillMaxWidth())
     Button(enabled=!busy&&selectedOnline&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};message=tr("Komut sıraya alındı. Sonucu tablette doğrula.","Command queued. Verify the result on the tablet.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Süreyi belirle","Set duration"))}
     OutlinedButton(enabled=!busy&&selectedOnline,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))};message=tr("Komut sıraya alındı.","Command queued.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu durdur","End session"))}
+    HorizontalDivider()
+    Section(tr("Oturum kayıtları","Session history"),tr("Yalnızca tabletten alınan olaylar gösterilir.","Only events received from the tablet are shown."))
+    OutlinedButton(enabled=!busy,onClick={launch{timeline=withContext(Dispatchers.IO){client.request("/parent/analytics",JSONObject().put("deviceId",device)).getJSONArray("timeline")}}},modifier=Modifier.fillMaxWidth()){Text(tr("Kayıtları yükle","Load history"))}
+    timeline?.let { rows ->
+     if(rows.length()==0)Text(tr("Kayıtlı olay yok.","No recorded events."))
+     for(i in 0 until minOf(rows.length(),20)){
+      val event=rows.getJSONObject(i);val stamp=java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(event.optLong("timestamp")))
+      Column {Text(event.optString("type").replace('_',' '),style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold);Text(stamp+" · "+if(event.optString("verification")=="DEVICE_REPORTED")tr("Cihaz bildirimi","Device reported") else tr("Doğrulama yok","Unverified"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+     }
+    }
    }
   }
   Page.LEARN->{

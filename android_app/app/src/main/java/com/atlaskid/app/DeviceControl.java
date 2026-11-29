@@ -102,6 +102,7 @@ public final class DeviceControl {
   if("CHILD_ACTIVE".equals(SessionGate.state(a)))throw new IllegalStateException("Oturum durumu kiosk doğrulanırken değişti.");
   SharedPreferences control=a.getSharedPreferences("control",0);
   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).remove("maintenance_wall_start").remove("maintenance_wall_end").commit())throw new IllegalStateException("Bakım modu sonlandırılamadı.");
+  endMaintenanceEvent(a);
   if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
   entryPending=false;
  }
@@ -138,7 +139,12 @@ public final class DeviceControl {
   }
   presentedState="";if(managed(a)&&!maintenance(a))present(a);
  }
+ private static void endMaintenanceEvent(Context c){
+  SharedPreferences p=c.getSharedPreferences("child_session",0);String id=p.getString("maintenance_event_id","");
+  if(!id.isEmpty()&&EventJournal.recordAt(c,id+"-end","MAINTENANCE_ENDED",System.currentTimeMillis(),new JSONObject()))p.edit().remove("maintenance_event_id").commit();
+ }
  public static synchronized void enforce(Context c){
+  if(!maintenance(c))endMaintenanceEvent(c);
   if(entryPending||c.getSharedPreferences("control",0).getBoolean("entry_in_progress",false))return;
   if(!managed(c)||maintenance(c))return;
   String state=SessionGate.state(c);
@@ -223,12 +229,16 @@ public final class DeviceControl {
    Set<String> tracked=a.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet());
    fixtureWasSuspended=tracked.contains(fixture)&&dpm(a).isPackageSuspended(admin(a),fixture);
   }catch(Exception ignored){}
+  String recoveryId=java.util.UUID.randomUUID().toString();
+  EventJournal.recordAt(a,recoveryId+"-start","PARENT_RECOVERY_STARTED",System.currentTimeMillis(),new JSONObject());
   try{boolean recorded=control.edit().putBoolean("entry_in_progress",true).commit();
    appliedPolicy="";SessionGate.pause(a);long start=System.currentTimeMillis();
-   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+minutes*60000L).putLong("maintenance_wall_start",start).putLong("maintenance_wall_end",start+minutes*60000L).commit())throw new IllegalStateException("Bakım süresi kaydedilemedi.");
+   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+minutes*60000L).putLong("maintenance_wall_start",start).putLong("maintenance_wall_end",start+minutes*60000L).putString("maintenance_event_id",recoveryId).commit())throw new IllegalStateException("Bakım süresi kaydedilemedi.");
    RecoveryEvidence.maintenanceStarted(a);
    synchronized(PolicyRuntime.class){releasePolicies(a);}
    if(!recorded || !control.edit().remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
+   EventJournal.recordAt(a,recoveryId+"-complete","PARENT_RECOVERY_COMPLETED",System.currentTimeMillis(),new JSONObject());
+   EventJournal.recordAt(a,recoveryId+"-maintenance","MAINTENANCE_STARTED",System.currentTimeMillis(),new JSONObject());
    boolean verifiedRecovery=lockedBefore&&noNetwork&&fixtureWasSuspended&&recoveryCleared(a)&&!dpm(a).isPackageSuspended(admin(a),fixture);
    ComponentName home=launcher(a);
    if(home!=null){
@@ -244,8 +254,8 @@ public final class DeviceControl {
   try{
    SharedPreferences control=a.getSharedPreferences("control",0);
    boolean recorded=control.edit().putBoolean("entry_in_progress",true).putBoolean("enabled",false).commit();
-   a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).remove("maintenance_wall_start").remove("maintenance_wall_end").commit();
-   SessionGate.pause(a);appliedPolicy="";synchronized(PolicyRuntime.class){releasePolicies(a);}
+   if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).remove("maintenance_wall_start").remove("maintenance_wall_end").commit())throw new IllegalStateException("Bakım modu sonlandırılamadı.");
+   endMaintenanceEvent(a);SessionGate.pause(a);appliedPolicy="";synchronized(PolicyRuntime.class){releasePolicies(a);}
    if(!recorded || !control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
    return result("SUCCESS","Yönetilen mod kapatıldı; Device Owner korunuyor.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
