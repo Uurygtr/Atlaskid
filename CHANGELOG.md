@@ -2,7 +2,7 @@
 
 - Moved tablet, policy, learning task and review, pairing, and parent-password recovery controls into the modern Windows Parent interface. Commands remain explicitly initiated by the parent and use the existing device and approval safety checks. The old separate window is no longer launched.
 - Added an original A-and-star application mark based on the approved reference. Gave the Android launcher its own activity alias while keeping the existing home activity and device owner component. Isolated emulator installation and launcher resolution passed; actual Samsung icon visibility and installation-scoped recovery must be checked on the physical device after an update.
-- Matching-signed Child APK installed over the Samsung app in active maintenance mode; ADB and Device Owner remain available and the launcher alias resolves. New installation resets the reboot and offline fixture evidence; parent-authenticated verification remains necessary. Physical launcher visibility is not yet visually confirmed.
+- Matching-signed Child APK installed over the Samsung app in active maintenance mode; ADB and Device Owner remain available and the launcher alias resolves. On the new installation, parent-authenticated maintenance survived reboot and offline recovery exited Lock Task and restored only the isolated fixture; its temporary rule was disabled and Wi-Fi restored. Physical launcher visibility is not yet visually confirmed.
 - Component version numbers are unchanged; 0.6.0-alpha is not accepted.
 
 ## 2026-11-29 — physical recovery for 5b07177

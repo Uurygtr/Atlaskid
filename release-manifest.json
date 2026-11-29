@@ -339,7 +339,7 @@
       "apk_sha256": "22a1aa09e463fa674fae7f7dd219ab99d902ea0872e48d2cf167778bd8a4328f",
       "installed_on": "Samsung SM-X230; existing data and Device Owner preserved",
       "launcher_alias": "resolved on physical device; visual app-drawer presence unconfirmed",
-      "recovery": "installation-scoped reboot and offline fixture evidence reset and awaiting parent-authenticated verification"
+      "recovery": "PASS on the new installation: maintenance survived actual reboot; parent-authenticated offline Lock Task recovery restored only the isolated fixture; Device Owner and ADB preserved; fixture rule disabled and delivered."
     },
     "verification": {
       "python": "full suite passed",
@@ -349,8 +349,18 @@
     },
     "limitations": [
       "Physical icon visibility in Samsung launcher not yet visually confirmed.",
-      "New installation requires maintenance reboot and offline fixture recovery before prior recovery evidence is restored.",
       "0.6.0-alpha not accepted."
-    ]
+    ],
+    "recovery_verification": {
+      "utc": "2026-11-29T11:15:04.415867+00:00",
+      "maintenance_reboot": true,
+      "offline_fixture_recovery": true,
+      "lock_task_after_recovery": "NONE",
+      "fixture_suspended": false,
+      "fixture_rule": "disabled and delivered",
+      "device_owner": "preserved",
+      "wifi": "restored",
+      "approval": "not executed"
+    }
   }
 }
