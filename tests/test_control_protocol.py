@@ -215,6 +215,30 @@ def test_direct_open_device_cannot_bypass_managed_guard(session):
     assert device['command'] is None and device['pending']
 
 
+def test_failed_managed_entry_cannot_be_approved_as_unmanaged(session):
+    b, p, _ = session
+    device = b.devices[p['device_id']]
+    device['capabilities'] = {'managed_enabled': False, 'runtime_error': 'Kiosk entry failed'}
+    for approve in (lambda: b.decide(p['device_id'], True),
+                    lambda: b.send_command(p['device_id'], 'open_device')):
+        with pytest.raises(ValueError, match='Güvenli onay'):
+            approve()
+        assert device['pending'] and device['command'] is None
+
+
+@pytest.mark.parametrize('caps', [
+    {'managed_enabled': False, 'device_owner': 'available', 'runtime_error': ''},
+    {'managed_enabled': False, 'maintenance': True, 'runtime_error': ''},
+])
+def test_managed_owner_or_maintenance_cannot_approve_as_unmanaged(session, caps):
+    b, p, _ = session
+    device = b.devices[p['device_id']]
+    device['capabilities'] = caps
+    with pytest.raises(ValueError, match='Güvenli onay'):
+        b.decide(p['device_id'], True)
+    assert device['pending'] and device['command'] is None
+
+
 def test_managed_approval_needs_every_current_safety_evidence(session):
     b,p,_=session;d=b.devices[p['device_id']]
     evidence={'schema':1,'offline_fixture_recovery':True,'maintenance_reboot':True}

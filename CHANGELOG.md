@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Physical safety verification and approval rollback guard
+- Prevent approvals when an enrolled Device Owner reports managed mode disabled, parent maintenance is active, or a failed kiosk entry left an error. This prevents a rolled-back managed-device failure from being treated as a healthy unmanaged session by the shared approval service.
+- Installed the matching-signed a1bcec0 child debug APK in place on the SM-X230. Following parent-authorized maintenance, a real reboot preserved the maintenance deadline and recorded installation-scoped reboot evidence; Device Owner and ADB remained available. Subsequent parent-initiated Lock Task and suspension of the dedicated fixture were observed. Offline recovery and the full parent-driven session lifecycle remain unaccepted until independently verified.
+
 ### Managed approval readiness — implementation pending physical verification
 - Replace the unconditional managed-mode rejection in source with one shared, fail-closed readiness evaluation. It requires current authenticated tablet state, Device Owner, managed lock task, no active maintenance/error, background timer and installation-bound recovery evidence; the Windows preview reports missing conditions.
 - Apply the same readiness check to learning-reward session resumption and managed session termination; expose a parent-triggered end-session control in the Windows preview.

@@ -1,5 +1,12 @@
 # Project status
 
+## Physical verification update — 2026-11-29
+
+- Authorized USB ADB returned. The matching-signed a1bcec0 debug APK was installed in place on the SM-X230 without clearing app data; Android reports 0.5.14-design.1 (20). After a parent-authorized maintenance reboot, the installation-scoped `maintenance_reboot` evidence was true, maintenance was active, Lock Task was NONE, and Device Owner and ADB remained available.
+- An earlier managed-mode entry reported `startLockTaskMode: Can't lock due to auth` and rolled back. A subsequent parent-initiated entry on the installed candidate reached LOCKED; its earlier failure cause and recurrence are not established. A time-limited policy targets only the dedicated test fixture; its suspension was observed. Offline fixture recovery, complete parent-driven lifecycle and release acceptance remain outstanding.
+- Shared backend approval now also rejects an enrolled owner reporting managed mode off, active maintenance, or a kiosk-entry runtime error, rather than interpreting a failed rollback as a normal unmanaged approval. The user must perform real-family approval and time operations personally. No such operation was automated.
+- Android recovery evidence is tied to the installed APK and still relies on a dedicated development test fixture; it is not a final production enrollment design. 0.6.0-alpha remains unaccepted.
+
 ## Managed approval evidence — implementation in progress
 
 - Physical SM-X230 rebooted after the parent initiated 15-minute maintenance. Authenticated tablet synchronization after reboot reported maintenance=true, lock_task=false and no runtime error. This verifies the reported maintenance state on the previously installed APK, not every reboot edge case.

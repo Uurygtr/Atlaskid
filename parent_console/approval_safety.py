@@ -12,6 +12,14 @@ def approval_block_reasons(device, now=None, expected_locked=True):
     if not isinstance(caps, dict):
         return reasons + ['Cihaz güvenlik durumu bilinmiyor.']
     if caps.get('managed_enabled') is False:
+        # A failed managed-mode entry rolls the device back to unmanaged mode.
+        # That is not equivalent to an intentionally unmanaged, healthy device.
+        if caps.get('device_owner') == 'available':
+            reasons.append('Device Owner cihazında yönetilen kiosk etkin değil.')
+        if caps.get('maintenance') is True:
+            reasons.append('Ebeveyn bakım modu etkin.')
+        if caps.get('runtime_error'):
+            reasons.append('Tablet hata durumu var; güvenli onay kullanılamaz.')
         return reasons
     if caps.get('managed_enabled') is not True:
         return reasons + ['Yönetilen mod durumu bilinmiyor.']
