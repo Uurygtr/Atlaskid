@@ -1,3 +1,9 @@
+## 2026-11-29 — unified parent management and launcher icon
+
+- Moved tablet, policy, learning task and review, pairing, and parent-password recovery controls into the modern Windows Parent interface. Commands remain explicitly initiated by the parent and use the existing device and approval safety checks. The old separate window is no longer launched.
+- Added an original A-and-star application mark based on the approved reference. Gave the Android launcher its own activity alias while keeping the existing home activity and device owner component. Isolated emulator installation and launcher resolution passed; actual Samsung icon visibility and installation-scoped recovery must be checked on the physical device after an update.
+- Component version numbers are unchanged; 0.6.0-alpha is not accepted.
+
 ## 2026-11-29 — physical recovery for 5b07177
 
 - Updated the Samsung in place with matching signing key and preserved Device Owner and app data. Parent started maintenance, rebooted successfully with maintenance preserved, then enabled managed mode with only the dedicated fixture rule active. With no default network, parent-authenticated maintenance changed Lock Task from LOCKED to NONE and unsuspended the fixture. Both installation-scoped recovery evidence flags were recorded. The temporary fixture rule was disabled and its removal confirmed on the tablet; Wi-Fi was restored. No real-family approval or screen-time command was automated.

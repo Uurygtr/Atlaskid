@@ -53,7 +53,6 @@ class Api:
     def __init__(self, bridge, root):
         self.bridge = bridge
         self.root = root
-        self.legacy_requested = False
         self.pair_failures = 0
         self.pair_locked_until = 0.0
         self.pairing_lock = threading.Lock()
@@ -115,7 +114,10 @@ class Api:
                 analytics = self.bridge.policies.analytics(device)
                 return {'ok': True, 'profile': snapshot['profile'],
                         'policies': snapshot['policies'], 'apps': apps,
-                        'usage': analytics, 'version': snapshot['version']}
+                        'usage': analytics, 'version': snapshot['version'],
+                        'device': {key: self.bridge.devices[device].get(key) for key in ('state','last_seen','capabilities','policy_result','new_apps','last_result','internet_state','vpn_ready')},
+                        'templates': self.bridge.rewards.templates(), 'tasks': self.bridge.rewards.catalog(device, True),
+                        'pendingLearning': self.bridge.rewards.pending(device), 'rewardTimezone': self.bridge.rewards.reward_timezone(device)}
         except (KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
@@ -159,6 +161,86 @@ class Api:
             return {'ok': True, 'message': 'Kural kapatıldı; tabletin uygulama sonucu bekleniyor.'}
         except (KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
+
+    def save_advanced_policy(self, suffix, policy):
+        from parent_console.policy_store import validate_policy
+        allowed = {'id','target','type','priority','dailyLimit','allowedFrom','allowedUntil','weekDays','expiresAt','enabled'}
+        try:
+            if not isinstance(policy, dict) or set(policy) - allowed: raise ValueError('Kural bilgileri geçersiz.')
+            clean = validate_policy(policy)
+            with self.bridge.lock:
+                device = self._device(suffix)
+                snapshot = self.bridge.policies.snapshot(device)
+                old = next((p for p in snapshot['policies'] if p['id'] == clean.get('id')), None)
+                if clean.get('id') and not old: raise ValueError('Bu tablete ait kural bulunamadı.')
+                if clean['type'].startswith('APP_') and not any(a['package'] == clean['target'] and a.get('installed') and a.get('system') is False for a in self.bridge.policies.apps(device)):
+                    raise ValueError('Yalnızca bu tablette kayıtlı kullanıcı uygulaması seçilebilir.')
+                if clean['type'] in ('BEDTIME','SCHOOL_MODE','DEVICE_LOCK') and clean['target'] != '*': raise ValueError('Cihaz kuralı hedefi geçersiz.')
+                if not old:
+                    old = next((p for p in snapshot['policies'] if p['target'] == clean['target'] and p['type'] == clean['type']), None)
+                if old: clean['id'] = old['id']
+                self.bridge.update_policy(device, clean)
+            return {'ok': True, 'message': 'Kural kaydedildi; cihaz uygulama sonucu bekleniyor.'}
+        except (KeyError, ValueError, RuntimeError, TypeError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def save_task_details(self, suffix, task):
+        allowed = {'id','title','category','minutes','min_age','max_age','difficulty','maxRewardsPerDay','enabled','validation','weekDays','questionCount','minimumCorrect','contentKind'}
+        try:
+            if not isinstance(task,dict) or set(task)-allowed: raise ValueError('Görev bilgileri geçersiz.')
+            with self.bridge.lock:
+                device=self._device(suffix)
+                task_id=task.get('id')
+                existing=next((t for t in self.bridge.rewards.catalog(device,True) if t['id']==task_id),None) if task_id else None
+                templates={t['id'] for t in self.bridge.rewards.templates()}
+                if task_id and not existing and task_id not in templates: raise ValueError('Bu tablete ait görev bulunamadı.')
+                self.bridge.rewards.configure(device, {**(existing or {}), **task})
+            return {'ok':True,'message':'Görev kaydedildi.'}
+        except (KeyError,ValueError,RuntimeError,TypeError) as error:return {'ok':False,'message':str(error)}
+
+    def review_learning(self, suffix, attempt_id, approved):
+        try:
+            if not isinstance(attempt_id,str) or type(approved) is not bool: raise ValueError('Sonuç seçimi geçersiz.')
+            with self.bridge.lock:
+                device=self._device(suffix)
+                if not any(a['id']==attempt_id for a in self.bridge.rewards.pending(device)): raise ValueError('Bu tablete ait bekleyen sonuç bulunamadı.')
+                self.bridge.review_attempt(device,attempt_id,approved)
+            return {'ok':True,'message':'Öğrenme sonucu kaydedildi.'}
+        except (KeyError,ValueError,RuntimeError) as error:return {'ok':False,'message':str(error)}
+
+    def save_reward_timezone(self, suffix, zone):
+        try:
+            if not isinstance(zone,str) or len(zone)>100: raise ValueError('Saat dilimi geçersiz.')
+            with self.bridge.lock:self.bridge.rewards.set_reward_timezone(self._device(suffix),zone)
+            return {'ok':True,'message':'Ödül saat dilimi kaydedildi.'}
+        except (KeyError,ValueError,RuntimeError) as error:return {'ok':False,'message':str(error)}
+
+    def tablet_pairing(self, address):
+        try:
+            addresses=self.pairing_addresses()
+            if not addresses.get('ok') or address not in addresses['addresses']: raise ValueError('Geçerli yerel ağ adresi seçin.')
+            cert=self.root/'data'/'lan'/'cert.pem'
+            pin=hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text(encoding='utf-8'))).hexdigest()
+            import qrcode
+            with self.bridge.lock:
+                if time.monotonic()>=self.bridge.expires or self.bridge.attempts>=10:self.bridge.renew()
+                payload=json.dumps({'v':1,'url':f'https://{address}:8765','pin':pin,'code':self.bridge.code},separators=(',',':'))
+                expires_in=max(0,int(self.bridge.expires-time.monotonic()))
+            buffer=io.BytesIO();qrcode.make(payload).save(buffer,format='PNG')
+            return {'ok':True,'expiresIn':expires_in,'qr':'data:image/png;base64,'+base64.b64encode(buffer.getvalue()).decode('ascii')}
+        except (OSError,ValueError,RuntimeError) as error:return {'ok':False,'message':str(error)}
+
+    def recover_pc_password(self, code, password, confirm):
+        from parent_console.family import FamilyStore
+        try:
+            if not isinstance(password,str) or len(password)<8 or len(password)>1024 or password!=confirm: raise ValueError('Şifreler eşleşmeli ve en az 8 karakter olmalı.')
+            if not isinstance(code,str) or len(code.strip())!=8 or not code.strip().isascii() or not code.strip().isdigit(): raise ValueError('Tabletteki 8 haneli kurtarma kodu gerekli.')
+            path=self.root/'data'/'family.json'
+            if not path.is_file():raise ValueError('PC aile kaydı bulunamadı.')
+            store=FamilyStore(path)
+            self.bridge.consume_parent_recovery(code.strip());store.set_password(password)
+            return {'ok':True,'message':'PC ebeveyn şifresi güncellendi.'}
+        except (PermissionError,ValueError,OSError,KeyError) as error:return {'ok':False,'message':str(error)}
 
     def pairing_addresses(self):
         try:
@@ -208,14 +290,18 @@ class Api:
         except (OSError, KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
-    def open_advanced(self):
-        # Switch to the existing complete controls after the new window closes;
-        # never run two owners against the same family store.
-        import webview
-        self.legacy_requested = True
-        if webview.windows:
-            webview.windows[0].destroy()
-        return {'ok': True}
+    def device_command(self, suffix, action):
+        if action not in ('open_device','screen_lock','reboot','open_child_app','cut_internet','restore_internet','limit_apps','parent_request'):
+            return {'ok':False,'message':'Bu işlem desteklenmiyor.'}
+        try:
+            with self.bridge.lock:
+                device=self._device(suffix);state=self.bridge.devices[device]
+                if not 0 <= time.time()-state.get('last_seen',0)<=20 or state.get('protocol')!=3:
+                    raise ValueError('Tablet çevrimdışı veya güvenli protokol kullanılamıyor.')
+                if action=='parent_request':self.bridge.parent_request(device)
+                else:self.bridge.send_command(device,action)
+            return {'ok':True,'message':'Komut sıraya alındı; tablet sonucu bekleniyor.'}
+        except (KeyError,ValueError,RuntimeError) as error:return {'ok':False,'message':str(error)}
 
     def command(self, action, minutes=0, suffix=None):
         # Only explicit actions from this local window are accepted. No command
@@ -269,16 +355,14 @@ def main():
         server = start_lan_server(bridge, tls_folder=folder)
         api = Api(bridge, root)
         webview.create_window('AtlasKid — Ebeveyn Paneli', page.as_uri(), js_api=api, width=1440, height=920, min_size=(900, 650), background_color='#F3F5FB')
-        webview.start(gui='edgechromium', debug=False)
+        icon = base / 'assets' / 'atlas-icon.ico'
+        webview.start(gui='edgechromium', debug=False, icon=str(icon) if icon.is_file() else None)
     finally:
         if server is not None:
             server.discovery_stop.set()
             server.shutdown()
             server.server_close()
         bridge.close()
-    if api.legacy_requested:
-        from parent_console.gui import main as advanced_main
-        advanced_main()
 
 
 if __name__ == '__main__':
