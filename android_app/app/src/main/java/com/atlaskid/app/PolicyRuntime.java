@@ -68,21 +68,36 @@ public final class PolicyRuntime {
   }return true;
  }
  private static long networkAt;
+ public static final String PROTECTION_UNAVAILABLE="REQUIRED_INTERNET_PROTECTION_UNAVAILABLE";
+ /** An enabled parent rule remains mandatory even if its VPN cannot start. */
+ public static String protectionStatus(Context c){
+  boolean allBlocked=c.getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false);
+  if(allBlocked)return InternetControlService.active?"READY":PROTECTION_UNAVAILABLE;
+  if(!webConfigured(c))return "NOT_REQUIRED";
+  return DomainControlService.active?"READY":PROTECTION_UNAVAILABLE;
+ }
+ private static void protectionFailure(Context c,String reason){
+  c.getSharedPreferences("policy",0).edit().putString("protection_reason",PROTECTION_UNAVAILABLE).putString("protection_detail",reason).apply();
+  SessionGate.protectionFailure(c);
+ }
+ public static void internetProtectionLost(Context c,String reason){
+  if(DeviceControl.managed(c)&&!DeviceControl.maintenance(c)&&!"NOT_REQUIRED".equals(protectionStatus(c)))protectionFailure(c,reason);
+ }
  public static void network(Context c){
   long now=android.os.SystemClock.elapsedRealtime();if(now-networkAt<10000)return;networkAt=now;
   boolean allBlocked=c.getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false);
   if(allBlocked){
    if(DomainControlService.active)c.stopService(new Intent(c,DomainControlService.class));
    if(!InternetControlService.active){
-    if(android.net.VpnService.prepare(c)!=null){SessionGate.pause(c);c.getSharedPreferences("child_session",0).edit().putString("internet_state","permission_required").apply();}
-    else try{c.startForegroundService(new Intent(c,InternetControlService.class));}catch(Exception e){DeviceControl.error(c,e);SessionGate.pause(c);}
+    if(android.net.VpnService.prepare(c)!=null){protectionFailure(c,"VPN_PERMISSION_REQUIRED");c.getSharedPreferences("child_session",0).edit().putString("internet_state","permission_required").apply();}
+    else try{c.startForegroundService(new Intent(c,InternetControlService.class));}catch(Exception e){DeviceControl.error(c,e);protectionFailure(c,"VPN_SERVICE_START_FAILED");}
    }return;
   }
   boolean requested=webConfigured(c);
   if(!requested){if(DomainControlService.active)c.stopService(new Intent(c,DomainControlService.class));return;}
-  if(android.os.Build.VERSION.SDK_INT<29){c.getSharedPreferences("policy",0).edit().putString("web_status","UNSUPPORTED").apply();SessionGate.pause(c);return;}
-  if(android.net.VpnService.prepare(c)!=null){c.getSharedPreferences("policy",0).edit().putString("web_status","PERMISSION_REQUIRED").apply();SessionGate.pause(c);return;}
-  if(!DomainControlService.active)try{c.startForegroundService(new Intent(c,DomainControlService.class));}catch(Exception e){DeviceControl.error(c,e);}
+  if(android.os.Build.VERSION.SDK_INT<29){c.getSharedPreferences("policy",0).edit().putString("web_status","UNSUPPORTED").apply();protectionFailure(c,"VPN_UNSUPPORTED");return;}
+  if(android.net.VpnService.prepare(c)!=null){c.getSharedPreferences("policy",0).edit().putString("web_status","PERMISSION_REQUIRED").apply();protectionFailure(c,"VPN_PERMISSION_REQUIRED");return;}
+  if(!DomainControlService.active)try{c.startForegroundService(new Intent(c,DomainControlService.class));}catch(Exception e){DeviceControl.error(c,e);protectionFailure(c,"VPN_SERVICE_START_FAILED");}
  }
  public static boolean webConfigured(Context c){JSONArray a=snapshot(c).optJSONArray("policies");if(a!=null)for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optString("type").startsWith("WEB_")&&a.optJSONObject(i).optBoolean("enabled",true))return true;return false;}
  public static synchronized void enforce(Context c){
@@ -94,7 +109,7 @@ public final class PolicyRuntime {
   long now=System.currentTimeMillis();if(now-enforcedAt<2000)return;enforcedAt=now;
   DevicePolicyManager d=c.getSystemService(DevicePolicyManager.class);ComponentName admin=new ComponentName(c,AtlasAdminReceiver.class);
   try{
-   if("CHILD_ACTIVE".equals(SessionGate.state(c))&&!hoursAllowed(c))SessionGate.pause(c);
+   if("CHILD_ACTIVE".equals(SessionGate.state(c))&&!hoursAllowed(c))SessionGate.event(c,ChildStateMachine.Event.SCHEDULE_BLOCK);
    Map<String,android.app.usage.UsageStats> usage=Collections.emptyMap();
    if(TabletTelemetry.hasUsageAccess(c)){long start=LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();usage=c.getSystemService(UsageStatsManager.class).queryAndAggregateUsageStats(start,now);}
    Set<String> exempt=new HashSet<>();exempt.add(c.getPackageName());

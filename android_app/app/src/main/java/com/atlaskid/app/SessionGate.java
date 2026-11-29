@@ -52,7 +52,11 @@ public final class SessionGate {
   EventJournal.recordForSession(c,r.getString("requestId"),"SCREEN_TIME_REQUESTED",timestamp,r.getString("sessionId"),new JSONObject());return r;
  }
  public static synchronized void pause(Context c){event(c,ChildStateMachine.Event.PAUSE);}
+ public static synchronized void protectionFailure(Context c){
+  if("CHILD_ACTIVE".equals(state(c)))event(c,ChildStateMachine.Event.PROTECTION_FAILURE);
+ }
  public static synchronized void event(Context c,ChildStateMachine.Event e){
+  if(e==ChildStateMachine.Event.REWARD_APPROVE&&PolicyRuntime.PROTECTION_UNAVAILABLE.equals(PolicyRuntime.protectionStatus(c)))return;
   SharedPreferences p=prefs(c);ChildStateMachine.State s;
   try{s=ChildStateMachine.State.valueOf(p.getString("state","BOOTING"));}catch(Exception ignored){s=ChildStateMachine.State.ERROR;}
   long quota=account(c,s==ChildStateMachine.State.CHILD_ACTIVE);
@@ -68,8 +72,9 @@ public final class SessionGate {
   edit.putLong("tick_elapsed",SystemClock.elapsedRealtime()).commit();
   if(s!=n){
    String event=n==ChildStateMachine.State.CHILD_ACTIVE?"SESSION_STARTED":s==ChildStateMachine.State.CHILD_ACTIVE?"SESSION_ENDED":n==ChildStateMachine.State.TIME_EXPIRED?"TIME_EXPIRED":n==ChildStateMachine.State.LOCKED_BY_PARENT?"DEVICE_LOCKED":"STATE_CHANGED";
-   JSONObject detail=new JSONObject();try{if(event.equals("SESSION_ENDED"))detail.put("durationMs",Math.max(0,SystemClock.elapsedRealtime()-activeStart));}catch(JSONException ignored){}
+   JSONObject detail=new JSONObject();try{if(event.equals("SESSION_ENDED"))detail.put("durationMs",Math.max(0,SystemClock.elapsedRealtime()-activeStart));if(e==ChildStateMachine.Event.PROTECTION_FAILURE)detail.put("reason",PolicyRuntime.PROTECTION_UNAVAILABLE);if(e==ChildStateMachine.Event.SCHEDULE_BLOCK)detail.put("reason","SCHEDULE_RESTRICTED");}catch(JSONException ignored){}
    EventJournal.record(c,event,detail);
+   if(e==ChildStateMachine.Event.PROTECTION_FAILURE)EventJournal.record(c,PolicyRuntime.PROTECTION_UNAVAILABLE,new JSONObject());
   }
   if(e==ChildStateMachine.Event.APPROVE)EventJournal.record(c,"PARENT_APPROVED",new JSONObject());
   if(e==ChildStateMachine.Event.DENY)EventJournal.recordForSession(c,UUID.randomUUID().toString(),"PARENT_REJECTED",System.currentTimeMillis(),requestSession,new JSONObject());
@@ -90,7 +95,7 @@ public final class SessionGate {
   ensureBoot(c);
   if(!c.getSharedPreferences("pair",0).contains("pin")||SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000)throw new IllegalStateException("Yeni oturum için ebeveyn PC bağlantısı gerekli.");
   if(DeviceControl.managed(c)&&!PolicyRuntime.hoursAllowed(c))throw new IllegalStateException("Ebeveynin izin verdiği kullanım saatleri dışında.");
-  if(PolicyRuntime.webConfigured(c)&&!DomainControlService.active)throw new IllegalStateException("Site kuralları için VPN denetimi hazır olmalı.");
+  if(PolicyRuntime.PROTECTION_UNAVAILABLE.equals(PolicyRuntime.protectionStatus(c)))throw new IllegalStateException(PolicyRuntime.PROTECTION_UNAVAILABLE+": Gerekli internet koruması kullanılamıyor.");
   if(account(c,false)<=0)throw new IllegalStateException("Günlük toplam ekran süresi sınırına ulaşıldı veya saat doğrulanamadı.");
   prefs(c).edit().putString("session_id",sessionId).putBoolean("expired",false).commit();event(c,ChildStateMachine.Event.APPROVE);
  }

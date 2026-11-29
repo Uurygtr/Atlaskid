@@ -37,7 +37,8 @@ public final class DeviceControl {
     .put("usage",TabletTelemetry.hasUsageAccess(c)?"USAGE_ACCESS_ACTIVE":"PERMISSION_REQUIRED")
     .put("inventory","APP_INVENTORY_AVAILABLE").put("appBlocking",owner(c)?"APP_BLOCKING_AVAILABLE":"DEVICE_OWNER_REQUIRED")
     .put("kiosk",owner(c)?"KIOSK_AVAILABLE":"DEVICE_OWNER_REQUIRED").put("webBlocking",Build.VERSION.SDK_INT<29?"UNSUPPORTED":android.net.VpnService.prepare(c)!=null?"PERMISSION_REQUIRED":DomainControlService.active?"DNS_ONLY_ACTIVE":"DNS_ONLY_AVAILABLE")
-    .put("background",ScreenTimeService.running?"BACKGROUND_MONITORING_AVAILABLE":"ERROR"));
+    .put("background",ScreenTimeService.running?"BACKGROUND_MONITORING_AVAILABLE":"ERROR")
+    .put("internetProtection",PolicyRuntime.protectionStatus(c)));
  }
  private static String[] packages(Context c){
   Set<String> list=new HashSet<>();list.add(c.getPackageName());

@@ -41,6 +41,7 @@ public final class InternetControlService extends VpnService {
     @Override public void onRevoke() { state("revoked"); stopSelf(); }
     @Override public void onDestroy() {
         active=false;
+        PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");
         ParcelFileDescriptor old=tunnel; tunnel=null;
         if(reader!=null) reader.interrupt();
         try {if(old!=null)old.close();}catch(Exception ignored){}

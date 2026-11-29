@@ -251,9 +251,17 @@ class Bridge:
                 reply['incoming_location']=self.locations.incoming(device_id)
             return reply
 
-    def require_safe_approval(self, device):
+    def require_safe_approval(self, device, device_id):
         # Shared fail-closed guard for all clients, including direct open_device.
         reasons = approval_block_reasons(device)
+        now = int(time.time() * 1000)
+        policies = self.policies.snapshot(device_id)['policies']
+        required = any(p.get('enabled', True) and p.get('type', '').startswith('WEB_')
+                       and (not p.get('expiresAt') or p['expiresAt'] >= now) for p in policies)
+        engine = (device.get('capabilities') or {}).get('engine') or {}
+        if required and (not isinstance(engine, dict) or engine.get('internetProtection') != 'READY'):
+            reason = 'REQUIRED_INTERNET_PROTECTION_UNAVAILABLE: Gerekli internet koruması doğrulanmadı.'
+            if not any('REQUIRED_INTERNET_PROTECTION_UNAVAILABLE' in r for r in reasons): reasons.append(reason)
         if reasons:
             raise ValueError('Güvenli onay: ' + ' '.join(reasons))
 
@@ -261,7 +269,7 @@ class Bridge:
         with self.lock:
             device = self.devices[device_id]
             if approved:
-                self.require_safe_approval(device)
+                self.require_safe_approval(device, device_id)
             if not device['pending'] or device['command']:
                 raise ValueError('Bekleyen talep yok veya önceki komut henüz alınmadı.')
             if device.get('protocol') == 3:
@@ -293,7 +301,7 @@ class Bridge:
                 reasons = approval_block_reasons(device, expected_locked=False)
                 if reasons:raise ValueError('Güvenli oturum sonlandırma: ' + ' '.join(reasons))
             if action=='open_device':
-                self.require_safe_approval(device)
+                self.require_safe_approval(device, device_id)
                 if device.get('protocol') != 3:raise ValueError('Güvenli onay için yeni APK gerekli.')
                 if device.get('pending'):self.decide(device_id,True)
                 elif device.get('policy_client') and device.get('profile_id'):

@@ -1,3 +1,9 @@
+## 2026-11-29 — VPN/session regression: partial safety correction
+
+- Separate required internet-protection failure and schedule restriction from parent-initiated pause; retain outstanding requests, remaining grants and rewards when required VPN protection is unavailable. Active sessions enter a separate protection-unavailable state. The shared backend rejects approval while an enabled web rule lacks confirmed protection, including for older clients.
+- Root-cause evidence: managed mode applies `DISALLOW_CONFIG_VPN`; Android device-policy enforcement can revoke ordinary VPN authorization, while both AtlasKid VPN services explicitly opt out of always-on support. The old network controller called `SessionGate.pause` on permission failure, clearing pending requests. Device reported VPN available in maintenance and missing after managed entry. Android's AOSP device-policy implementation documents revocation behavior.
+- Java 21 debug build and 30 Child JVM tests passed; 178 Python tests passed with the declared cryptography dependency provided in an isolated work directory. New APK has not been installed. The VPN authorization/policy conflict remains unresolved; physical UAT-09 through UAT-14 have not passed. No real-family approval was sent and 0.6.0-alpha remains unaccepted.
+
 ## 2026-11-29 — manual testing guide and current recovery
 
 - Add a Turkish guide to the actual Windows, Child and Android Parent screens, parent-operated test procedures, settings, recovery, current limits and known verification gaps.

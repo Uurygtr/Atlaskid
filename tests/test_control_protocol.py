@@ -25,6 +25,30 @@ def test_signature_and_parent_approval(session):
     assert cmd['nonce']=='nonce1' and cmd['bootId']=='boot1' and cmd['action']=='approve'
     assert not b.devices[p['device_id']]['approved']
 
+def test_required_internet_protection_blocks_approval_without_consuming_request(session):
+    b,p,body=session
+    caps={'managed_enabled':True,'device_owner':'available','maintenance':False,'lock_task_active':True,
+          'runtime_error':'','engine':{'background':'BACKGROUND_MONITORING_AVAILABLE','internetProtection':'REQUIRED_INTERNET_PROTECTION_UNAVAILABLE'},
+          'recovery_evidence':{'schema':1,'offline_fixture_recovery':True,'maintenance_reboot':True}}
+    body.update(capabilities=caps,policy_client=True,daily_budget_ms=60000,profile_id='child1')
+    b.sync(p['token'],body)
+    with pytest.raises(ValueError,match='REQUIRED_INTERNET_PROTECTION_UNAVAILABLE'):
+        b.decide(p['device_id'],True)
+    assert b.devices[p['device_id']]['pending'] is True
+    assert b.devices[p['device_id']]['command'] is None
+    assert body['approval_request']['requestId'] not in b.devices[p['device_id']].get('consumed_requests',[])
+    caps['engine']['internetProtection']='READY'
+    b.sync(p['token'],body)
+    b.decide(p['device_id'],True)
+
+def test_configured_web_rule_requires_confirmed_protection_for_older_clients(session):
+    b,p,body=session
+    b.policies.put(p['device_id'],{'type':'WEB_BLOCK','target':'example.test'})
+    with pytest.raises(ValueError,match='REQUIRED_INTERNET_PROTECTION_UNAVAILABLE'):
+        b.decide(p['device_id'],True)
+    assert b.devices[p['device_id']]['pending'] is True
+    assert b.devices[p['device_id']]['command'] is None
+
 def test_approval_expiry_boundary_matches_five_minute_challenge(session):
     b,p,body=session
     request=body['approval_request']

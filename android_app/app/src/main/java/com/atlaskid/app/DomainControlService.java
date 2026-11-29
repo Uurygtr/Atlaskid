@@ -62,5 +62,5 @@ public final class DomainControlService extends VpnService {
   }catch(Exception e){if(tunnel==fd){status("ERROR: "+e.getMessage());stopSelf();}}
  }
  @Override public void onRevoke(){status("PERMISSION_REQUIRED");stopSelf();}
- @Override public void onDestroy(){active=false;ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){active=false;PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
 }

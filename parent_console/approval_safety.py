@@ -17,6 +17,8 @@ def approval_block_reasons(device, now=None, expected_locked=True):
             reasons.append('Günlük toplam ekran süresi doldu veya cihaz saati doğrulanamadı.')
     if not isinstance(caps, dict):
         return reasons + ['Cihaz güvenlik durumu bilinmiyor.']
+    if isinstance(caps.get('engine'), dict) and caps['engine'].get('internetProtection') == 'REQUIRED_INTERNET_PROTECTION_UNAVAILABLE':
+        reasons.append('REQUIRED_INTERNET_PROTECTION_UNAVAILABLE: Gerekli internet koruması kullanılamıyor.')
     if caps.get('managed_enabled') is False:
         # A failed managed-mode entry rolls the device back to unmanaged mode.
         # That is not equivalent to an intentionally unmanaged, healthy device.
