@@ -1,0 +1,29 @@
+import time
+import pytest
+from parent_console.lan_bridge import Bridge
+
+def test_parent_pair_scope_and_revocation(tmp_path):
+    b=Bridge(tmp_path);child=b.pair(b.code);code=b.parents.begin()
+    with pytest.raises(PermissionError):b.parent_api(child['token'],'/parent/devices',{})
+    parent=b.parent_api('', '/parent/pair',{'code':code});token=parent['token']
+    assert b.parent_api(token,'/parent/devices',{})['devices'][0]['id']==child['device_id']
+    with pytest.raises(PermissionError):b.parent_api('', '/parent/pair',{'code':code})
+    b.parent_api(token,'/parent/revoke',{})
+    with pytest.raises(PermissionError):b.parent_api(token,'/parent/devices',{})
+    b.close()
+
+def test_parent_commands_and_task_scope(tmp_path):
+    b=Bridge(tmp_path);child=b.pair(b.code);body={'remaining_ms':60000,'protocol':3,'boot_id':'boot','approved':False};b.sync(child['token'],body)
+    parent=b.parent_api('','/parent/pair',{'code':b.parents.begin()});token=parent['token'];device=child['device_id']
+    with pytest.raises(ValueError):b.parent_api(token,'/parent/time',{'deviceId':'other','minutes':10})
+    task={'id':'p-1','title':'Okuma','category':'okuma','minutes':12,'maxRewardsPerDay':2}
+    b.parent_api(token,'/parent/task/save',{'deviceId':device,'task':task})
+    assert any(t['id']=='p-1' for t in b.parent_api(token,'/parent/tasks',{'deviceId':device})['tasks'])
+    assert b.parent_api(token,'/parent/time',{'deviceId':device,'minutes':10})['status']=='queued'
+    assert b.devices[device]['command']['action']=='set_time'
+    b.close()
+
+def test_parent_code_expiry(tmp_path):
+    b=Bridge(tmp_path);code=b.parents.begin();b.parents.deadline=time.monotonic()-1
+    with pytest.raises(PermissionError):b.parent_api('','/parent/pair',{'code':code})
+    b.close()

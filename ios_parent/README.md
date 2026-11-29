@@ -1,3 +1,7 @@
-# iOS Parent source prototype
+# iOS Parent
 
-These SwiftUI files are an unbuilt source prototype. They intentionally do not connect, pair, request permissions, or display fabricated data. An Xcode project, authenticated parent API, platform entitlements, localization, tests, signing and a macOS/Xcode build remain required. No iOS build has been performed on Windows.
+SwiftUI source implements local HTTPS pairing, SHA-256 certificate pinning, Keychain-backed parent credentials, tablet status, approvals, rejection, time settings, session termination and learning-task configuration against the parent API.
+
+This source has not been compiled or run: macOS and Xcode are unavailable on the Windows development machine. It is not an App Store release and must undergo build, device, security, privacy and accessibility verification.
+
+On a Mac with Xcode and XcodeGen installed, run `xcodegen generate` in this directory, open the generated project, configure an appropriate signing team and build on an iOS 16 or newer target. Pairing requires an active Windows parent server and its one-time parent code and certificate fingerprint. No credentials belong in source control.

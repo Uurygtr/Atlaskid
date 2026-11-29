@@ -8,3 +8,8 @@
 - Label start-to-submit duration as an estimate including breaks, never as observed active learning time.
 - Package Windows data under a stable separate user directory; never silently move existing family secrets or reset a child's pairing.
 - Do not enable production kiosk while it may suspend personal applications; verified physical release testing remains open.
+
+
+## Product delivery preview — 0.5.13 / 0.1.0-dev
+
+Physical Child debug update and existing-server communication verified. Android Parent and parent API validated against an isolated emulator fixture; Windows preview startup passed. iOS source is uncompiled. Full physical kiosk/recovery lifecycle, packaged server physical pairing and full visual redesign remain outstanding. 0.6.0-alpha is not accepted. See release-manifest.json and CHANGELOG.md.

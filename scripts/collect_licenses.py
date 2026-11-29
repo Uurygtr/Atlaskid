@@ -5,7 +5,7 @@ import shutil
 import sys
 
 target=Path('work/windows-dist/AtlasKidParent/THIRD-PARTY-LICENSES')
-for package in ('pyinstaller','pyinstaller-hooks-contrib','pillow','pystray','qrcode','tzdata','six','colorama','pywin32-ctypes','altgraph','packaging','pefile','setuptools'):
+for package in ('pyinstaller','pyinstaller-hooks-contrib','pillow','pystray','qrcode','tzdata','six','colorama','pywin32-ctypes','altgraph','packaging','pefile','setuptools','cryptography','cffi','pycparser'):
     distribution=metadata.distribution(package)
     for entry in distribution.files or []:
         name=Path(str(entry)).name.lower()

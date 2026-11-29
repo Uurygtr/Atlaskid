@@ -2,6 +2,7 @@ package com.atlaskid.app
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Build
@@ -12,6 +13,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -68,6 +70,12 @@ private val Coral = Color(0xFFF29A8D)
 private val Navy = Color(0xFF242344)
 private val Secondary = Color(0xFF777493)
 
+private tailrec fun Context.hostActivity(): Activity? = when(this) {
+    is Activity -> this
+    is ContextWrapper -> if(baseContext === this) null else baseContext.hostActivity()
+    else -> null
+}
+
 private const val FallbackChildFact = "Bugün merak ettiğin bir şeyi araştırmayı unutma!"
 private val ComicSansLike = FontFamily.SansSerif
 
@@ -118,7 +126,7 @@ private fun AtlaskidTheme(content: @Composable () -> Unit) {
         )
     }
     MaterialTheme(
-        colorScheme = lightColorScheme(primary = Lavender, background = WarmCream, surface = Color.White, onSurface = Navy),
+        colorScheme = if (isSystemInDarkTheme()) AtlasDesign.dark else AtlasDesign.light,
         typography = comicTypography,
         content = content
     )
@@ -158,7 +166,7 @@ fun ChildHomeScreen() {
             if (latestApproved != approved) approved = latestApproved
             if (latestApproved) academyOpen = false
             if (latestRequest != requestSent) requestSent = latestRequest
-            if (!settings) DeviceControl.present(context as android.app.Activity)
+            if (!settings) context.hostActivity()?.let { DeviceControl.present(it) }
             delay(1000)
         }
     }
@@ -182,7 +190,7 @@ fun ChildHomeScreen() {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(WarmCream)) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (!setupDone) {
             FirstRunSetup(onComplete = { setupDone = true })
         } else {
@@ -222,7 +230,7 @@ fun ChildHomeScreen() {
             requestSent = false
             remainingMs = prefs.getLong("remaining_ms", DAILY_MS)
         },
-        onCloseApp = { DeviceControl.beginMaintenance(context as Activity); settings = false },
+        onCloseApp = { context.hostActivity()?.let { DeviceControl.beginMaintenance(it) }; settings = false },
         onDismiss = { settings = false }
     )
 }
@@ -287,54 +295,32 @@ private fun startTimerService(context: Context) {
 private fun WaitingHeader() {
     Row(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 15.dp), verticalAlignment = Alignment.CenterVertically) {
         GlobeMascot(Modifier.size(58.dp))
-        Text("AtlasKid", Modifier.padding(start = 12.dp), color = Navy, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+        Text("AtlasKid", Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onAcademy: () -> Unit, onRequest: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Tablet kullanım için ebeveyn onayı bekliyor.", color = Navy)
-        if(!DeviceControl.managed(LocalContext.current)) Text(if (DeviceControl.owner(LocalContext.current)) "Cihaz sahibi hazır; yönetilen çocuk modu etkin değil." else "Cihaz koruması etkin değil: Device Owner kurulumu gerekli.", color = Secondary)
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = SkyBlue,
-            modifier = Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(28.dp))
-        ) {
-            Column(
-                Modifier.background(Brush.linearGradient(listOf(SkyBlue, SoftLavender))).padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("Bugünün ekran molası", color = Navy, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                TimerRing((remainingMs / 1000L).toInt())
-                Text("Sayaç, ebeveyn onayından sonra başlayacak.", color = Secondary, fontSize = 14.sp, textAlign = TextAlign.Center)
+    val palette=MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text("KÜÇÜK ADIMLAR · BÜYÜK KEŞİFLER", color=palette.primary,style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp,fontWeight=FontWeight.Bold)
+        Text("Bugün ne keşfedeceksin?",color=palette.onBackground,style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
+        Text("Oyun zamanı için ebeveyninden onay isteyebilirsin. Bu sırada Akademi seni bekliyor.",color=palette.onBackground.copy(alpha=.75f),style=MaterialTheme.typography.bodyLarge)
+        Surface(shape=RoundedCornerShape(32.dp),color=palette.primaryContainer,modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("SENİN ZAMANIN",color=palette.onPrimaryContainer,style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp)
+                TimerRing((remainingMs / 1000L).toInt(), palette.onPrimaryContainer)
+                Text("Sayaç ebeveyn onayıyla başlar.",color=palette.onPrimaryContainer,style=MaterialTheme.typography.bodyMedium,textAlign=TextAlign.Center)
             }
         }
-        Button(
-            onClick = onRequest,
-            enabled = !requestSent,
-            modifier = Modifier.fillMaxWidth().height(64.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Lavender, contentColor = Color.White)
-        ) {
-            Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(27.dp))
-            Spacer(Modifier.width(10.dp))
-            Text(if (requestSent) "Ebeveyn yanıtı bekleniyor" else "Ebeveynden açma talebi gönder", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Button(onClick=onRequest,enabled=!requestSent,modifier=Modifier.fillMaxWidth().height(64.dp),shape=RoundedCornerShape(22.dp)) {
+            Icon(Icons.Outlined.Send,contentDescription=null);Spacer(Modifier.width(10.dp));Text(if(requestSent)"Yanıt bekleniyor" else "Kullanım izni iste",fontWeight=FontWeight.Bold)
         }
-        OutlinedButton(onClick = onAcademy, modifier = Modifier.fillMaxWidth().height(58.dp), shape = RoundedCornerShape(20.dp)) {
-            Icon(Icons.Outlined.School, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text("Akademi'yi aç", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        OutlinedButton(onClick=onAcademy,modifier=Modifier.fillMaxWidth().height(60.dp),shape=RoundedCornerShape(22.dp)) {
+            Icon(Icons.Outlined.School,contentDescription=null);Spacer(Modifier.width(10.dp));Text("Akademi’ye git",fontWeight=FontWeight.SemiBold)
         }
-        Surface(shape = RoundedCornerShape(20.dp), color = Mint, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                if (requestSent) "Talebin kaydedildi. PC bağlantısı açıkken ebeveyn paneline iletilecek." else "Hazır olduğunda ebeveyninden süreyi başlatmasını iste.",
-                Modifier.padding(17.dp),
-                color = Color(0xFF40765B),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
-            )
-        }
+        Text(if(requestSent)"İsteğin kaydedildi. Ebeveynin yanıt verdiğinde haber alacaksın." else "İstersen beklerken matematik alıştırması yapabilirsin.",color=palette.onBackground.copy(alpha=.72f),style=MaterialTheme.typography.bodyMedium)
+        if(!DeviceControl.managed(LocalContext.current)) Text("Cihaz koruması şu anda etkin değil.",color=palette.onBackground.copy(alpha=.72f),style=MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -530,11 +516,11 @@ private fun HeroCard(seconds: Int) {
 }
 
 @Composable
-private fun TimerRing(seconds: Int) {
+private fun TimerRing(seconds: Int, contentColor: Color = Navy) {
     val progress by animateFloatAsState((seconds / 3600f).coerceIn(0f, 1f), label = "süre")
     Box(Modifier.size(206.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) { val stroke = 16.dp.toPx(); val radius = size.minDimension / 2 - stroke; drawCircle(Color(0xFFCFC2F4), radius, style = Stroke(stroke)); drawArc(Lavender, -90f, progress * 360f, false, style = Stroke(stroke, cap = StrokeCap.Round)) }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(String.format("%02d:%02d", seconds / 60, seconds % 60), color = Navy, fontSize = 36.sp, fontWeight = FontWeight.Bold); Text("kalan süre", color = Secondary, fontSize = 11.sp) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(String.format("%02d:%02d", seconds / 60, seconds % 60), color = contentColor, fontSize = 36.sp, fontWeight = FontWeight.Bold); Text("kalan süre", color = contentColor.copy(alpha=.7f), fontSize = 11.sp) }
     }
 }
 

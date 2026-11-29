@@ -1,27 +1,34 @@
 {
   "release_target": "0.6.0-alpha",
   "release_status": "not_accepted",
-  "source_base": "01c360e",
+  "source_base": "312ca2f",
   "android_child": {
-    "version": "0.5.12-alpha",
-    "versionCode": 18,
+    "version": "0.5.13-alpha",
+    "versionCode": 19,
     "build": "debug",
-    "sha256": "7223879928af28e18f68e67631e4bd755e661f93acd9bfa4a891cde8185dbc3e",
-    "physical_tested": false
+    "sha256": "2e8287b41ce6de85adeb05b52776df4821858ceb1aa1ea7fde7c403bbf9fe109",
+    "physical_installed": true,
+    "physical_end_to_end_verified": false
   },
   "windows_parent": {
     "build": "unsigned onedir preview",
-    "sha256": "c6c1102d38710f748043546ea4fe9c2647325bbffa1522c798fcdd66fad2cb40",
+    "sha256": "e643ab446a2c6dfb813ec970f5528f647c37778dab7ef089c19f02ba9b7f610d",
     "startup_smoke_tested": true,
-    "full_pairing_tested": false
+    "new_packaged_server_physical_pairing_tested": false
   },
+  "android_parent": {
+    "version": "0.1.0-dev",
+    "build": "debug",
+    "sha256": "0224711d2805d709360ff36324ba2a7b73c3114773b9bf5098c5f18946e548f9",
+    "emulator_test": "real HTTPS backend with isolated synthetic family",
+    "physical_pairing_verified": false
+  },
+  "ios_parent": "API integration source present; uncompiled and untested on macOS",
   "tests": {
-    "python_passed": 107,
-    "android_debug_build": "passed",
-    "android_jvm": "passed",
-    "android_device_status": "isolated emulator only"
+    "python_passed": 114,
+    "android_child_debug_build": "passed",
+    "android_parent_debug_build": "passed",
+    "android_parent_instrumentation": "passed with isolated HTTPS fixture"
   },
-  "android_parent": "not_implemented",
-  "ios_parent": "unbuilt source prototype",
-  "kiosk_physical_lifecycle": "not_verified"
+  "kiosk_physical_lifecycle": "not_verified; personal-app suspension risk and recovery must be resolved"
 }

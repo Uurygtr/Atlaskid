@@ -1,6 +1,8 @@
 """Authenticated local tablet bridge. Run with python -m parent_console.lan_bridge."""
 from parent_console.device_status import validate_device_status
 from parent_console.paths import application_root
+from parent_console.parent_api import ParentCredentials
+from parent_console.certificates import ensure_certificate
 from parent_console.tablet_data import validate_telemetry, validate_education
 import hashlib
 import os
@@ -29,6 +31,7 @@ class Bridge:
     def __init__(self, folder):
         if os.environ.get("ATLASKID_TEST_MODE") == "1" and folder.resolve() == DATA.resolve():
             raise RuntimeError("Production store forbidden in test mode")
+        self._parents = None
         self._rewards = None
         self._policies = None
         self.folder = folder
@@ -240,6 +243,35 @@ class Bridge:
 
 
     @property
+    def parents(self):
+        if self._parents is None:self._parents=ParentCredentials(self.folder/'parents.sqlite3')
+        return self._parents
+
+    def parent_api(self,token,route,body):
+        with self.lock:
+            if route=='/parent/pair':return self.parents.pair(body.get('code'))
+            parent=self.parents.require(token)
+            if route=='/parent/devices':
+                return {'devices':[{'id':key,'state':d.get('state'),'remaining_ms':d.get('remaining_ms'),'last_seen':d.get('last_seen'),'pending':bool(d.get('pending')),'device_status':d.get('device_status'),'device_status_received_at':d.get('device_status_received_at')} for key,d in self.devices.items()]}
+            if route=='/parent/revoke':self.parents.revoke(parent);return {'status':'revoked'}
+            device=body.get('deviceId')
+            if not isinstance(device,str) or device not in self.devices:raise ValueError('Unknown device')
+            if route=='/parent/decision':
+                if type(body.get('approve')) is not bool:raise ValueError('Decision required')
+                self.decide(device,body['approve']);return {'status':'queued'}
+            if route=='/parent/time':
+                self.send_command(device,'set_time',body.get('minutes'));return {'status':'queued'}
+            if route=='/parent/pause':
+                if self.devices[device].get('capabilities',{}).get('managed_enabled') is not False:raise ValueError('Managed-mode pause is not yet verified safe')
+                self.send_command(device,'pause_lock');return {'status':'queued'}
+            if route=='/parent/tasks':return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device)}
+            if route=='/parent/task/save':
+                task=body.get('task')
+                if not isinstance(task,dict) or not isinstance(task.get('id'),str) or not 1<=len(task['id'])<=100:raise ValueError('Task ID required')
+                return {'task':self.rewards.configure(device,task)}
+            raise ValueError('Unknown parent route')
+
+    @property
     def rewards(self):
         if self._rewards is None:self._rewards=RewardEngine(self.folder/'rewards.sqlite3')
         return self._rewards
@@ -280,6 +312,7 @@ class Bridge:
     def close(self):
         with self.changed:
             self.closed=True;self.changed.notify_all()
+            if self._parents is not None:self._parents.close();self._parents=None
             if self._rewards is not None:self._rewards.db.close();self._rewards=None
             if self._policies is not None:self._policies.db.close();self._policies=None
 
@@ -343,7 +376,9 @@ def handler_for(bridge):
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError('JSON object required.')
-                if self.path == '/pair':
+                if self.path.startswith('/parent/'):
+                    reply=bridge.parent_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
+                elif self.path == '/pair':
                     reply = bridge.pair(str(body.get('code', '')))
                 elif self.path == '/sync':
                     reply = bridge.sync(self.headers.get('Authorization', '').removeprefix('Bearer '), body)
@@ -390,9 +425,7 @@ class ExclusiveHTTPServer(ThreadingHTTPServer):
 def start_lan_server(bridge, port=8765):
     if os.environ.get("ATLASKID_TEST_MODE") == "1":raise RuntimeError("Real listener forbidden in tests")
     cert, key = DATA / 'cert.pem', DATA / 'key.pem'
-    if not cert.exists() or not key.exists():
-        openssl = Path(r'C:\Program Files\Git\mingw64\bin\openssl.exe')
-        subprocess.run([str(openssl), 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '365', '-subj', '/CN=AtlasKid Local', '-keyout', str(key), '-out', str(cert)], check=True, capture_output=True)
+    ensure_certificate(cert,key)
     server = ExclusiveHTTPServer(('0.0.0.0', port), handler_for(bridge))
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); tls.minimum_version = ssl.TLSVersion.TLSv1_2; tls.load_cert_chain(cert, key)
     server.tls_context = tls
@@ -434,9 +467,7 @@ def main():
     family = FamilyUI(SimpleNamespace(window=window), ROOT / 'data' / 'family.json')
     bridge = Bridge(DATA)
     cert, key = DATA / 'cert.pem', DATA / 'key.pem'
-    if not cert.exists() or not key.exists():
-        openssl = Path(r'C:\Program Files\Git\mingw64\bin\openssl.exe')
-        subprocess.run([str(openssl), 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '365', '-subj', '/CN=AtlasKid Local', '-keyout', str(key), '-out', str(cert)], check=True, capture_output=True)
+    ensure_certificate(cert,key)
     fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text())).hexdigest()
     def current_addresses():
         return sorted({i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET) if not i[4][0].startswith('127.')})

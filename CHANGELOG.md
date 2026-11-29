@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Product delivery preview — not 0.6.0 acceptance
+- Install Android Child 0.5.13-alpha on the physical tablet without data removal; waiting screen and Academy theme updated. Existing server received its version.
+- Add parent-specific HTTPS pairing and authenticated management API; build Android Parent 0.1.0-dev and test it with an isolated HTTPS family fixture.
+- Add iOS SwiftUI parent API and Keychain integration as uncompiled source.
+- Generate local TLS certificates without a Git-specific OpenSSL path and add a non-overwriting family data importer. Package and smoke-test an unsigned Windows preview.
+- Full physical learning-to-kiosk lifecycle, safe managed recovery, full redesign, packaged physical pairing, iOS build and release acceptance remain open.
+
 ### Integrated preview development — not 0.6.0 acceptance
 - Android Child 0.5.12-alpha adds Academy navigation while waiting for approval, hints and post-submission explanations, and offline addition practice that never grants rewards.
 - Add minimal battery/charging/network telemetry, validated on the authenticated PC bridge; stale device status is not shown as live. No Wi-Fi identifiers, location, audio or video are collected.

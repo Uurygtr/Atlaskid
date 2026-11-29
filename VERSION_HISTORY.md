@@ -6,3 +6,8 @@
 - Windows Parent / commit cbdd332: initial Safety Center and reward-limit protection.
 
 See CHANGELOG.md and docs/PROJECT_STATUS.md for detailed evidence and limitations.
+
+
+## Product delivery preview — 0.5.13 / 0.1.0-dev
+
+Physical Child debug update and existing-server communication verified. Android Parent and parent API validated against an isolated emulator fixture; Windows preview startup passed. iOS source is uncompiled. Full physical kiosk/recovery lifecycle, packaged server physical pairing and full visual redesign remain outstanding. 0.6.0-alpha is not accepted. See release-manifest.json and CHANGELOG.md.

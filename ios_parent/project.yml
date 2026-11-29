@@ -1,0 +1,16 @@
+name: AtlasKidParent
+options:
+  minimumXcodeGenVersion: 2.38.0
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  AtlasKidParent:
+    type: application
+    platform: iOS
+    sources: [AtlasKidParent]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atlaskid.parent.ios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: AtlasKid eşleştirilmiş aile cihazlarına yerel ağ üzerinden bağlanır.
+        SWIFT_VERSION: "5.0"

@@ -1,9 +1,8 @@
 # Component versions and milestone artifacts
 
-- Integrated release target: 0.6.0-alpha, not yet accepted or released.
-- Android Child: 0.5.12-alpha, versionCode 18, debug build only; local debug signing, not a Play release.
-- Windows Parent: unsigned onedir preview built from the containing source commit. Data is separate from the repository, in %LOCALAPPDATA%/AtlasKid. Existing family data is not automatically imported.
-- iOS Parent: unbuilt SwiftUI source prototype; no authenticated parent API integration.
-- Android Parent: no application or APK produced.
-- New Child and updated Windows components are required together for battery/network reporting and question explanations; older peers remain compatible but omit new data.
-- The physical tablet was not updated in this milestone; no personal apps or device policies were changed.
+- Integrated release target: 0.6.0-alpha remains **not accepted**.
+- Android Child: 0.5.13-alpha, versionCode 19; debug build installed on the physical SM-X230 without clearing data. Its existing Device Owner remained configured. Physical kiosk lifecycle and recovery remain unverified.
+- Windows Parent: unsigned onedir preview; test-profile startup passed. Family data is not automatically imported. See WINDOWS_DATA_IMPORT.md. The newly packaged server has not been paired with the physical tablet.
+- Android Parent: 0.1.0-dev debug build, installed on emulator. Real HTTPS API tested against an isolated synthetic family; physical family pairing is not yet verified.
+- iOS Parent: SwiftUI and authenticated API integration source, not compiled or tested.
+- UI redesign is partial: child waiting screen, Academy theme and Android Parent; the requested complete cross-platform redesign remains unfinished.

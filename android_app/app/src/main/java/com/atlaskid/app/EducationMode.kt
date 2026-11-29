@@ -75,11 +75,14 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   }
  }
  Column(verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Surface(color=Color(0xFFEDE5FF),shape=RoundedCornerShape(26.dp)){
+  Surface(color=MaterialTheme.colorScheme.primaryContainer,contentColor=MaterialTheme.colorScheme.onPrimaryContainer,shape=RoundedCornerShape(32.dp)){
    Column(Modifier.fillMaxWidth().padding(24.dp)){
-    Text("AtlasKid Akademi",fontSize=28.sp,fontWeight=FontWeight.Bold)
+    Text("ÖĞRENME YOLCULUĞUN",style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp)
+    Spacer(Modifier.height(10.dp))
+    Text("AtlasKid Akademi",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
     Text(if(preview)"Test görünümü · süren değişmez." else if(fromWaiting)"Öğrenmeye başlayabilirsin." else "Süren tamamlandı.",fontSize=22.sp)
-    Text("Öğren, keşfet ve yeni süre kazan.",fontSize=17.sp)
+    Spacer(Modifier.height(8.dp))
+    Text("Öğren, keşfet ve yeni süre kazan.",style=MaterialTheme.typography.bodyLarge)
     if(progress.has("completed"))Text("Tamamlanan: ${progress.optInt("completed")} etkinlik  ·  Kazanılan: ${progress.optInt("minutes_earned")} dk",fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
    }
   }

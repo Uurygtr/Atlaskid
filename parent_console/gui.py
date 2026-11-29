@@ -296,6 +296,12 @@ class Panel:
                 self.lan.renew()
             render()
         ttk.Button(dialog, text="Yeni kod oluştur", command=renew_code).pack(pady=8)
+        def pair_parent():
+            if self.family is None or not self.family.authorize():return
+            with self.lan.lock:parent_code=self.lan.parents.begin()
+            messagebox.showinfo("Ebeveyn cihazı eşleştirme",f"Adres: https://{address.get()}:8765\nSertifika SHA-256: {fingerprint}\nEbeveyn kodu: {parent_code}\n\nKod tek kullanımlıktır ve 5 dakika geçerlidir.",parent=dialog)
+        ttk.Button(dialog,text="Ebeveyn telefonu eşleştir",command=pair_parent).pack(pady=8)
+
         ttk.Button(dialog, text="Kapat", command=dialog.destroy).pack(pady=8)
         render()
 
