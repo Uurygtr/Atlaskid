@@ -1,3 +1,9 @@
+## 2026-11-30 — Always-on VPN groundwork (not deployed)
+
+- Add a single deterministic Android always-on entry point, persistent parent-policy configuration without VPN lockdown, and temporary restoration of the existing VPN configuration restriction. Keep unrelated always-on VPN packages untouched.
+- The existing domain tunnel is DNS-only and cannot enforce required web filtering against encrypted DNS, direct IP or cached connections. Mandatory web filtering therefore reports protection unavailable and prevents or interrupts a managed child session rather than claiming full protection. The existing full internet sink remains separate.
+- Android debug build and 32 unit tests and targeted parent protocol tests passed. Always-on behavior on a Device Owner device, reboot/update persistence, browser enforcement and recovery are not verified. This work is incomplete and must not be deployed as a finished web filter.
+
 ## 2026-11-30 — Academy English and visible location request (partial)
 
 - Expose the existing English vocabulary exercise in the default Academy catalog, preserving per-family overrides; add original pictograms and avoid repeating words within one test.

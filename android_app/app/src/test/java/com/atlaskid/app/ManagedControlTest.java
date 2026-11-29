@@ -5,6 +5,12 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void dnsOnlyNeverClaimsMandatoryProtectionAndPacketSinkMustBeActive(){
+  assertEquals("NOT_REQUIRED",VpnSafety.protectionStatus(false,false,false));
+  assertEquals("REQUIRED_INTERNET_PROTECTION_UNAVAILABLE",VpnSafety.protectionStatus(false,true,false));
+  assertEquals("REQUIRED_INTERNET_PROTECTION_UNAVAILABLE",VpnSafety.protectionStatus(true,true,false));
+  assertEquals("READY",VpnSafety.protectionStatus(true,true,true));
+ }
  @Test public void internetFilteringRequiresExplicitBooleanFalseToDisable(){
   assertTrue(PolicyDecisions.webFilteringEnabled(null));
   assertTrue(PolicyDecisions.webFilteringEnabled("false"));

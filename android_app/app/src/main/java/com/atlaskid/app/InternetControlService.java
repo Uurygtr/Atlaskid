@@ -18,7 +18,8 @@ public final class InternetControlService extends VpnService {
         PendingIntent open=PendingIntent.getActivity(this,4201,new Intent(this,ComposeMainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         startForeground(4201,new Notification.Builder(this,"internet_control").setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentTitle("AtlasKid internet molası").setContentText("Diğer uygulamaların interneti engelleniyor. Ebeveyn bağlantısı açık.").setContentIntent(open).setOngoing(true).build());
-        if(tunnel!=null) return START_NOT_STICKY;
+        if(!getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false)) {stopSelf();return START_NOT_STICKY;}
+        if(tunnel!=null) return START_STICKY;
         try {
             if(prepare(this)!=null) throw new IllegalStateException("VPN izni gerekli");
             tunnel=new Builder().setSession("AtlasKid internet molası").setMtu(1500)
@@ -36,7 +37,7 @@ public final class InternetControlService extends VpnService {
                 if(tunnel==descriptor) {state("error"); stopSelf();}
             },"AtlasKidInternetBlock"); reader.start();
         } catch(Exception e) {state("error");stopSelf();}
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
     @Override public void onRevoke() { state("revoked"); stopSelf(); }
     @Override public void onDestroy() {

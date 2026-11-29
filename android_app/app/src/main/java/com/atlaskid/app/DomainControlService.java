@@ -18,17 +18,25 @@ public final class DomainControlService extends VpnService {
   NotificationManager nm=getSystemService(NotificationManager.class);
   nm.createNotificationChannel(new NotificationChannel("domain_control","Alan adı denetimi",NotificationManager.IMPORTANCE_LOW));
   startForeground(4202,new Notification.Builder(this,"domain_control").setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("AtlasKid alan adı denetimi").setContentText("Sistem DNS sorgularına ebeveyn kuralları uygulanıyor.").setOngoing(true).build());
-  if(tunnel!=null)return START_NOT_STICKY;
+  // Android always starts this single entry point after a restart. Honor the durable parent policy.
+  if(getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false)){
+   try{startForegroundService(new Intent(this,InternetControlService.class));}catch(Exception e){DeviceControl.error(this,e);PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_START_FAILED");}
+   stopSelf();return START_NOT_STICKY;
+  }
+  if(!PolicyRuntime.webConfigured(this)){stopSelf();return START_NOT_STICKY;}
+  if(tunnel!=null)return START_STICKY;
   try{
    if(Build.VERSION.SDK_INT<29)throw new UnsupportedOperationException("DNS denetimi Android 10 gerektirir");
    if(prepare(this)!=null)throw new SecurityException("VPN izni gerekli");
    tunnel=new Builder().setSession("AtlasKid DNS denetimi").setMtu(1500).addAddress("10.88.0.1",32).addRoute("10.88.0.2",32).addDnsServer("10.88.0.2").addDisallowedApplication(getPackageName()).setBlocking(true).establish();
    if(tunnel==null)throw new IOException("VPN kurulamadı");
    ParcelFileDescriptor fd=tunnel;active=true;status("DNS_ONLY_ACTIVE");
-   reader=new Thread(()->read(fd),"AtlasKidDns");reader.start();
+   reader=new Thread(()->{instanceReaderAlive=true;try{read(fd);}finally{instanceReaderAlive=false;active=false;PolicyRuntime.internetProtectionLost(this,"VPN_READER_STOPPED");}},"AtlasKidDns");reader.start();
   }catch(Exception e){status("ERROR: "+e.getMessage());DeviceControl.error(this,e);stopSelf();}
-  return START_NOT_STICKY;
+  return START_STICKY;
  }
+ public static boolean operational(){return active&&instanceReaderAlive;}
+ private static volatile boolean instanceReaderAlive;
  private Network network(){
   ConnectivityManager cm=getSystemService(ConnectivityManager.class);
   for(Network n:cm.getAllNetworks()){NetworkCapabilities c=cm.getNetworkCapabilities(n);if(c!=null&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))return n;}
@@ -62,5 +70,5 @@ public final class DomainControlService extends VpnService {
   }catch(Exception e){if(tunnel==fd){status("ERROR: "+e.getMessage());stopSelf();}}
  }
  @Override public void onRevoke(){status("PERMISSION_REQUIRED");stopSelf();}
- @Override public void onDestroy(){active=false;PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){active=false;instanceReaderAlive=false;PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
 }

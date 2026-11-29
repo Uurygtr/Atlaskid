@@ -68,7 +68,7 @@ public final class LanClient {
   SharedPreferences pair=c.getSharedPreferences("pair",0),p=c.getSharedPreferences("child_session",0);if(!pair.contains("pin"))return;
   if("blocked".equals(p.getString("internet_state","")) && !InternetControlService.active)p.edit().putString("internet_state","open").commit();
   JSONObject body=new JSONObject().put("remaining_ms",p.getLong("remaining_ms",3600000)).put("approved",p.getBoolean("parent_approved",false)).put("ack",p.getString("lan_ack",""))
-   .put("telemetry",TabletTelemetry.sample(c)).put("protocol",3).put("boot_id",p.getString("boot_id","")).put("state",SessionGate.state(c)).put("capabilities",DeviceControl.capabilities(c)).put("internet_state",p.getString("internet_state","open")).put("vpn_ready",android.net.VpnService.prepare(c)==null);
+   .put("telemetry",TabletTelemetry.sample(c)).put("protocol",3).put("boot_id",p.getString("boot_id","")).put("state",SessionGate.state(c)).put("capabilities",DeviceControl.capabilities(c)).put("internet_state",p.getString("internet_state","open")).put("vpn_ready",android.net.VpnService.prepare(c)==null).put("vpn_active",DomainControlService.operational()||InternetControlService.active);
   body.put("daily_budget_ms",p.getLong("daily_budget_ms",0));
   if("CHILD_ACTIVE".equals(SessionGate.state(c)))body.put("session_remaining_ms",SessionGate.displayRemaining(c));
   body.put("device_status",DeviceStatus.sample(c));
@@ -135,7 +135,7 @@ public final class LanClient {
      }break;
     case "cut_internet":
      if(android.net.VpnService.prepare(c)!=null)result=DeviceControl.result("PERMISSION_REQUIRED","VPN izni gerekli.");
-     else try{edit.putBoolean("internet_block_requested",true);c.stopService(new Intent(c,DomainControlService.class));c.startForegroundService(new Intent(c,InternetControlService.class));result=DeviceControl.result("SUCCESS","VPN başlatma isteği kabul edildi; uygulanmış durum ayrıca raporlanır.");}catch(Exception e){result=DeviceControl.result("ERROR",e.toString());}break;
+     else try{if(!p.edit().putBoolean("internet_block_requested",true).commit())throw new IllegalStateException("İnternet kontrolü kaydedilemedi.");edit.putBoolean("internet_block_requested",true);c.stopService(new Intent(c,DomainControlService.class));c.startForegroundService(new Intent(c,InternetControlService.class));result=DeviceControl.result("SUCCESS","VPN başlatma isteği kabul edildi; uygulanmış durum ayrıca raporlanır.");}catch(Exception e){result=DeviceControl.result("ERROR",e.toString());}break;
     case "restore_internet":c.stopService(new Intent(c,InternetControlService.class));edit.putBoolean("internet_block_requested",false).putString("internet_state","open");break;
     case "education_mode":edit.putBoolean("education_preview",true);break;
     case "open_child_app":
