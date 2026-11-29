@@ -14,6 +14,10 @@ import org.json.JSONObject;
 public final class CallNotifier {
  private static final int ID=4140;private static final String CHANNEL="atlaskid_family_calls";
  public static final String EXTRA_CALL_TASK="com.atlaskid.app.extra.CALL_TASK";
+ /** A call may be displayed in maintenance, but direct media still requires local acceptance. */
+ public static void requireManualDuringMaintenance(Context context,JSONObject reply)throws org.json.JSONException{
+  if(DeviceControl.maintenance(context)){JSONObject call=reply.optJSONObject("call");if(call!=null)call.put("direct",false);}
+ }
  /** A separate short-lived task returns to the previously visible app after a call. */
  public static Intent callIntent(Context context){
   Intent open=new Intent(context,FamilyCallActivity.class);
@@ -40,8 +44,9 @@ public final class CallNotifier {
   PowerManager power=(PowerManager)context.getSystemService(Context.POWER_SERVICE);
   KeyguardManager keyguard=(KeyguardManager)context.getSystemService(Context.KEYGUARD_SERVICE);
   boolean enabled=context.getSharedPreferences("setup",0).getBoolean("calls_in_front",true);
-  boolean safeToShow=enabled && power!=null && power.isInteractive() && keyguard!=null && !keyguard.isKeyguardLocked() && !DeviceControl.maintenance(context);
-  Notification.Builder builder=new Notification.Builder(context,CHANNEL).setSmallIcon(android.R.drawable.sym_action_chat).setCategory(Notification.CATEGORY_CALL).setContentTitle(title).setContentText(call.optBoolean("direct",false)?"Doğrudan aile görüşmesi; açıp görüşmeyi bitirebilirsin.":"Açıp kabul edebilir veya reddedebilirsin.").setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(pi);
+  boolean safeToShow=enabled && power!=null && power.isInteractive() && keyguard!=null && !keyguard.isKeyguardLocked();
+  boolean direct=call.optBoolean("direct",false)&&!DeviceControl.maintenance(context);
+  Notification.Builder builder=new Notification.Builder(context,CHANNEL).setSmallIcon(android.R.drawable.sym_action_chat).setCategory(Notification.CATEGORY_CALL).setContentTitle(title).setContentText(direct?"Doğrudan aile görüşmesi; açıp görüşmeyi bitirebilirsin.":"Açıp kabul edebilir veya reddedebilirsin.").setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(pi);
   if(safeToShow && Build.VERSION.SDK_INT>=33)builder.setFullScreenIntent(pi,true);
   try{nm.notify(ID,builder.build());}catch(SecurityException ignored){}
   if(safeToShow){

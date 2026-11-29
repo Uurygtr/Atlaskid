@@ -11,4 +11,5 @@
     <instrumentation android:name="com.atlaskid.app.DailyReconciliationTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.QuickMaintenanceSetup" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.IncomingCallForegroundTest" android:targetPackage="com.atlaskid.app" />
+    <instrumentation android:name="com.atlaskid.app.CallPictureInPictureTest" android:targetPackage="com.atlaskid.app" />
 </manifest>

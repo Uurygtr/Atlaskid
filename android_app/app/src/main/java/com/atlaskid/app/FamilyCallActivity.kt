@@ -2,8 +2,11 @@ package com.atlaskid.app
 
 import android.Manifest
 import android.app.Activity
+import android.app.PictureInPictureParams
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Rational
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -24,6 +27,22 @@ class FamilyCallActivity : Activity() {
     private val allowed = setOf("/child/call/incoming", "/child/call/decide", "/child/call/status", "/child/call/signal", "/child/call/end")
     override fun onResume(){ super.onResume(); foreground = true; CallOverlay.dismiss() }
     override fun onPause(){ foreground = false; super.onPause() }
+    @Deprecated("Android invokes this when the user leaves the activity")
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Keep an accepted call visible in maintenance or an approved, unlocked session.
+        // If PiP is unavailable, onStop still ends capture instead of hiding it.
+        if (accepted && !permissionDialog && !DeviceControl.locked(this) &&
+            (SessionGate.state(this)=="CHILD_ACTIVE" || DeviceControl.maintenance(this)) &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            try { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16,9)).build()) }
+            catch (_: RuntimeException) { }
+        }
+    }
+    override fun onPictureInPictureModeChanged(inPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(inPictureInPictureMode, newConfig)
+        if (::browser.isInitialized) browser.evaluateJavascript("document.body.classList.toggle('pip', $inPictureInPictureMode)", null)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         browser = WebView(this)
@@ -97,6 +116,9 @@ class FamilyCallActivity : Activity() {
                 require(route in allowed && json.length<=65536)
                 val body=JSONObject(json)
                 val reply=LanClient.call(this@FamilyCallActivity,route,body)
+                // Maintenance may show the incoming screen, but never starts media
+                // automatically: the person at the tablet must accept the call.
+                if(route=="/child/call/incoming") CallNotifier.requireManualDuringMaintenance(this@FamilyCallActivity,reply)
                 if(route=="/child/call/decide" && body.optBoolean("accept",false) && reply.optJSONObject("call")?.optString("state")=="accepted"){
                     acceptedMedia=reply.getJSONObject("call").optString("media");accepted=true;currentCallId=body.optString("callId")
                 }

@@ -42,7 +42,7 @@ public final class CallOverlay {
  private static void launch(Context app,Intent open){
   android.os.PowerManager power=(android.os.PowerManager)app.getSystemService(Context.POWER_SERVICE);
   android.app.KeyguardManager keyguard=(android.app.KeyguardManager)app.getSystemService(Context.KEYGUARD_SERVICE);
-  if(power==null||!power.isInteractive()||keyguard==null||keyguard.isKeyguardLocked()||DeviceControl.maintenance(app))return;
+  if(power==null||!power.isInteractive()||keyguard==null||keyguard.isKeyguardLocked())return;
   try{app.startActivity(open);}catch(RuntimeException ignored){}
  }
  public static void dismiss(){MAIN.post(CallOverlay::remove);}
