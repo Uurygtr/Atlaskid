@@ -375,5 +375,23 @@
       "physical_tablet": "same family; owner and ADB preserved",
       "parent_commands": "no automated approval, rejection, or screen-time operation"
     }
+  },
+  "learning_milestone_c745f58": {
+    "source_commit": "c745f58",
+    "status": "not_accepted",
+    "release_directory": "releases/milestone-0.6.0-alpha.1-c745f58",
+    "android_parent": "0.1.2-dev.1 (3), installed over existing emulator data",
+    "windows_parent": "0.2.0-dev.1, packaged and running against real family",
+    "physical_child": "unchanged 0.5.14-design.1 (20), Device Owner and recovery evidence preserved",
+    "math_content": "1.0.0, six procedural skills / three bands",
+    "tests": "161 Python tests and five subtests passed; additional cross-platform test passed",
+    "real_family": "Android Parent read actual tasks and learning/usage analytics; no parental commands or real-family writes performed",
+    "known_blockers": [
+      "Audio and video calls not implemented",
+      "Location sharing not implemented",
+      "Daily total reward limits and full Academy remain incomplete",
+      "Physical lifecycle not retested for this milestone",
+      "0.6.0-alpha not accepted"
+    ]
   }
 }

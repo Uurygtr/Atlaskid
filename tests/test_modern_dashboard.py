@@ -242,3 +242,16 @@ def test_advanced_parent_request_uses_selected_device_and_refuses_duplicate(tmp_
         assert bridge.devices[child['device_id']]['command']['action']=='parent_request'
         assert not api.device_command(suffix,'parent_request')['ok']
     finally: bridge.close()
+
+
+def test_math_skills_can_be_configured_in_windows_and_are_visible_to_mobile(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    bridge=Bridge(tmp_path/'data'/'lan');child=bridge.pair(bridge.code);device=child['device_id']
+    try:
+        api=module.Api(bridge,tmp_path)
+        task={'title':'İşlem alıştırması','category':'matematik','minutes':8,'validation':'automatic','questionCount':5,'minimumCorrect':4,'mathSkills':['subtraction','division']}
+        assert api.save_task_details(device[-6:],task)['ok']
+        parent=bridge.parent_api('','/parent/pair',{'code':bridge.parents.begin()})['token']
+        mobile=bridge.parent_api(parent,'/parent/tasks',{'deviceId':device})['tasks']
+        assert next(t for t in mobile if t['title']==task['title'])['mathSkills']==['subtraction','division']
+    finally:bridge.close()
