@@ -3,6 +3,9 @@ package com.atlaskid.app
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
+import android.net.Uri
+import android.os.Build
+import android.app.NotificationManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,9 +39,31 @@ fun MonitoringSetup() {
     val c=LocalContext.current
     val prefs=remember { c.getSharedPreferences("setup",0) }
     var share by remember { mutableStateOf(prefs.getBoolean("share_usage",false)) }
+    var callsInFront by remember { mutableStateOf(prefs.getBoolean("calls_in_front",true)) }
+    var overlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(c)) }
+    var fullScreenGranted by remember { mutableStateOf(Build.VERSION.SDK_INT < 34 || c.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()) }
     var message by remember { mutableStateOf("") }
     val vpn=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         message=if(VpnService.prepare(c)==null) "İnternet kontrolü hazır." else "VPN izni verilmedi."
+    }
+    val callPermissions=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        overlayGranted=Settings.canDrawOverlays(c)
+        fullScreenGranted=Build.VERSION.SDK_INT < 34 || c.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+    }
+    Text("Gelen aile görüşmesi", fontWeight=FontWeight.Bold)
+    Row { Switch(checked=callsInFront,onCheckedChange={callsInFront=it;prefs.edit().putBoolean("calls_in_front",it).apply()}); Text("Görüşmeyi diğer uygulamaların önünde göster",Modifier.padding(8.dp)) }
+    Text("Aile aradığında ekranda görünür bir çağrı gösterilir. İzin verilmezse Android bildirim gösterebilir. Kamera ve mikrofon yalnızca görüşmede kullanılır.",fontSize=13.sp)
+    Text("Diğer uygulamaların üzerinde gösterme: ${if(overlayGranted) "açık" else "kapalı"}",fontSize=13.sp)
+    TextButton(onClick={
+        if(DeviceControl.managed(c)&&!DeviceControl.maintenance(c))message="Android izinlerini açmak için önce bakım moduna geçin."
+        else try{callPermissions.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:${c.packageName}")))}catch(e:Exception){message="Android izin ekranı açılamadı."}
+    }) { Text("Diğer uygulamaların üzerinde gösterme izni") }
+    if(Build.VERSION.SDK_INT>=34){
+        Text("Tam ekran görüşme izni: ${if(fullScreenGranted) "açık" else "kapalı"}",fontSize=13.sp)
+        TextButton(onClick={
+            if(DeviceControl.managed(c)&&!DeviceControl.maintenance(c))message="Android izinlerini açmak için önce bakım moduna geçin."
+            else try{callPermissions.launch(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:${c.packageName}")))}catch(e:Exception){message="Android tam ekran izin ekranı açılamadı."}
+        }) { Text("Tam ekran arama izni") }
     }
     Text("Analiz ve internet kontrolü", fontWeight=FontWeight.Bold)
     Text("Uygulama listesi eşleşmiş ebeveyn PC’sine gönderilir. Kullanım paylaşımı açıkken yaklaşık süreler de iletilir. Site kuralları açıksa engellenen alan adları kaydedilir; sayfa içeriği ve video geçmişi okunmaz.", fontSize=13.sp)

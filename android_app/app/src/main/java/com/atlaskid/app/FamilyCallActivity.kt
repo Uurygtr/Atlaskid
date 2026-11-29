@@ -14,6 +14,7 @@ import org.json.JSONObject
 
 /** A foreground-only call. Media is never requested before a visible acceptance. */
 class FamilyCallActivity : Activity() {
+    companion object { @JvmField @Volatile var foreground = false }
     private lateinit var browser: WebView
     @Volatile private var accepted = false
     private var pending: PermissionRequest? = null
@@ -21,6 +22,8 @@ class FamilyCallActivity : Activity() {
     @Volatile private var currentCallId = ""
     @Volatile private var acceptedMedia = ""
     private val allowed = setOf("/child/call/incoming", "/child/call/decide", "/child/call/status", "/child/call/signal", "/child/call/end")
+    override fun onResume(){ super.onResume(); foreground = true; CallOverlay.dismiss() }
+    override fun onPause(){ foreground = false; super.onPause() }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         browser = WebView(this)
