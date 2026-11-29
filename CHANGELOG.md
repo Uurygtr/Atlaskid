@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Physical tablet update — 2026-11-29
+- With parent-authorized five-minute maintenance, installed the matching-signature 26b80d2 debug APK in place on Samsung SM-X230. Pulled installed APK SHA-256 matches the built artifact; version remains 0.5.14-design.1 (20). Device Owner and ADB survived.
+- The pre-existing dedicated suspension fixture changed from suspended to unsuspended during the old version's authenticated maintenance exit; listed Android user restrictions cleared and lock task reported NONE. Updated-build active-kiosk recovery and physical reboot have not been verified.
+
 ### Maintenance across restart
 - Persist the parent-authorized maintenance deadline and reconstruct the remaining time after reboot; a backwards wall clock restores at most the originally chosen duration, and expired or malformed deadlines do not restart maintenance. Explicit exit clears the deadline.
-- Android JVM tests and debug build passed. Physical in-place installation remains pending: the active managed policy prevents APK installation until an authenticated parent enters maintenance.
+- Android JVM tests and debug build passed. Parent-authenticated maintenance allowed the in-place physical update; physical reboot validation remains pending.
 
 ### Kiosk safety correction in progress
 - Centralize the fail-closed managed approval guard in the shared bridge, including direct open_device. Unknown, stale and managed state cannot approve; rejection remains available. Duplicate requests remain consumed once.

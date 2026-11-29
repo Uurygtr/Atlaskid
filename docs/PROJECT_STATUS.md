@@ -3,7 +3,8 @@
 ## Physical delivery in progress — 2026-11-29
 
 - Maintenance now persists bounded wall-clock deadlines across reboot and reconstructs monotonic remaining time. Clock rollback uses at most the originally authorized duration; repeated clock rollback and reboot can extend it, a limitation until a trusted clock is available. Android unit tests and debug build passed; physical reboot behavior has not been verified.
-- Existing and candidate APK signing certificates matched. A data-preserving update was attempted but Android rejected it because managed mode disallows installation. Awaiting parent authentication for maintenance; no data or ownership was removed.
+- Existing and candidate APK signing certificates matched. After the parent entered five-minute maintenance, the data-preserving physical update succeeded. The installed APK hash matches the artifact built at 26b80d2; Android reports 0.5.14-design.1 / versionCode 20. ADB and Device Owner remain active.
+- The old version's authenticated maintenance exit released lock task, cleared the observed install/app-control/add-user/create-window/VPN restrictions, and restored the dedicated suspension fixture. This does not verify the updated version's active-kiosk recovery, all personal applications, nor reboot persistence on the physical tablet. Managed approval stays blocked.
 
 ## Kiosk safety correction in progress — 2026-11-29
 
