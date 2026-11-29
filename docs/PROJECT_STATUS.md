@@ -1,5 +1,10 @@
 # Project status
 
+## Windows preview update — 2026-11-29
+
+- New Windows frontend displays recorded learning analytics and edits existing task reward minutes and enabled state through the existing family reward engine. Isolated tests do not send real-family commands.
+- Physical tablet reports Device Owner and active Android lock task. Active-policy offline recovery and the complete managed lifecycle remain unverified; approval guard is unchanged. Android Parent is not yet paired to the real family. Other advanced operations still depend on the legacy interface. 0.6.0-alpha is not accepted.
+
 ## Integrated preview development — 2026-11-29
 
 - IMPLEMENTED: Android Child 0.5.12-alpha adds Academy access from the parent-waiting screen, hints/explanations and offline, unrewarded addition practice. Parent session and reward authorization remain server-controlled.

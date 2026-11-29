@@ -68,3 +68,23 @@ def test_real_bridge_queues_parent_command_without_touching_real_family(tmp_path
     assert command['minutes']==17
     assert not api.command('gift_minutes',15)['ok']
     bridge.close()
+
+
+def test_task_controls_preserve_other_settings_and_are_device_scoped(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    bridge = Bridge(tmp_path / 'data' / 'lan')
+    child = bridge.pair(bridge.code)
+    bridge.sync(child['token'], {'remaining_ms': 60000, 'protocol': 3, 'boot_id': 'boot', 'approved': False})
+    api = module.Api(bridge, tmp_path)
+    initial = api.snapshot()
+    assert isinstance(initial['analytics']['daily'], list)
+    task = initial['tasks'][0]
+    assert not api.update_task(task['id'], 0, True)['ok']
+    assert not api.update_task('unknown', 15, True)['ok']
+    assert api.update_task(task['id'], 22, False)['ok']
+    updated = next(t for t in api.snapshot()['tasks'] if t['title'] == task['title'])
+    assert updated['minutes'] == 22 and updated['enabled'] is False
+    assert updated['category'] == task['category']
+    assert updated['validation'] == task['validation']
+    assert bridge.devices[child['device_id']].get('command') is None
+    bridge.close()

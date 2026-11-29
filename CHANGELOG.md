@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Windows Parent — recorded analytics and learning settings
+- Render real recorded learning history and allow parents to edit existing task rewards and enabled status in the new frontend; changes occur only on explicit save.
+- Managed kiosk approval remains guarded. Offline active-policy recovery, full lifecycle, and migration of other advanced controls remain open.
+
 ### Windows Parent visual integration in progress
 - Connect the illustrated React/WebView dashboard to the existing local bridge for explicit approve/reject, time and 15-minute extension commands, with offline and pending-command checks.
 - Protect approval while managed-mode recovery remains unverified; retain the existing advanced panel as a fallback after switching, rather than running two owners concurrently.

@@ -56,9 +56,27 @@ class Api:
                 try:
                     result['learning'] = self.bridge.rewards.progress(latest[0])
                     result['tasks'] = self.bridge.rewards.catalog(latest[0], True)
+                    result['analytics'] = self.bridge.rewards.analytics(latest[0])
                 except Exception:
                     result['learning'], result['tasks'] = None, []
         return result
+
+    def update_task(self, task_id, minutes, enabled):
+        # Change only the selected existing task, preserving all other settings.
+        if not isinstance(task_id, str) or type(minutes) is not int or not 1 <= minutes <= 120 or type(enabled) is not bool:
+            return {'ok': False, 'message': 'Görev ayarları geçersiz.'}
+        try:
+            with self.bridge.lock:
+                device, _ = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+                if not device:
+                    raise ValueError('Kayıtlı tablet bulunamadı.')
+                task = next((t for t in self.bridge.rewards.catalog(device, True) if t['id'] == task_id), None)
+                if not task:
+                    raise ValueError('Görev bulunamadı; listeyi yenileyin.')
+                self.bridge.rewards.configure(device, {**task, 'minutes': minutes, 'enabled': enabled})
+            return {'ok': True, 'message': 'Görev ayarları kaydedildi.'}
+        except (KeyError, ValueError) as error:
+            return {'ok': False, 'message': str(error)}
 
     def open_advanced(self):
         # Switch to the existing complete controls after the new window closes;
