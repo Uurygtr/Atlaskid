@@ -115,3 +115,81 @@ Ekran dili İngilizce olabilir. **Family / Aile** ile fiziksel tabletinizi seçi
 - **Sonraki geliştirme başlangıcı:** Bu kılavuzdaki gerçek testlerin tarihini, hangi cihazda hangi düğmeye basıldığını, beklenen/gerçek sonucu ve görünen hata metnini not edin. Öncelik: kullanım süresi döngüsünün son kurulumda doğrulanması, VPN/site kuralının gerçek sonucu, Android Ebeveyn görüşmesi, ardından eksik özellikler ve iOS doğrulaması. Tekrar aynı testleri yapmadan önce son kayıtları okuyun.
 
 Test notları: Tarih/saat: __________ · Cihaz ve ekran: __________ · İşlem: __________ · Beklenen: __________ · Gerçek sonuç/hata: __________
+
+## 8. UI ve arka taraf: uygulama nasıl çalışıyor?
+
+Bu bölüm tasarlanan davranış ile kanıtlanmış sonucu ayırır. Bir işlevin kodda bulunması, her gerçek cihaz ve ağ koşulunda test edildiği anlamına gelmez.
+
+### 8.1. Üç ekran, bir yerel aile servisi
+
+1. **Windows Ebeveyn ekranı**, düğmeleri ve panoları gösteren modern React arayüzüdür. Bu arayüz, Windows üzerinde çalışan Python uygulamasına yerel bir köprü üzerinden istek gönderir. Windows uygulaması aile kayıtlarını ve yerel ağ servisini yönetir.
+2. **Çocuk tableti**, Android uygulamasını, çocuk ekranını, eğitim akışlarını, ebeveyn ayarlarını ve sayaç servisini çalıştırır. Android Device Owner yetkisi ve cihaz politikaları burada uygulanır.
+3. **Android Ebeveyn**, aynı aile servisine bağlanan ayrı bir ebeveyn uygulamasıdır. Kullanıcı arayüzündeki kararlar yetkili istekler olarak Windows servisinin ortak kurallarına ulaşır.
+4. Normal veri alışverişi yerel Wi-Fi üzerindedir. Android emülatöründe bilgisayarın yerel servisine erişim için kullanılan adres fiziksel cihazın ağ adresinden farklı olabilir. İnternet bağlantısı veya bulut hesabı, yerel onay akışının önkoşulu olarak varsayılmamalıdır.
+
+Windows kapalıysa yerel servis de durur: o sırada yeni çevrimiçi ebeveyn komutları ve sunucu üzerinden görüşme/konum istekleri çalışmaz. Daha önce onaylanmış oturumun bağlantısız devam etmesi ve kurtarma, tabletin kendi uygulamasına bağlıdır; her kesinti koşulu fiziksel cihazda ayrıca doğrulanmalıdır.
+
+### 8.2. Bağlantı ve eşleştirme nasıl korunuyor?
+
+- **UI:** Windows’taki **Aile bağlantısı** ve **Yönetim → Bağlantı** ekranları gerekli olduğunda yeni bağlantı bilgisi üretir. Zaten eşleşmiş aile için bu işlemi tekrarlamak gerekmez.
+- **Servis:** Eşleştirmede kısa ömürlü, tek kullanımlık kod ve bir sertifika özeti kullanılır. Ebeveyn telefonu için Windows ebeveyn şifresiyle yetkilendirme gerekir. Tablet ve ebeveynler aileye ayrı yetkilerle bağlanır.
+- **Güvenlik:** Yerel HTTPS kullanılır; eşleştirme sırasında alınan sertifika özeti, doğru sunucuyu tanımak için kullanılır. Kodun veya QR bilgisinin ele geçirilmesi risklidir; bunları yayımlamayın. Çalışan eşleştirmeyi silmek veya sertifika kontrolünü kapatmak bağlantı sorununun çözümü değildir.
+- **Ekranda çevrimiçi:** Panel, en son cihaz bildiriminin güncelliğine bakar. Bildirim yakın zamanda gelmemişse çevrimdışı görünür. **Yenile**, sunucuya yeni durum okumayı dener; tabletin tüm işlevlerinin gerçekten çalıştığını ispatlamaz.
+
+### 8.3. Onay düğmesinden tablete kadar olan yol
+
+1. **Tablet UI:** Çocuk **Kullanım izni iste** seçer; uygulama o isteği cihaz, profil ve mevcut başlatma durumuna bağlı bir kimlikle oluşturur.
+2. **Yerel servis:** İstek eşleşmiş tabletten geldiyse kayda alınır ve seçili cihaz için bekleyen istek olarak sunulur. Önceden kullanılmış veya çakışan istekler yeniden işlenmemelidir.
+3. **Ebeveyn UI:** Windows veya Android Ebeveyn’de **Onayla / Reddet** seçilir. Windows düğmesinin etkin olması yalnızca ön kontrolün görünümüdür; esas karar serviste tekrar denetlenir.
+4. **Merkezi kontrol:** Servis cihazın güncel ve çevrimiçi olmasını, uygun protokolü, geçerli süre bilgisini ve yönetilen cihaz için Device Owner, bakım dışı durum, beklenen kiosk durumu, sayaç hizmeti ve bu kuruluma ait kurtarma kanıtlarını kontrol eder. Eksik koşul varsa onay reddedilir. Bekleyen başka bir komut veya yinelenen karar da işlemi engelleyebilir.
+5. **Güvenli komut:** Uygun komut belirli tablete, başlatma durumuna ve sıralamaya bağlanır; kısa süreli ve mesaj doğrulamalıdır. Tablet komutun kaynağını, kapsamını, sırasını ve geçerliliğini kontrol eder. İstek/komutun kuyruğa alınması, tabletin uyguladığı anlamına gelmez.
+6. **Tablet sonucu:** Tablet komutu işler, başarı veya hata bildirir. Panel bu sonucu senkronizasyonla alır. Beklenen sonuç ile gerçek sonucu ikisinde de görmek gerekir.
+
+**Ret:** Geçerli bir isteği kapatır; çocuğa yeni kullanım oturumu vermemelidir. **Onay:** Güvenlik ve süre koşulları sağlanırsa oturum başlatmayı dener. **Oturumu bitir:** Etkin oturumun durdurulmasını ister; yönetilen durumda kendi güvenlik denetimleri de vardır.
+
+### 8.4. Çocuk ekranının durumları ve sayaç
+
+Kullanıcıya basitleştirilmiş akış şöyledir: **ebeveyn bekleniyor → istek gönderildi → onay → kullanım etkin → süre doldu → kontrollü ekrana dönüş**. Reddedilme, ebeveynin durdurması, ağ kesintisi ve hata ayrı durumlara neden olabilir.
+
+Sayaç Android’de ekrandan bağımsız bir arka plan hizmetiyle çalışır; uygulama görünmezken de takip edilmesi amaçlanır. Onaylı oturumdayken ağ kesilirse mevcut sürenin devam etmesi, yeni çevrimdışı oturum verilmemesi amaçlanır. Günlük kullanım hesabı **Europe/Istanbul** günü üzerinden tutulur. Saat geriye giderse, eski kullanım geçmişi bilinmiyorsa veya etkin oturum sırasında yeniden başlatma gibi belirsizlikler varsa sistem süreyi korumacı biçimde sınırlayabilir.
+
+Ekranda görülen oturum süresi, ebeveynin günlük toplam sınırından ayrıdır. Tabletin fiilen kullanabileceği süre günlük bütçeyle sınırlandırılır; ödül veya uzatma bu toplam sınırı aşmamalıdır. Gerçek cihaz, birden çok ebeveyn, yeniden başlatma ve çevrimdışı senaryolarının tümü için henüz tam uçtan uca kabul testi yoktur.
+
+### 8.5. Kiosk, bakım ve kurtarma birbirinden nasıl ayrılır?
+
+- **Device Owner:** Android’in bu kuruluma verdiği cihaz yönetimi yetkisidir. Varlığı tek başına kiosk kilidinin o an açık olduğunu göstermez.
+- **Lock Task / yönetilen çocuk modu:** Çocuk erişimi kısıtlıyken uygulamadan çıkışı sınırlar. Onaylı normal kullanım sırasında çocuğun Android uygulamalarına geçebilmesi hedeflenir.
+- **Ebeveyn bakım modu:** Yetkili ebeveynin kısıtlamaları geçici olarak kaldırıp cihaza erişebilmesini sağlar. Süre seçilir; bu sırada otomatik ebeveyn onayı verilmiş sayılmaz.
+- **Kurtarma kanıtı:** Geliştirme adayında bakımın yeniden başlatmada sürmesi ve ağ kapalıyken yalnızca izole test uygulamasına uygulanan kısıtlamanın geri alınması, **o APK kurulumuna bağlı** kaydedilir. APK güncellemesi bu kanıtın yeniden doğrulanmasını gerektirebilir. Test uygulamasına dayalı bu mekanizma nihai üretim kurulum akışı olarak kabul edilmemiştir.
+- **Kişisel uygulama kuralları:** Kiosk kilidinden ayrıdır. Kod, önceden yüklenmiş sistem ve erişilebilirlik bileşenlerini korumayı ve yalnızca açık ebeveyn kurallarını uygulamayı amaçlar. Yeni kuralın sonucu cihazda doğrulanmalıdır.
+
+### 8.6. Akademi ve ödül arka tarafı
+
+Windows **Akademi** ve **Yönetim → Görevler** ekranlarında görev tanımları, ödül dakikası, etkinlik, zorluk ve doğrulama türü düzenlenir. Android Ebeveyn’de **Academy / Akademi** benzer görev ve inceleme seçeneklerini sunar. Çocuk bir çalışma başlatıp tamamladığında, çevrimiçi görev için yanıt ve sonuç servisteki öğrenme kayıtlarıyla ilişkilendirilir. Otomatik değerlendirme olan görev ile ebeveynin onayladığı görev aynı yol değildir.
+
+Bir onaylı sonuç ödül kaydına dönüşebilir; ödülün iletilmesi ayrıca takip edilir. Ödül, tek başına her durumda cihaz kilidini açan bir komut olarak görülmemelidir. Günlük üst sınır ve diğer koşullar geçerlidir. Çevrimdışı alıştırmaların sonuç aktarımı sınırlıdır; boş analitik ekranı "hiç çalışma yapılmadı" anlamına gelmez. Matematik ve okuma akışları mevcut olsa da tüm müfredat ve her ödül kombinasyonu tamamlanmış kabul edilmemiştir.
+
+### 8.7. Görüşme ve konum arka tarafı
+
+**Görüşme:** Ebeveyn çağrısı serviste seçili cihaza bağlı geçici bir istek oluşturur. Normal modda tablet isteği kabul eder; kullanıcıların gördüğü ekranlar kamera ve mikrofon izinlerine bağlıdır. Görünür doğrudan görüşme ayrıca etkinse farklı başlama davranışı olabilir, ancak ekran ve kullanım göstergeleri görünür kalır. Servis bağlantı kurma mesajlarını taşır; medya WebRTC’nin şifreli aktarımıyla cihazlar arasında kurulur. Bu sürümde uzak ağlar için TURN aktarıcısı yoktur; aynı yerel ağdaki gerçek sonuç test edilmelidir. Görüşme sona erince medya durdurulur; servis medya kaydı tutmaz.
+
+**Konum:** Her istek için tablette karar verilir. Kabulden sonra Android konum izni ve mevcut ölçüme göre gerçek konum veya son bilinen konum gönderilir; zaman ve doğrulukla gösterilir. İstek kısa ömürlüdür. Son ölçüm sunucu belleğinde sınırlı süre tutulur, sunucu kapanınca kaybolur; **Konumu sil** mevcut ölçüm veya isteği kaldırır. Harita açılırsa konum dış harita sağlayıcısıyla paylaşılır; ayrıca onay gösterilir. Bu akış sürekli izleme değildir.
+
+### 8.8. Kural, analitik ve veri depolama
+
+Windows servisinin profil, politika, uygulama listesi ve olay kayıtları yerel aile verileri altında tutulur; görevler ve değerlendirmeler de ayrı yerel kayıtlardadır. Android kendi oturum, sayaç, eşleştirme, politika ve kurtarma durumunu cihazda saklar. Ürünü kaldırmak, veriyi temizlemek veya sertifikaları değiştirmek aileyi ve güvenli eşleştirmeyi etkileyebilir.
+
+**İçerik kontrolü / Yönetim → Kurallar** ekranındaki kayıt, sunucuya kaydedilen niyettir. Tabletin eşitleyip uygulaması ve sonuç bildirmesi ayrı bir adımdır. Site engelleme Android’in yerel VPN ve DNS desteğine bağlıdır; Android VPN izni yoksa kural ekranda etkin görünse bile çalıştığı söylenemez. Analitik yalnızca alınmış olay ve ölçümlere dayanır; kullanılmayan veri, eksik izin veya bağlantı kesintisi nedeniyle boş görünebilir. Bazı geçmiş olaylar için sürüm veya doğrulama bilgisi bulunmayabilir.
+
+### 8.9. Kullanıcının değiştirebileceği UI ile geliştirme sınırı
+
+Bu sürümde kullanıcı; tema, günlük sınır, saat aralığı, görev/ödül, kurallar ve Güvenlik Merkezi anahtarlarını mevcut ekranlardan değiştirebilir. Konum isteği, görüşme ve cihaz komutları düğmelerle başlatılır. UI üzerinden uygulama sayfalarının yerleşimini serbestçe tasarlayan bir düzenleyici yoktur.
+
+Gerçek görsel değişiklikte Windows ekranları React/TypeScript ve CSS, Android ekranları Compose kaynakları, simge seti ise ortak SVG kaynağı üzerinden değiştirilir. Sonrasında ilgili uygulamanın tekrar derlenmesi ve ekranda kontrol edilmesi gerekir. Android Çocuk uygulaması güncellenirse güvenli onay için kurulum sonrası kurtarma koşulları yeniden ortaya çıkabilir. Windows ve Android Ebeveyn’in aynı adlı her ekranının aynı yeteneklere sahip olduğu varsayılmamalıdır.
+
+### 8.10. Sonraki çalışmaya devretme listesi
+
+1. Önce kullanıcının manuel test notlarını okuyun: hangi cihaz, hangi ekran/düğme, beklenen ve gerçek sonuç, tam hata metni.
+2. Son kurulu APK ve mevcut cihaz durumuna ait kurtarma kanıtlarını okuyun; önceden geçen fiziksel testleri sebepsiz tekrarlamayın. Gerçek aile verisini ve ebeveyn kurallarını koruyun.
+3. Bekleyen öncelikler: onay → normal Android → arka plan sayacı → süre bitimi → kiosk döngüsünü son kurulumda kayıtlara dayanarak doğrulamak; VPN/site kuralının gerçek sonucunu ölçmek; Android Ebeveyn’den ses/video ve çoklu ebeveyn/günlük sınır senaryolarını sınamak.
+4. Windows ve Android ekranlarının işlev eşitliği, akademi kapsamı, erişilebilirlik, iOS’un macOS/Xcode üzerinde derlenmesi ve mağaza gereklilikleri ayrıca değerlendirilmelidir. 0.6.0-alpha ancak gerçek kabul koşulları tamamlandığında kabul edilir.
