@@ -51,6 +51,13 @@ class CallRegistry:
             raise PermissionError('Call not available')
         return call
 
+    def disable(self, device, media=None):
+        """End affected calls when a parent disables a feature."""
+        for call in self._calls.values():
+            if call['device']==device and call['state'] in ('ringing','accepted') and (media is None or call['media']==media):
+                call['state']='ended'
+                call['messages'].clear()
+
     def incoming(self, device):
         self._expire()
         call=next((c for c in self._calls.values() if c['device']==device and c['state'] in ('ringing','accepted')),None)

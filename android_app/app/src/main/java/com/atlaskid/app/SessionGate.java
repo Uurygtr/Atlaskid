@@ -21,6 +21,14 @@ public final class SessionGate {
     .remove("education_preview").remove("session_id").putLong("command_sequence",0).putLong("maintenance_until",SystemClock.elapsedRealtime()+maintenanceRemaining)
     .putString("state","WAITING_FOR_PARENT").putLong("last_sync_elapsed",0).putLong("tick_elapsed",SystemClock.elapsedRealtime());
    if(maintenanceRemaining==0)bootEdit.remove("maintenance_wall_start").remove("maintenance_wall_end");
+   // A reboot interrupts the monotonic clock. Preserve today's known usage and
+   // fail closed if the day changed or an active session may have been interrupted.
+   if(previousBoot>=0 && boot!=previousBoot && p.contains("daily_day")){
+    long wall=System.currentTimeMillis();String today=DailyScreenLimit.day(wall);
+    long used=p.getLong("daily_used",86400000L);
+    if(!today.equals(p.getString("daily_day","")) || wall<p.getLong("daily_wall",wall) || "CHILD_ACTIVE".equals(p.getString("state","")))used=86400000L;
+    bootEdit.putString("daily_day",today).putLong("daily_used",used).putLong("daily_wall",wall).putLong("daily_elapsed",SystemClock.elapsedRealtime());
+   }
    if(!bootEdit.commit())throw new IllegalStateException("Açılış durumu kaydedilemedi.");
    if(maintenanceRemaining>0&&boot>=0&&previousBoot>=0&&boot!=previousBoot)RecoveryEvidence.maintenanceReboot(c);
   }
@@ -47,9 +55,10 @@ public final class SessionGate {
  public static synchronized void event(Context c,ChildStateMachine.Event e){
   SharedPreferences p=prefs(c);ChildStateMachine.State s;
   try{s=ChildStateMachine.State.valueOf(p.getString("state","BOOTING"));}catch(Exception ignored){s=ChildStateMachine.State.ERROR;}
+  long quota=account(c,s==ChildStateMachine.State.CHILD_ACTIVE);
   String requestSession="";
   if(e==ChildStateMachine.Event.DENY)try{requestSession=new JSONObject(p.getString("approval_request","{}")).optString("sessionId","");}catch(Exception ignored){}
-  ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",3600000)>0);
+  ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",3600000)>0 && quota>0);
   if(n==ChildStateMachine.State.APPROVED)n=ChildStateMachine.next(n,ChildStateMachine.Event.ACTIVATE,true);
   SharedPreferences.Editor edit=p.edit().putString("state",n.name()).putBoolean("parent_approved",n==ChildStateMachine.State.CHILD_ACTIVE);
   if(e==ChildStateMachine.Event.PAUSE||e==ChildStateMachine.Event.LOCK||e==ChildStateMachine.Event.OFFLINE||e==ChildStateMachine.Event.DENY||e==ChildStateMachine.Event.APPROVE)
@@ -82,6 +91,7 @@ public final class SessionGate {
   if(!c.getSharedPreferences("pair",0).contains("pin")||SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000)throw new IllegalStateException("Yeni oturum için ebeveyn PC bağlantısı gerekli.");
   if(DeviceControl.managed(c)&&!PolicyRuntime.hoursAllowed(c))throw new IllegalStateException("Ebeveynin izin verdiği kullanım saatleri dışında.");
   if(PolicyRuntime.webConfigured(c)&&!DomainControlService.active)throw new IllegalStateException("Site kuralları için VPN denetimi hazır olmalı.");
+  if(account(c,false)<=0)throw new IllegalStateException("Günlük toplam ekran süresi sınırına ulaşıldı veya saat doğrulanamadı.");
   prefs(c).edit().putString("session_id",sessionId).putBoolean("expired",false).commit();event(c,ChildStateMachine.Event.APPROVE);
  }
  public static String state(Context c){return prefs(c).getString("state","BOOTING");}
@@ -92,13 +102,28 @@ public final class SessionGate {
   if(SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000 && !current.equals("OFFLINE_LOCKED") && !current.equals("CHILD_ACTIVE"))event(c,ChildStateMachine.Event.OFFLINE);
  }
  private static void eventIfOffline(Context c){if(state(c).equals("OFFLINE_LOCKED"))event(c,ChildStateMachine.Event.CONNECT);}
+ /** Account and persist consumption together with the remaining grant. Caller holds the SessionGate lock. */
+ private static long account(Context c,boolean active){
+  SharedPreferences p=prefs(c);long now=SystemClock.elapsedRealtime(),wall=System.currentTimeMillis();
+  long delta=active?Math.max(0,now-p.getLong("tick_elapsed",now)):0;
+  JSONObject profile=PolicyRuntime.snapshot(c).optJSONObject("profile");
+  int minutes=profile==null?0:profile.optInt("dailyMinutes",0);
+  long limit=minutes>=1&&minutes<=1440?minutes*60000L:0;
+  DailyScreenLimit.Record next=DailyScreenLimit.advance(p.getString("daily_day",""),p.getLong("daily_used",0),p.getLong("daily_wall",wall),p.getLong("daily_elapsed",now),wall,now,delta,limit,false,p.getLong("daily_drift",0));
+  long remaining=p.getLong("remaining_ms",3600000);
+  if(active)remaining=Math.max(0,remaining-next.charged);
+  long available=active && delta>next.charged ? 0 : DailyScreenLimit.available(next,limit);
+  SharedPreferences.Editor edit=p.edit().putString("daily_day",next.day).putLong("daily_used",next.used).putLong("daily_wall",next.wall).putLong("daily_elapsed",next.elapsed).putLong("daily_budget_ms",available).putLong("daily_drift",next.drift).putLong("tick_elapsed",now);
+  if(active)edit.putLong("remaining_ms",remaining);
+  if(!edit.commit())throw new IllegalStateException("Günlük süre kaydedilemedi.");
+  return Math.min(remaining,available);
+ }
+ public static synchronized long displayRemaining(Context c){
+  SharedPreferences p=prefs(c);return Math.min(p.getLong("remaining_ms",3600000),p.getLong("daily_budget_ms",0));
+ }
  public static synchronized long tick(Context c){
-  ensureBoot(c);SharedPreferences p=prefs(c);long now=SystemClock.elapsedRealtime(),remaining=p.getLong("remaining_ms",3600000);
-  if(state(c).equals("CHILD_ACTIVE")){
-   long delta=Math.max(0,now-p.getLong("tick_elapsed",now));remaining=Math.max(0,remaining-delta);
-   p.edit().putLong("remaining_ms",remaining).commit();
-   if(remaining==0)event(c,ChildStateMachine.Event.EXPIRE);
-  }
-  p.edit().putLong("tick_elapsed",now).commit();return remaining;
+  ensureBoot(c);boolean active=state(c).equals("CHILD_ACTIVE");long remaining=account(c,active);
+  if(active&&remaining==0)event(c,ChildStateMachine.Event.EXPIRE);
+  return remaining;
  }
 }

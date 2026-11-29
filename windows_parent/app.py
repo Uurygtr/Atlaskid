@@ -31,6 +31,9 @@ def family_snapshot(root: Path):
             seen = seen if isinstance(seen, (int, float)) else 0
             remaining = source.get('remaining_ms')
             remaining = remaining if type(remaining) is int and remaining >= 0 else None
+            daily = source.get('daily_budget_ms')
+            if remaining is not None and type(daily) is int and 0 <= daily <= 86400000:
+                remaining = min(remaining, daily)
             devices.append({
                 'id': str(identity)[-6:], 'lastSeen': seen,
                 'online': 0 <= time.time() - seen <= 20,
@@ -290,20 +293,28 @@ class Api:
         except (OSError, KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
+    def safety_features(self, suffix):
+        try:
+            with self.bridge.lock:return {'ok':True,'features':self.bridge.safety_features(self._device(suffix))}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
+    def save_safety_features(self, suffix, features):
+        try:
+            with self.bridge.lock:return {'ok':True,'features':self.bridge.set_safety_features(self._device(suffix),features)}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
     def call_start(self, suffix, media):
         try:
             with self.bridge.lock:
-                device=self._device(suffix);state=self.bridge.devices[device]
-                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet çevrimdışı.')
-                return {'ok':True,'call':self.bridge.calls.create(device,'local-window',media)}
+                device=self._device(suffix)
+                return {'ok':True,'call':self.bridge.start_family_call(device,'local-window',media)}
         except (KeyError,ValueError,PermissionError) as error:return {'ok':False,'message':str(error)}
 
     def location_request(self, suffix):
         try:
             with self.bridge.lock:
-                device=self._device(suffix);state=self.bridge.devices[device]
-                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet çevrimdışı.')
-                return {'ok':True,'request':self.bridge.locations.request(device)}
+                device=self._device(suffix)
+                return {'ok':True,'request':self.bridge.request_family_location(device)}
         except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
 
     def location_status(self, suffix):

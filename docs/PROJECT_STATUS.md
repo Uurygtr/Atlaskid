@@ -1,3 +1,9 @@
+## 2026-11-29 — Safety Center controls and daily limit candidate
+
+- Add shared per-family audio/video/location enable switches and expose them in Windows. Disabling a switch ends affected calls or cancels the location request and clears the cached fix. Child acceptance remains mandatory.
+- Child-side persisted total recreational accounting now limits manual grants and learning rewards against the same parent-configured daily limit, including offline active time. Istanbul-day boundaries, unknown-history fail-closed migration, clock drift and interrupted reboots have targeted coverage. The server rejects managed approvals when the upgraded tablet has no authenticated daily budget.
+- Isolated Android tests verified the reward path, parent approval and offline active-session expiry; Java unit tests, Python regression tests and Java 21 debug build passed. The physical device and actual multi-parent concurrent workflows have not yet been validated with this candidate. The current installation's security-recovery evidence will be invalidated by an update and must be reverified; 0.6.0-alpha remains unaccepted.
+
 ## 2026-11-29 — English vocabulary expansion
 
 - Added three-band original English/Turkish vocabulary questions with server-side answer keys and parent configuration. Automated tests cover choices, answer correctness, variety, submission and legacy manual tasks. English remains incomplete: listening, pronunciation, image matching and the requested full curriculum are outstanding.

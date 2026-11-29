@@ -19,6 +19,8 @@ import ssl
 import subprocess
 import threading
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from types import SimpleNamespace
 from parent_console.family import FamilyUI
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -120,11 +122,16 @@ class Bridge:
             remaining = body.get('remaining_ms')
             if type(remaining) is not int or not 0 <= remaining <= 86400000:
                 raise ValueError('Geçersiz süre.')
+            daily_budget=body.get('daily_budget_ms')
+            if daily_budget is not None and (type(daily_budget) is not int or not 0<=daily_budget<=86400000):
+                raise ValueError('Geçersiz günlük süre.')
             telemetry = validate_telemetry(body['telemetry']) if 'telemetry' in body else None
             device_status = validate_device_status(body['device_status']) if 'device_status' in body else None
             education = validate_education(body['education']) if 'education' in body else None
             protocol = body.get('protocol', 1)
-            device.setdefault('next_allowance_at',time.time()+86400)
+            today = datetime.now(ZoneInfo('Europe/Istanbul')).date().isoformat()
+            # Existing families retain today's balance; do not fabricate a reset on migration.
+            device.setdefault('allowance_day',today)
             if device.get('protocol') == 3 and protocol != 3: raise ValueError('Protocol downgrade rejected')
             if protocol == 3:
                 boot = body.get('boot_id')
@@ -145,7 +152,8 @@ class Bridge:
                 if outstanding and result and result['id']==outstanding['id'] and result['status']=='SUCCESS' and body.get('ack')==outstanding['id']:
                     if outstanding['action'] in ('gift_minutes','reward_grant'):budget=min(86400000,budget+outstanding.get('minutes',0)*60000)
                     elif outstanding['action']=='set_time':budget=outstanding.get('minutes',0)*60000
-                    if outstanding.get('dailyReset'):device['next_allowance_at']=time.time()+86400
+                    if outstanding.get('dailyReset'):
+                        device['allowance_day']=max(device.get('allowance_day',''),outstanding.get('allowanceDay',''))
                 if remaining>budget:raise ValueError('Tablet cannot create its own time grant')
                 caps = body.get('capabilities', {})
                 if not isinstance(caps,dict) or len(caps)>20:raise ValueError('Invalid capabilities')
@@ -186,6 +194,8 @@ class Bridge:
                     device['education'] = None
                 device['command'] = None
             device.update(remaining_ms=remaining, approved=bool(body.get('approved')), last_seen=time.time())
+            if daily_budget is not None:device['daily_budget_ms']=daily_budget
+            else:device.pop('daily_budget_ms',None)
             # A request has a stable identifier so a rejected request is not recreated by polling.
             request = body.get('request', '')
             if protocol != 3 and request and request != device.get('request'):
@@ -221,8 +231,8 @@ class Bridge:
             internet = body.get('internet_state', 'unknown')
             device['internet_state'] = internet if internet in ('open','blocked','revoked','error','permission_required') else 'unknown'
             if protocol == 3 and not device['command']:
-                if time.time()>=device['next_allowance_at']:
-                    device['command']=self.envelope(device_id,'set_time',minutes=self.policies.profile(device_id)[1]['dailyMinutes'],dailyReset=True)
+                if today>device['allowance_day']:
+                    device['command']=self.envelope(device_id,'set_time',minutes=self.policies.profile(device_id)[1]['dailyMinutes'],dailyReset=True,allowanceDay=today)
                 else:
                     grant=self.rewards.grant(device_id)
                     if grant:
@@ -301,26 +311,54 @@ class Bridge:
         if self._parents is None:self._parents=ParentCredentials(self.folder/'parents.sqlite3')
         return self._parents
 
+    def safety_features(self, device):
+        if device not in self.devices: raise ValueError('Unknown device')
+        saved=self.devices[device].get('safety_features',{})
+        return {name: saved.get(name,True) is True for name in ('audio','video','location')}
+
+    def set_safety_features(self, device, features):
+        with self.lock:
+            if not isinstance(features,dict) or set(features)!={'audio','video','location'} or any(type(v) is not bool for v in features.values()):
+                raise ValueError('Geçerli özellik ayarları gerekli.')
+            self.safety_features(device)
+            self.devices[device]['safety_features']=dict(features)
+            if not features['audio']: self.calls.disable(device)
+            elif not features['video']: self.calls.disable(device,'video')
+            if not features['location']: self.locations.delete(device)
+            self.save()
+            return self.safety_features(device)
+
+    def start_family_call(self, device, parent, media):
+        with self.lock:
+            settings=self.safety_features(device);state=self.devices[device]
+            if media not in ('audio','video'): raise ValueError('Geçersiz görüşme türü.')
+            if not settings['audio'] or (media=='video' and not settings['video']): raise ValueError('Görüşme özelliği ebeveyn tarafından kapatıldı.')
+            if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20: raise ValueError('Tablet çevrimdışı.')
+            return self.calls.create(device,parent,media)
+
+    def request_family_location(self, device):
+        with self.lock:
+            if not self.safety_features(device)['location']: raise ValueError('Konum paylaşımı ebeveyn tarafından kapatıldı.')
+            state=self.devices[device]
+            if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20: raise ValueError('Tablet çevrimdışı.')
+            return self.locations.request(device)
+
     def parent_api(self,token,route,body):
         with self.lock:
             if route=='/parent/pair':return self.parents.pair(body.get('code'))
             parent=self.parents.require(token)
             if route=='/parent/devices':
-                return {'devices':[{'id':key,'state':d.get('state'),'remaining_ms':d.get('remaining_ms'),'last_seen':d.get('last_seen'),'pending':bool(d.get('pending')),'device_status':d.get('device_status'),'device_status_received_at':d.get('device_status_received_at')} for key,d in self.devices.items()]}
+                return {'devices':[{'id':key,'state':d.get('state'),'remaining_ms':min(d.get('remaining_ms',0),d['daily_budget_ms']) if type(d.get('daily_budget_ms')) is int and type(d.get('remaining_ms')) is int else d.get('remaining_ms'),'last_seen':d.get('last_seen'),'pending':bool(d.get('pending')),'device_status':d.get('device_status'),'device_status_received_at':d.get('device_status_received_at')} for key,d in self.devices.items()]}
             if route=='/parent/revoke':self.parents.revoke(parent);return {'status':'revoked'}
             device=body.get('deviceId')
             if not isinstance(device,str) or device not in self.devices:raise ValueError('Unknown device')
-            if route=='/parent/location/request':
-                state=self.devices[device]
-                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet offline')
-                return {'request':self.locations.request(device)}
+            if route=='/parent/safety/features':return {'features':self.safety_features(device)}
+            if route=='/parent/safety/features/save':return {'features':self.set_safety_features(device,body.get('features'))}
+            if route=='/parent/location/request':return {'request':self.request_family_location(device)}
             if route=='/parent/location/status':return self.locations.status(device)
             if route=='/parent/location/retention':return self.locations.set_retention(device,body.get('seconds'))
             if route=='/parent/location/delete':return self.locations.delete(device)
-            if route=='/parent/call/start':
-                state=self.devices[device]
-                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet offline')
-                return {'call':self.calls.create(device,parent,body.get('media'))}
+            if route=='/parent/call/start':return {'call':self.start_family_call(device,parent,body.get('media'))}
             if route=='/parent/call/status':return {'call':self.calls.status(body.get('callId'),device,parent,body.get('after',0))}
             if route=='/parent/call/signal':return self.calls.signal(body.get('callId'),device,parent,body.get('kind'),body.get('payload'))
             if route=='/parent/call/end':return {'call':self.calls.end(body.get('callId'),device,parent)}

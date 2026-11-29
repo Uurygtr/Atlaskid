@@ -143,14 +143,14 @@ def test_daily_allowance_is_authoritative_and_acknowledged(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);device=p['device_id']
     try:
         b.update_profile(device,{'dailyMinutes':45})
-        b.devices[device]['next_allowance_at']=1;b.save()
+        b.devices[device]['allowance_day']='2000-01-01';b.save()
         body={'protocol':3,'boot_id':'b','remaining_ms':0,'approved':False}
         command=json.loads(b.sync(p['token'],body)['command_payload'])
         assert command['action']=='set_time' and command['minutes']==45 and command['dailyReset']
         assert b.devices[device]['remaining_ms']==0
         body.update(remaining_ms=2700000,ack=command['id'],command_result={'id':command['id'],'status':'SUCCESS','message':'applied'})
         assert b.sync(p['token'],body)['command_payload'] is None
-        assert b.devices[device]['next_allowance_at']>time.time() and not b.devices[device]['approved']
+        assert b.devices[device]['allowance_day']==command['allowanceDay'] and not b.devices[device]['approved']
     finally:b.close()
 
 def test_reward_resume_is_bound_to_same_boot_and_task_state(tmp_path):
@@ -189,7 +189,7 @@ def test_approval_session_and_expiry_are_signed(tmp_path):
 def test_parent_initiated_unlock_has_new_scoped_session(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
     try:
-        body={'protocol':3,'boot_id':'boot','remaining_ms':60000,'approved':False,'state':'PAUSED_BY_PARENT','policy_client':True,'profile_id':'child','capabilities':{'managed_enabled':False}}
+        body={'protocol':3,'boot_id':'boot','remaining_ms':60000,'approved':False,'state':'PAUSED_BY_PARENT','policy_client':True,'daily_budget_ms':60000,'profile_id':'child','capabilities':{'managed_enabled':False}}
         b.sync(p['token'],body);b.send_command(d,'open_device')
         with pytest.raises(ValueError):b.sync(p['token'],{**body,'profile_id':'other-child'})
         first=json.loads(b.sync(p['token'],body)['command_payload'])

@@ -8,6 +8,12 @@ def approval_block_reasons(device, now=None, expected_locked=True):
     reasons = []
     if not 0 <= age <= 20: reasons.append('Tablet çevrimiçi değil.')
     if device.get('protocol') != 3: reasons.append('Güncel güvenli tablet protokolü gerekli.')
+    if expected_locked and device.get('policy_client') is True:
+        daily = device.get('daily_budget_ms')
+        if type(daily) is not int or not 0 <= daily <= 86400000:
+            reasons.append('Günlük toplam süre doğrulanmadı; güncel tablet uygulaması gerekli.')
+        elif daily == 0:
+            reasons.append('Günlük toplam ekran süresi doldu veya cihaz saati doğrulanamadı.')
     caps = device.get('capabilities')
     if not isinstance(caps, dict):
         return reasons + ['Cihaz güvenlik durumu bilinmiyor.']

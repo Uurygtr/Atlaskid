@@ -138,7 +138,7 @@ fun ChildHomeScreen() {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("child_session", Context.MODE_PRIVATE) }
     val existingParentSetup = remember(context) { ParentAuth(context).configured() }
-    var remainingMs by remember { mutableLongStateOf(prefs.getLong("remaining_ms", DAILY_MS)) }
+    var remainingMs by remember { mutableLongStateOf(SessionGate.displayRemaining(context)) }
     var approved by remember { mutableStateOf(prefs.getBoolean("parent_approved", false)) }
     var activeSessionPresented by remember { mutableStateOf(approved) }
     var requestSent by remember { mutableStateOf(prefs.getBoolean("unlock_requested", false)) }
@@ -164,7 +164,7 @@ fun ChildHomeScreen() {
             incomingCall = context.getSharedPreferences("family_call", 0).getString("incoming_id", "")?.isNotEmpty() == true
             incomingLocation = context.getSharedPreferences("family_location", 0).getString("incoming_id", "")?.isNotEmpty() == true
             educationPreview = prefs.getBoolean("education_preview", false)
-            val latest = prefs.getLong("remaining_ms", remainingMs)
+            val latest = SessionGate.displayRemaining(context)
             val latestApproved = prefs.getBoolean("parent_approved", false)
             val latestRequest = prefs.getBoolean("unlock_requested", false)
             if (latest != remainingMs) remainingMs = latest
@@ -241,7 +241,7 @@ fun ChildHomeScreen() {
         onApproved = {
             approved = true
             requestSent = false
-            remainingMs = prefs.getLong("remaining_ms", DAILY_MS)
+            remainingMs = SessionGate.displayRemaining(context)
         },
         onCloseApp = { minutes -> context.hostActivity()?.let { DeviceControl.beginMaintenance(it, minutes) }; settings = false },
         onDismiss = { settings = false }
@@ -446,7 +446,7 @@ private fun ParentSettingsDialog(
         confirmButton = {
             if (verified) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (prefs.getLong("remaining_ms",DAILY_MS)>0) Button(onClick = approve) { Text("Onayı ver ve başlat") }
+                    if (SessionGate.displayRemaining(context)>0) Button(onClick = approve) { Text("Onayı ver ve başlat") }
                     else TextButton(onClick = onDismiss) { Text("Bitti") }
                 }
             } else Button(onClick = {

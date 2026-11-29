@@ -1,3 +1,10 @@
+## 2026-11-29 — daily total enforcement and Safety Center switches (candidate)
+
+- Account for all approved recreational activity on the Child device against the parent profile's total daily limit, independent of the grant source and while offline. Use Europe/Istanbul day boundaries, persist accounting with the remaining grant, and fail closed for unknown migration history, suspicious clock drift and interrupted sessions on reboot. The shared parent approval guard requires the new tablet's reported budget. Existing balances are not deleted by migration, but first-day access is conservatively exhausted.
+- Add parent-controlled audio, video and one-shot location switches to the modern Windows Safety Center and shared authorized parent API. Disabling a feature ends matching active requests; disabling location also removes its cached fix. Existing explicit child acceptance and OS permissions remain in effect.
+- Correct the parent's automatic daily allowance reset to an Istanbul calendar day; retain existing families' current-day balance on migration. Daily reset and personal-device behavior need real installation validation.
+- Java 21 Child build, isolated Android total-limit test, JVM tests, Windows frontend build and Python regression suite passed. The physical tablet has not received this candidate; its new installation-specific recovery evidence and real hardware call results are pending. 0.6.0-alpha remains unaccepted.
+
 ## 2026-11-29 — Safety Center audio routing correction
 
 - Add Android's normal MODIFY_AUDIO_SETTINGS permission to Child and Android Parent so the system WebView can select a communication audio device. CAMERA and RECORD_AUDIO still require their usual runtime grants, and each call still requires the child's explicit acceptance.

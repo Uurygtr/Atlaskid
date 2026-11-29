@@ -34,8 +34,9 @@ public final class ScreenTimeService extends Service {
         @Override public void run() {
             SharedPreferences prefs = prefs();
             long before=prefs.getLong("remaining_ms",3600000);
+            boolean wasActive="CHILD_ACTIVE".equals(SessionGate.state(ScreenTimeService.this));
             long next=SessionGate.tick(ScreenTimeService.this);
-            if(before>0 && next==0){expire(prefs);return;}
+            if(wasActive && next==0)expire(prefs);
             if(prefs.getBoolean("parent_approved",false)){
                 for(int minute:new int[]{15,5,1})if(before>minute*60000L && next<=minute*60000L){
                     warn("Son "+minute+" dakika","Ek süre için eğitim veya görev seçebilirsin.");

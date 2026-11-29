@@ -69,6 +69,7 @@ public final class LanClient {
   if("blocked".equals(p.getString("internet_state","")) && !InternetControlService.active)p.edit().putString("internet_state","open").commit();
   JSONObject body=new JSONObject().put("remaining_ms",p.getLong("remaining_ms",3600000)).put("approved",p.getBoolean("parent_approved",false)).put("ack",p.getString("lan_ack",""))
    .put("telemetry",TabletTelemetry.sample(c)).put("protocol",3).put("boot_id",p.getString("boot_id","")).put("state",SessionGate.state(c)).put("capabilities",DeviceControl.capabilities(c)).put("internet_state",p.getString("internet_state","open")).put("vpn_ready",android.net.VpnService.prepare(c)==null);
+  body.put("daily_budget_ms",p.getLong("daily_budget_ms",0));
   body.put("device_status",DeviceStatus.sample(c));
   if(p.contains("command_result"))body.put("command_result",new JSONObject(p.getString("command_result","{}")));
   body.put("policy_client",true).put("inventory",PolicyRuntime.inventory(c)).put("events",EventJournal.pending(c));
