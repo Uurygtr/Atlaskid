@@ -86,3 +86,26 @@ def test_learning_analytics_use_recorded_attempts_and_elapsed_estimate(tmp_path)
     assert analytics['elapsedSeconds']==120 and analytics['timedAttempts']==1
     assert engine.analytics('other')['timedAttempts']==0
     engine.db.close()
+
+
+def test_reading_types_keep_comprehension_and_physical_book_separate(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db')
+    base={'title':'Okuma','category':'okuma','minutes':8,'validation':'parent','minimumCorrect':3}
+    story=engine.configure('tablet',{**base,'contentKind':'reading_comprehension'})
+    attempt=engine.begin('tablet','boot','child',story['id'])
+    assert attempt['passage'] and len(attempt['questions'])==5
+    private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+    result=engine.submit('tablet','boot',attempt['attemptId'],{q['id']:q['expected'] for q in private})
+    assert result['status']=='PENDING_PARENT' and engine.grant('tablet') is None
+    engine.decide('tablet',attempt['attemptId'],True)
+    assert engine.grant('tablet')['minutes']==8
+    book=engine.configure('tablet',{**base,'contentKind':'physical_book'})
+    physical=engine.begin('tablet','boot','child',book['id'])
+    assert physical['passage'] is None and physical['questions']==[]
+    assert engine.submit('tablet','boot',physical['attemptId'],{'declaration':'Okudum'})['status']=='PENDING_PARENT'
+    assert len(engine.pending('tablet'))==1
+    with pytest.raises(ValueError,match='parent verification'):
+        engine.configure('tablet',{**base,'validation':'automatic','contentKind':'physical_book'})
+    with pytest.raises(ValueError,match='reading threshold'):
+        engine.configure('tablet',{**base,'contentKind':'reading_comprehension','minimumCorrect':6})
+    engine.db.close()

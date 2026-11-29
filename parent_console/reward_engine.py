@@ -102,7 +102,8 @@ class RewardEngine:
         if type(t.get('minutes')) is not int or not 1<=t['minutes']<=120 or type(t['enabled']) is not bool:raise ValueError('Invalid reward/enabled')
         if any(type(t[k]) is not int for k in ('min_age','max_age','difficulty')) or not 3<=t['min_age']<=t['max_age']<=17 or not 1<=t['difficulty']<=10:raise ValueError('Invalid age/difficulty')
         if t['validation'] not in ('parent','automatic'):raise ValueError('Invalid validation')
-        if t.get('contentKind') is not None and (t['category'],t['contentKind']) not in (('okuma','reading_comprehension'),('İngilizce','english_vocabulary')):raise ValueError('Invalid content kind')
+        if t.get('contentKind') is not None and (t['category'],t['contentKind']) not in (('okuma','reading_comprehension'),('okuma','physical_book'),('İngilizce','english_vocabulary')):raise ValueError('Invalid content kind')
+        if t.get('contentKind')=='physical_book' and t['validation']!='parent':raise ValueError('Physical book reading requires parent verification')
         if not isinstance(t['weekDays'],list) or any(type(d) is not int or not 1<=d<=7 for d in t['weekDays']):raise ValueError('Invalid schedule')
         if t['category']=='matematik':
             t.setdefault('mathSkills',['addition'])
@@ -112,7 +113,7 @@ class RewardEngine:
         elif t['category']=='İngilizce' and (t['validation']=='automatic' or t.get('contentKind')=='english_vocabulary'):
             t['contentKind']='english_vocabulary';t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
             if type(t['questionCount']) is not int or type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=t['questionCount']<=30:raise ValueError('Invalid quiz threshold')
-        elif t['category']=='okuma' and t['validation']=='automatic':
+        elif t['category']=='okuma' and (t['validation']=='automatic' or t.get('contentKind')=='reading_comprehension'):
             t.setdefault('minimumCorrect',4)
             if type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=len(READING_QUESTIONS):raise ValueError('Invalid reading threshold')
         elif t['validation']=='automatic':raise ValueError('This activity requires parent verification')

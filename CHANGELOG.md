@@ -1,3 +1,9 @@
+## 2026-11-30 — UAT correction: distinguish reading activities (partial)
+
+- The Windows and Android Parent task editors distinguish a tablet comprehension activity from physical-book reading. Physical books require parent review; a comprehension task can use parent or automatic evaluation. Existing reading tasks without a content type retain their prior behavior.
+- Validate comprehension thresholds for both review modes and reject automatic approval of physical-book declarations. Regression coverage checks task creation, actual questions, review and one reward.
+- All Python tests passed using the existing isolated cryptography dependency; Windows frontend build and Android Parent Kotlin compilation with Java 21 succeeded. No APK was installed and no physical UAT was performed for this correction. Other requested UAT corrections and complete end-to-end testing remain open; 0.6.0-alpha remains unaccepted.
+
 ## 2026-11-29 — VPN/session regression: partial safety correction
 
 - Separate required internet-protection failure and schedule restriction from parent-initiated pause; retain outstanding requests, remaining grants and rewards when required VPN protection is unavailable. Active sessions enter a separate protection-unavailable state. The shared backend rejects approval while an enabled web rule lacks confirmed protection, including for older clients.
