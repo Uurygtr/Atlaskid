@@ -93,6 +93,12 @@
 
 # Changelog
 
+## 2026-11-29 — physical recovery evidence
+
+- On the existing installed Child build, verified maintenance across reboot and offline fixture-only recovery. The temporary fixture rule required a fresh expiry: the prior disabled fixture rules had already expired. Lock Task was LOCKED and the fixture was suspended before Wi-Fi was disabled; parent-enabled quick maintenance returned navigation and unsuspended the fixture while Device Owner and USB ADB remained. The original disabled fixture rule and Wi-Fi were restored. Both installation-scoped flags subsequently reported true, the shared approval guard returned ready, and a real-family request was created without approving it.
+- The prior LOCKED-to-maintenance transition coincided with a recorded parent-recovery operation. Its precise initiating UI event was not recorded and is not established. Dismissing the settings dialog after managed entry left Lock Task active in this verification.
+- Do not carry recovery evidence across APK updates based on a self-reported version or component list. A safely relaxed verifier would require independently verified build provenance and complete security dependency coverage, signing and device-integrity checks. No such mechanism is implemented; the existing guard remains in effect. Physical UAT-11–14 and 0.6.0-alpha acceptance remain open.
+
 ## 2026-11-29 — parent-controlled internet filtering
 
 - Add a parent profile switch that keeps saved web rules while explicitly disabling their enforcement. Existing profiles default to enabled. The tablet reports whether protection is required; the shared approval guard requires the new setting and policy version to be acknowledged. Automatic reward resumption uses the same guard.
