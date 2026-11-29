@@ -471,7 +471,8 @@
       "Windows inbound firewall requires user or administrator action",
       "installation-specific offline fixture recovery pending; central guard remains active",
       "real physical call and current-build full lifecycle unverified",
-      "no store publication or alpha acceptance"
+      "no store publication or alpha acceptance",
+      "adversarial wall-clock changes across repeated offline reboots lack independently trusted time verification; do not claim tamper-proof quota"
     ]
   }
 }
