@@ -233,3 +233,14 @@ def test_managed_approval_needs_every_current_safety_evidence(session):
     caps['engine']['background']='BACKGROUND_MONITORING_AVAILABLE'
     b.decide(p['device_id'],True)
     assert d['command']['action']=='approve'
+
+
+def test_managed_end_session_needs_recovery_evidence_and_active_state(session):
+    b,p,_=session;d=b.devices[p['device_id']]
+    d['state']='CHILD_ACTIVE'
+    d['capabilities']={'managed_enabled':True,'device_owner':'available','maintenance':False,'lock_task_active':False,'runtime_error':'','engine':{'background':'BACKGROUND_MONITORING_AVAILABLE'},'recovery_evidence':{'schema':1,'offline_fixture_recovery':False,'maintenance_reboot':True}}
+    with pytest.raises(ValueError,match='Güvenli oturum sonlandırma'):b.send_command(p['device_id'],'pause_lock')
+    assert d['command'] is None
+    d['capabilities']['recovery_evidence']['offline_fixture_recovery']=True
+    b.send_command(p['device_id'],'pause_lock')
+    assert d['command']['action']=='pause_lock'

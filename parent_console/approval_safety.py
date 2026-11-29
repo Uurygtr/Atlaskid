@@ -1,7 +1,7 @@
 """Shared fail-closed eligibility for parent-initiated screen-time approval."""
 import time
 
-def approval_block_reasons(device, now=None):
+def approval_block_reasons(device, now=None, expected_locked=True):
     now = time.time() if now is None else now
     seen = device.get('last_seen', 0)
     age = now - seen if type(seen) in (int, float) else float('inf')
@@ -17,7 +17,7 @@ def approval_block_reasons(device, now=None):
         return reasons + ['Yönetilen mod durumu bilinmiyor.']
     if caps.get('device_owner') != 'available': reasons.append('Device Owner doğrulanmadı.')
     if caps.get('maintenance') is not False: reasons.append('Ebeveyn bakım modu etkin veya durumu bilinmiyor.')
-    if caps.get('lock_task_active') is not True: reasons.append('Yönetilen kiosk kilidi doğrulanmadı.')
+    if caps.get('lock_task_active') is not expected_locked: reasons.append('Oturumun beklenen kiosk durumu doğrulanmadı.')
     if caps.get('runtime_error') != '': reasons.append('Tablet hata durumu var veya bilinmiyor.')
     if not isinstance(caps.get('engine'), dict) or caps['engine'].get('background') != 'BACKGROUND_MONITORING_AVAILABLE': reasons.append('Arka plan zamanlayıcısı doğrulanmadı.')
     evidence = caps.get('recovery_evidence')

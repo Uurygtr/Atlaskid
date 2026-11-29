@@ -92,7 +92,7 @@ class Api:
     def command(self, action, minutes=0):
         # Only explicit actions from this local window are accepted. No command
         # can be executed during refresh or application startup.
-        if action not in ('approve', 'reject', 'set_time', 'gift_minutes'):
+        if action not in ('approve', 'reject', 'set_time', 'gift_minutes', 'pause_lock'):
             return {'ok': False, 'message': 'Bu işlem desteklenmiyor.'}
         if type(minutes) is not int or not 0 <= minutes <= 1440:
             return {'ok': False, 'message': 'Geçersiz süre.'}

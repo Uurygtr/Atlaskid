@@ -156,7 +156,7 @@ def test_daily_allowance_is_authoritative_and_acknowledged(tmp_path):
 def test_reward_resume_is_bound_to_same_boot_and_task_state(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
     try:
-        body={'protocol':3,'boot_id':'b1','remaining_ms':0,'approved':False,'state':'REWARD_PENDING'}
+        body={'protocol':3,'boot_id':'b1','remaining_ms':0,'approved':False,'state':'REWARD_PENDING','capabilities':{'managed_enabled':False}}
         b.sync(p['token'],body)
         a=b.rewards.begin(d,'b1','child','reading');b.rewards.submit(d,'b1',a['attemptId'],{'declaration':'Done'});b.review_attempt(d,a['attemptId'],True)
         command=json.loads(b.sync(p['token'],body)['command_payload']);assert command['resumeSession'] is True
@@ -200,4 +200,15 @@ def test_parent_initiated_unlock_has_new_scoped_session(tmp_path):
         second=json.loads(b.sync(p['token'],body)['command_payload'])
         assert second['sessionId']!=first['sessionId'] and second['sequence']>first['sequence']
         body['boot_id']='new-boot';assert b.sync(p['token'],body)['command_payload'] is None
+    finally:b.close()
+
+
+def test_reward_cannot_resume_managed_session_without_recovery_evidence(tmp_path):
+    b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
+    try:
+        body={'protocol':3,'boot_id':'boot','remaining_ms':0,'approved':False,'state':'REWARD_PENDING','capabilities':{'managed_enabled':True}}
+        b.sync(p['token'],body)
+        a=b.rewards.begin(d,'boot','child','reading');b.rewards.submit(d,'boot',a['attemptId'],{'declaration':'Done'});b.review_attempt(d,a['attemptId'],True)
+        command=json.loads(b.sync(p['token'],body)['command_payload'])
+        assert command['action']=='reward_grant' and command['resumeSession'] is False
     finally:b.close()

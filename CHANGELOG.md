@@ -4,6 +4,7 @@
 
 ### Managed approval readiness — implementation pending physical verification
 - Replace the unconditional managed-mode rejection in source with one shared, fail-closed readiness evaluation. It requires current authenticated tablet state, Device Owner, managed lock task, no active maintenance/error, background timer and installation-bound recovery evidence; the Windows preview reports missing conditions.
+- Apply the same readiness check to learning-reward session resumption and managed session termination; expose a parent-triggered end-session control in the Windows preview.
 - Add child-side evidence for maintenance surviving an actual boot and for parent-authenticated offline Lock Task recovery with the tracked isolated test app restored and listed policies cleared. Evidence is invalidated by an APK update. This development flow requires the dedicated fixture and is not a production release design.
 - Physical reboot reported maintenance still active and lock task inactive. USB ADB became unauthorized after reboot and did not recover following reconnect/server restart; the new build was not installed and physical isolated-app recovery has not been repeated. Existing production guard remains active. No parental approval or duration command was sent.
 

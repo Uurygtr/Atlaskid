@@ -223,7 +223,7 @@ class Bridge:
                     grant=self.rewards.grant(device_id)
                     if grant:
                         attempt_boot=self.rewards.db.execute('SELECT boot FROM attempts WHERE id=?',(grant['attemptId'],)).fetchone()
-                        resume=bool(attempt_boot and attempt_boot[0]==device['boot_id'] and device.get('state') in ('TIME_EXPIRED','TASK_MODE','REWARD_PENDING'))
+                        resume=bool(attempt_boot and attempt_boot[0]==device['boot_id'] and device.get('state') in ('TIME_EXPIRED','TASK_MODE','REWARD_PENDING') and not approval_block_reasons(device))
                         device['command']=self.envelope(device_id,'reward_grant',resumeSession=resume,**grant)
             self.save()
             reply=sign_command(device['command'],token) if protocol==3 else {'command': device['command']}
@@ -271,6 +271,10 @@ class Bridge:
         with self.lock:
             device = self.devices[device_id]
             if device['command']: raise ValueError('Önceki komut henüz alınmadı.')
+            if action == 'pause_lock' and device.get('capabilities', {}).get('managed_enabled') is not False:
+                if device.get('state') != 'CHILD_ACTIVE':raise ValueError('Durdurulacak etkin oturum doğrulanmadı.')
+                reasons = approval_block_reasons(device, expected_locked=False)
+                if reasons:raise ValueError('Güvenli oturum sonlandırma: ' + ' '.join(reasons))
             if action=='open_device':
                 self.require_safe_approval(device)
                 if device.get('protocol') != 3:raise ValueError('Güvenli onay için yeni APK gerekli.')
@@ -305,7 +309,6 @@ class Bridge:
             if route=='/parent/time':
                 self.send_command(device,'set_time',body.get('minutes'));return {'status':'queued'}
             if route=='/parent/pause':
-                if self.devices[device].get('capabilities',{}).get('managed_enabled') is not False:raise ValueError('Managed-mode pause is not yet verified safe')
                 self.send_command(device,'pause_lock');return {'status':'queued'}
             if route=='/parent/tasks':return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device)}
             if route=='/parent/task/save':
