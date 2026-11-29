@@ -22,6 +22,7 @@ public final class PolicyRuntime {
   if(!device.equals(previous.optString("deviceId"))||s.getLong("version")!=previous.optLong("version",-1)){
    c.getSharedPreferences("policy",0).edit().putString("snapshot",s.toString()).commit();enforcedAt=0;
   }
+  SessionGate.reconcileDailyHistory(c,s.optJSONObject("profile"));
  }
  public static synchronized JSONArray inventory(Context c)throws Exception{
   long now=System.currentTimeMillis();if(inventory!=null&&now-inventoryAt<60000)return inventory;

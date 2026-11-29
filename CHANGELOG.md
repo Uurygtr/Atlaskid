@@ -1,3 +1,8 @@
+## 2026-11-29 — reconcile unknown daily usage
+
+- Add a short-lived, signed parent-policy reconciliation for the unknown-history sentinel. It preserves recorded usage, remains bound to the Istanbul day, rejects active sessions, clock errors and replay, and does not change the central approval guard.
+- The owner chose a 120-minute daily limit and requested that recorded sessions be counted. An isolated emulator verified reconciliation and replay prevention; physical installation and fresh installation-specific recovery verification are pending.
+
 ## 2026-11-29 — return from family call
 
 - During an approved Android session, open the family call in a separate temporary task and close it on call completion, allowing Android to resume the previously visible app. If the session ended or Lock Task is active, return to the controlled Child screen. Call errors remain visible until dismissed.

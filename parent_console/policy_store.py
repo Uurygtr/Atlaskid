@@ -67,6 +67,12 @@ class PolicyStore:
         p={**DEFAULTS,**body}
         if not isinstance(p['name'],str) or len(p['name'])>100 or (p['birthYear'] is not None and (type(p['birthYear']) is not int or not 2000<=p['birthYear']<=datetime.now().year)):raise ValueError('Invalid child profile')
         if type(p['dailyMinutes']) is not int or not 1<=p['dailyMinutes']<=1440:raise ValueError('Invalid daily allowance')
+        correction=p.get('dailyReconciliation')
+        if correction is not None:
+            if not isinstance(correction,dict) or set(correction)!={'id','day','usedMs','expiresAt'}:raise ValueError('Invalid daily reconciliation')
+            if not isinstance(correction['id'],str) or not re.fullmatch(r'[0-9a-f]{32}',correction['id']):raise ValueError('Invalid reconciliation id')
+            if not isinstance(correction['day'],str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',correction['day']):raise ValueError('Invalid reconciliation day')
+            if type(correction['usedMs']) is not int or not 0<=correction['usedMs']<=86400000 or type(correction['expiresAt']) is not int or correction['expiresAt']<=0:raise ValueError('Invalid reconciliation values')
         if p['newAppPolicy'] not in ('DEFAULT_ALLOW','DEFAULT_BLOCK','REQUIRE_PARENT_APPROVAL'):raise ValueError('Invalid default policy')
         for key in ('allowedFrom','allowedUntil'):
             if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',p[key]):raise ValueError('Invalid allowed hours')

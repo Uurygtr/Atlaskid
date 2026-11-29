@@ -96,6 +96,20 @@ public final class SessionGate {
  }
  public static String state(Context c){return prefs(c).getString("state","BOOTING");}
  public static synchronized void connected(Context c){prefs(c).edit().putLong("last_sync_elapsed",SystemClock.elapsedRealtime()).remove("network_error").commit();eventIfOffline(c);}
+ /** Apply a signed, parent-authorized policy correction only to the unknown-history sentinel. */
+ public static synchronized void reconcileDailyHistory(Context c,JSONObject profile)throws JSONException{
+  JSONObject correction=profile==null?null:profile.optJSONObject("dailyReconciliation");if(correction==null)return;
+  SharedPreferences p=prefs(c);long wall=System.currentTimeMillis(),elapsed=SystemClock.elapsedRealtime();
+  String day=p.getString("daily_day","");long used=p.getLong("daily_used",0);
+  DailyScreenLimit.Record current=DailyScreenLimit.advance(day,used,p.getLong("daily_wall",wall),p.getLong("daily_elapsed",elapsed),wall,elapsed,0,86400000L,false,p.getLong("daily_drift",0));
+  String id=correction.optString("id","");long recorded=correction.optLong("usedMs",-1);
+  boolean clockProblem=current.clockProblem||wall<p.getLong("daily_wall",wall)||elapsed<p.getLong("daily_elapsed",elapsed);
+  if(!DailyScreenLimit.mayReconcile(day,used,correction.optString("day",""),recorded,correction.optLong("expiresAt",0),wall,id,p.getString("daily_reconciliation_id",""),state(c).equals("CHILD_ACTIVE"),clockProblem))return;
+  int minutes=profile.optInt("dailyMinutes",0);if(minutes<1||minutes>1440)return;
+  JSONObject detail=new JSONObject().put("day",day).put("usedMs",recorded).put("reason","parent-authorized historical session reconciliation");
+  if(!EventJournal.recordAt(c,"quota-reconcile-"+id,"DAILY_HISTORY_RECONCILED",wall,detail))throw new IllegalStateException("Süre düzeltmesi kaydedilemedi.");
+  if(!p.edit().putLong("daily_used",recorded).putLong("daily_wall",wall).putLong("daily_elapsed",elapsed).putLong("daily_drift",current.drift).putLong("daily_budget_ms",Math.max(0,minutes*60000L-recorded)).putString("daily_reconciliation_id",id).commit())throw new IllegalStateException("Süre düzeltmesi uygulanamadı.");
+ }
  public static synchronized void disconnected(Context c,Exception e){
   prefs(c).edit().putString("network_error",e.toString()).apply();
   String current=state(c);

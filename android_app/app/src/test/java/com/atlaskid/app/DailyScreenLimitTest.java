@@ -17,4 +17,14 @@ public class DailyScreenLimitTest {
  @Test public void rebootWithUnknownDayFailsClosed(){long now=t("2026-11-29T20:59:59Z");var r=DailyScreenLimit.advance("2026-11-29",0,now,50000,now+5000,1000,0,60*MIN,false);assertEquals(0,DailyScreenLimit.available(r,60*MIN));}
  @Test public void interruptedActiveSessionFailsClosed(){long now=t("2026-11-29T12:00:00Z");var r=DailyScreenLimit.advance("2026-11-29",0,now,50000,now+5000,1000,0,60*MIN,true);assertEquals(0,DailyScreenLimit.available(r,60*MIN));}
  @Test public void repeatedSmallClockJumpsCannotAccumulate(){long now=t("2026-11-29T12:00:00Z");var first=DailyScreenLimit.advance("2026-11-29",0,now,1000,now+61000,2000,0,60*MIN,false,0);assertFalse(first.clockProblem);var second=DailyScreenLimit.advance(first.day,first.used,first.wall,first.elapsed,now+122000,3000,0,60*MIN,false,first.drift);assertFalse(second.clockProblem);var third=DailyScreenLimit.advance(second.day,second.used,second.wall,second.elapsed,now+183000,4000,0,60*MIN,false,second.drift);assertTrue(third.clockProblem);}
+ @Test public void reconciliationOnlyAcceptsFreshParentRecordForUnknownHistory(){
+  long now=t("2026-11-29T12:00:00Z");String id="0123456789abcdef0123456789abcdef";
+  assertTrue(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-29",90*MIN,now+60000,now,id,"",false,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",60*MIN,"2026-11-29",0,now+60000,now,id,"",false,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-29",0,now+60000,now,id,id,false,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-28",0,now+60000,now,id,"",false,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-29",0,now-1,now,id,"",false,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-29",0,now+60000,now,id,"",true,false));
+  assertFalse(DailyScreenLimit.mayReconcile("2026-11-29",86400000L,"2026-11-29",0,now+60000,now,id,"",false,true));
+ }
 }

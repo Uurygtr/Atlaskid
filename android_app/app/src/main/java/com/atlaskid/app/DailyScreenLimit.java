@@ -46,5 +46,11 @@ public final class DailyScreenLimit {
   return new Record(today,newCharged,wall,elapsed,oldCharged+newCharged,false,drift);
  }
  public static long available(Record record,long limit){return record.clockProblem?0:Math.max(0,Math.min(DAY,limit)-record.used);}
+ /** A parent may reconcile an unknown-history sentinel once, using recorded session time. */
+ public static boolean mayReconcile(String storedDay,long storedUsed,String requestDay,long recordedUsed,long expires,long now,String id,String previousId,boolean active,boolean clockProblem){
+  return !active && !clockProblem && storedUsed==DAY && storedDay.equals(day(now)) && storedDay.equals(requestDay)
+   && recordedUsed>=0 && recordedUsed<=DAY && expires>=now && expires-now<=600000L
+   && id.matches("[0-9a-f]{32}") && !id.equals(previousId);
+ }
  private DailyScreenLimit(){}
 }

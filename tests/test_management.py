@@ -58,6 +58,13 @@ def test_profile_and_migration_preserves_data(tmp_path):
     try:assert s.snapshot('d')==snapshot
     finally:s.db.close()
 
+def test_profile_reconciliation_validation_and_round_trip(store):
+    correction={'id':'a'*32,'day':'2026-11-29','usedMs':90*60000,'expiresAt':1795965000000}
+    store.set_profile('d',{'dailyMinutes':120,'dailyReconciliation':correction})
+    assert store.profile('d')[1]['dailyReconciliation']==correction
+    for bad in ({**correction,'usedMs':-1},{**correction,'usedMs':True},{**correction,'id':'bad'},{**correction,'day':'tomorrow'}):
+        with pytest.raises(ValueError):store.set_profile('d',{'dailyReconciliation':bad})
+
 def test_signed_policy_snapshot_and_reconnect(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code)
     try:
