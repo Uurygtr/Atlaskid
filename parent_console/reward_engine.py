@@ -92,7 +92,7 @@ class RewardEngine:
     def templates(self):
         return [dict(id=t.id,title=t.title,category=t.category,minutes=t.minutes,min_age=t.min_age,max_age=t.max_age,difficulty=t.difficulty,enabled=True,validation='parent',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))) for t in TASKS]+[
             dict(id='reading-story',title='Hikâyeyi oku ve keşfet',category='okuma',minutes=10,min_age=7,max_age=12,difficulty=1,enabled=True,validation='parent',contentKind='reading_comprehension',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))),
-            dict(id='language',title='İngilizce kelime çalış',category='İngilizce',minutes=10,enabled=True,validation='parent'),
+            dict(id='language',title='İngilizce kelime keşfi',category='İngilizce',minutes=10,min_age=3,max_age=17,difficulty=1,enabled=True,validation='parent',contentKind='english_vocabulary',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))),
             dict(id='exercise',title='10 dakika hareket et',category='fiziksel aktivite',minutes=10,enabled=True,validation='parent'),
             dict(id='custom',title='Özel görev',category='özel görev',minutes=10,enabled=True,validation='parent')]
     def configure(self,device,raw):
@@ -121,18 +121,18 @@ class RewardEngine:
         old=self.db.execute('SELECT device FROM task_definitions WHERE id=?',(t['id'],)).fetchone()
         if old and old[0]!=device:raise ValueError('Task scope mismatch')
         # Seed overrides use per-device IDs so one family's template cannot change another's.
-        if t['id'] in {x['id'] for x in self.templates()[:4]}:t['id']=device+':'+t['id']
+        if t['id'] in {x['id'] for x in self.templates()[:5]}:t['id']=device+':'+t['id']
         with self.db:self.db.execute('INSERT OR REPLACE INTO task_definitions VALUES(?,?,?)',(t['id'],device,json.dumps(t)))
         return t
     def catalog(self,device=None,include_disabled=False):
         rows=[json.loads(r[0]) for r in self.db.execute('SELECT body FROM task_definitions WHERE device=?',(device,))] if device else []
         overridden={r['id'].split(':',1)[-1] for r in rows}
-        items=[t for t in self.templates()[:4] if t['id'] not in overridden]+rows
+        items=[t for t in self.templates()[:5] if t['id'] not in overridden]+rows
         return items if include_disabled else [t for t in items if t.get('enabled',True) and time.localtime().tm_wday+1 in t.get('weekDays',list(range(1,8)))]
     def definition(self,key,task_id=None):
         row=self.db.execute('SELECT body FROM attempt_definitions WHERE attempt=?',(key,)).fetchone()
         if row:return json.loads(row[0])
-        return next(t for t in self.templates()[:4] if t['id']==task_id)
+        return next(t for t in self.templates()[:5] if t['id']==task_id)
     def reward_timezone(self,device):
         row=self.db.execute('SELECT timezone FROM reward_settings WHERE device=?',(device,)).fetchone()
         return row[0] if row else 'Europe/Istanbul'
@@ -161,8 +161,10 @@ class RewardEngine:
             for i in range(task.get('questionCount',5)):
                 questions.append(generate_math(skills[secrets.randbelow(len(skills))],task.get('difficulty',1),i))
         elif task['category']=='İngilizce' and task.get('contentKind')=='english_vocabulary':
+            used_vocabulary=set()
             for i in range(task.get('questionCount',5)):
-                questions.append(generate_english(task.get('difficulty',1),i))
+                question=generate_english(task.get('difficulty',1),i,exclude=used_vocabulary)
+                questions.append(question);used_vocabulary.add(question['vocabularyIndex'])
         elif task['category']=='okuma' and (task.get('validation')=='automatic' or task.get('contentKind')=='reading_comprehension'):
             task={**task,'passage':READING_PASSAGE}
             for i,(prompt,choices,expected) in enumerate(READING_QUESTIONS):
@@ -175,7 +177,7 @@ class RewardEngine:
         return self.public_attempt(key,raw,task)
     def public_attempt(self,key,raw,task):
         questions=json.loads(raw)
-        return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'passage':task.get('passage'), 'minimumCorrect':task.get('minimumCorrect',4) if questions else None,'questions':[{'id':q['id'],'prompt':q['prompt'],**({'hint':q['hint']} if 'hint' in q else {}),**({'choices':q['choices']} if 'choices' in q else {})} for q in questions]}
+        return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'passage':task.get('passage'), 'minimumCorrect':task.get('minimumCorrect',4) if questions else None,'questions':[{'id':q['id'],'prompt':q['prompt'],**({'hint':q['hint']} if 'hint' in q else {}),**({'choices':q['choices']} if 'choices' in q else {}),**({'illustration':q['illustration']} if 'illustration' in q else {})} for q in questions]}
     def submit(self,device,boot,key,answers):
         row=self.db.execute('SELECT status,questions,boot,created,task FROM attempts WHERE id=? AND device=?',(key,device)).fetchone()
         if not row or row[2]!=boot:raise ValueError('Attempt scope mismatch')

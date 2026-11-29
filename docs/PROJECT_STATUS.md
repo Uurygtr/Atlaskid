@@ -1,3 +1,9 @@
+## 2026-11-30 — Academy English and visible location request (partial)
+
+- Expose the existing English vocabulary exercise in the default Academy catalog, preserving per-family overrides; add original pictograms and avoid repeating words within one test.
+- Show a visible location request above other apps when the user has granted overlay permission; location sharing remains an explicit decision, with the existing notification as fallback.
+- Targeted learning tests and the full Python suite passed; Android debug build and unit tests passed. Physical device deployment, real location consent and real browser filtering remain unverified. No release acceptance is claimed.
+
 ## 2026-11-30 — UAT rule saving and task visibility
 
 - Limit Windows rule-editor submissions to fields accepted by the parent API, preserving stored metadata on updates. Include per-task latest attempt status in the authenticated child catalog so pending review no longer hides unrelated activities.

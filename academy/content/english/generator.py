@@ -11,10 +11,19 @@ WORDS=(('cat','kedi'),('dog','köpek'),('bird','kuş'),('fish','balık'),('horse
        ('sun','güneş'),('moon','ay'),('cloud','bulut'),('umbrella','şemsiye'),('egg','yumurta'))
 
 
-def generate(difficulty,question_id,randbelow=secrets.randbelow):
+# Original emoji illustrations identify the subject, never the answer choice.
+ILLUSTRATIONS=('🐈','🐕','🐦','🐟','🐎','🐇','🦁','🐅','🐻','🐒',
+               '🍎','🍐','🍊','🍌','🍋','📖','✏️','🪑','🪑','🚪',
+               '🪟','🎒','⚽','🪁','🌳','🌼','🏠','🚗','⛵','⭐',
+               '☀️','🌙','☁️','☂️','🥚')
+
+
+def generate(difficulty,question_id,randbelow=secrets.randbelow,exclude=None):
     if type(difficulty) is not int or not 1<=difficulty<=10:raise ValueError('Invalid vocabulary difficulty')
     band=1 if difficulty<=3 else 2 if difficulty<=6 else 3
-    index=randbelow(len(WORDS));en,tr=WORDS[index]
+    available=[i for i in range(len(WORDS)) if i not in (exclude or set())]
+    if not available: available=list(range(len(WORDS)))
+    index=available[randbelow(len(available))];en,tr=WORDS[index]
     other=[i for i in range(len(WORDS)) if i!=index]; picks=[]
     for _ in range(2):picks.append(other.pop(randbelow(len(other))))
     indices=[index]+picks
@@ -33,4 +42,4 @@ def generate(difficulty,question_id,randbelow=secrets.randbelow):
     correct_position=choices.index(correct)
     return {'id':str(question_id),'prompt':prompt,'expected':chr(65+correct_position),'hint':hint,'explanation':explanation,
             'choices':[{'id':chr(65+i),'text':choice} for i,choice in enumerate(choices)],
-            'contentVersion':VERSION,'difficultyBand':band,'vocabularyIndex':index}
+            'contentVersion':VERSION,'difficultyBand':band,'vocabularyIndex':index,'illustration':ILLUSTRATIONS[index]}

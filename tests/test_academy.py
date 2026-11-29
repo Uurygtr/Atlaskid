@@ -139,3 +139,23 @@ def test_pending_result_status_does_not_hide_other_assigned_tasks(tmp_path):
     assert engine.task_statuses('tablet')=={'math-5':'STARTED','reading':'PENDING_PARENT'}
     assert engine.task_statuses('other')=={}
     engine.db.close()
+
+def test_fifteen_question_math_history_contains_each_actual_answer(tmp_path):
+    engine=RewardEngine(tmp_path/'math-history.sqlite3')
+    try:
+        task=engine.configure('tablet',{'id':'math-assessment','title':'Matematik testi','category':'matematik','minutes':5,'validation':'parent','questionCount':15,'minimumCorrect':12,'mathSkills':['addition','subtraction']})
+        attempt=engine.begin('tablet','boot','child',task['id'])
+        private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+        answers={q['id']:q['expected'] for q in private}
+        answers[private[0]['id']]=''
+        result=engine.submit('tablet','boot',attempt['attemptId'],answers)
+        assert result['score']==14 and result['status']=='PENDING_PARENT'
+        row=engine.history('tablet')[0]
+        assert len(row['questions'])==15
+        for question in row['questions']:
+            assert question['answer']==answers[question['id']]
+            assert question['expected']==next(q['expected'] for q in private if q['id']==question['id'])
+            assert question['correct']==bool(question['answer'])
+        engine.decide('tablet',attempt['attemptId'],True)
+        assert engine.grant('tablet')['minutes']==5
+    finally:engine.db.close()

@@ -27,3 +27,19 @@ def test_english_quiz_is_server_graded_and_existing_manual_tasks_stay_manual(tmp
         manual={'id':'manual','title':'Manuel görev','category':'İngilizce','minutes':3,'validation':'parent'}
         engine.configure('child',manual);assert not engine.begin('child','boot','profile','manual')['questions']
     finally:engine.db.close()
+
+def test_default_english_is_visible_illustrated_and_respects_family_override(tmp_path):
+    engine=RewardEngine(tmp_path/'english-default.sqlite3')
+    try:
+        task=next(t for t in engine.catalog('family-a') if t['id']=='language')
+        assert task['contentKind']=='english_vocabulary'
+        attempt=engine.begin('family-a','boot','child','language')
+        assert len(attempt['questions'])==5
+        assert all(q.get('illustration') and 'expected' not in q for q in attempt['questions'])
+        raw=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+        assert len({q['vocabularyIndex'] for q in raw})==5
+        engine.configure('family-a',{**task,'enabled':False})
+        assert not any(t['id'].endswith('language') for t in engine.catalog('family-a'))
+        assert any(t['id']=='language' for t in engine.catalog('family-b'))
+    finally:
+        engine.db.close()

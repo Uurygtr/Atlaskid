@@ -134,7 +134,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
      Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-      Icon(if(task.optString("category")=="okuma") Icons.Outlined.MenuBook else Icons.Outlined.Calculate,contentDescription=null,modifier=Modifier.size(28.dp))
+      Icon(when(task.optString("category")){"okuma"->Icons.Outlined.MenuBook;"İngilizce"->Icons.Outlined.Translate;else->Icons.Outlined.Calculate},contentDescription=null,modifier=Modifier.size(28.dp))
       Spacer(Modifier.width(18.dp))
       Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(task.getString("title"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold);Text("${if(group=="PENDING_PARENT") "İnceleme bekliyor" else if(group=="STARTED") "Devam ediyor" else if(task.optString("validation")=="automatic") "Doğrulanınca" else "Ebeveyn onayıyla"} · ${task.getInt("minutes")} dk",style=MaterialTheme.typography.bodyMedium)}
       Icon(Icons.Outlined.ArrowForward,contentDescription=null)
@@ -173,6 +173,10 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
      val question=questions.getJSONObject(i)
      Text("Soru ${i+1} / ${questions.length()}",style=MaterialTheme.typography.titleMedium)
      Row{TextButton(onClick={showHints=!showHints}){Text(if(showHints)"İpucunu gizle" else "İpucu")};TextButton(onClick={if(i in flagged)flagged.remove(i) else flagged.add(i)}){Text(if(i in flagged)"İşareti kaldır" else "Tekrar bak")}}
+     val illustration=question.optString("illustration", "")
+     if(illustration.isNotBlank()) Surface(shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.tertiaryContainer,modifier=Modifier.fillMaxWidth().padding(vertical=10.dp)) {
+      Text(illustration,modifier=Modifier.padding(18.dp).semantics { contentDescription="Soru görseli" },fontSize=56.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+     }
      val choices=question.optJSONArray("choices")
      if(showHints&&!question.isNull("hint"))Text("İpucu: ${question.getString("hint")}",fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
      if(choices==null)OutlinedTextField(answers[i],{answers[i]=it.take(100)},label={Text(question.getString("prompt"))})
