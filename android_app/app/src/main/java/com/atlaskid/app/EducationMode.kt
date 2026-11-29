@@ -47,19 +47,21 @@ fun MonitoringSetup() {
 }
 
 @Composable
-fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
+fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview: () -> Unit) {
  val c=LocalContext.current
  val prefs=remember{c.getSharedPreferences("child_session",0)}
  val scope=rememberCoroutineScope()
  var catalog by remember{mutableStateOf(org.json.JSONArray())}
  var progress by remember{mutableStateOf(JSONObject())}
  var feedback by rememberSaveable{mutableStateOf("")}
+ var explanations by rememberSaveable{mutableStateOf("")}
  var attempt by remember{mutableStateOf(prefs.getString("active_attempt",null)?.let{JSONObject(it)})}
  var message by remember{mutableStateOf("")}
  var busy by remember{mutableStateOf(false)}
+ var offlinePractice by remember{mutableStateOf(false)}
  var status by remember{mutableStateOf(prefs.getString("attempt_status","") ?: "")}
  LaunchedEffect(Unit){
-  if(!preview)SessionGate.event(c,ChildStateMachine.Event.TASK)
+  if(!preview && !fromWaiting)SessionGate.event(c,ChildStateMachine.Event.TASK)
   while(true){
    try{
     val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/tasks",JSONObject())}
@@ -76,13 +78,14 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
   Surface(color=Color(0xFFEDE5FF),shape=RoundedCornerShape(26.dp)){
    Column(Modifier.fillMaxWidth().padding(24.dp)){
     Text("AtlasKid Akademi",fontSize=28.sp,fontWeight=FontWeight.Bold)
-    Text(if(preview)"Test görünümü · süren değişmez." else "Süren tamamlandı.",fontSize=22.sp)
+    Text(if(preview)"Test görünümü · süren değişmez." else if(fromWaiting)"Öğrenmeye başlayabilirsin." else "Süren tamamlandı.",fontSize=22.sp)
     Text("Öğren, keşfet ve yeni süre kazan.",fontSize=17.sp)
     if(progress.has("completed"))Text("Tamamlanan: ${progress.optInt("completed")} etkinlik  ·  Kazanılan: ${progress.optInt("minutes_earned")} dk",fontSize=15.sp,modifier=Modifier.padding(top=10.dp))
    }
   }
-  if(preview)TextButton(onClick=onExitPreview){Text("Test görünümünü kapat")}
+  if(preview || fromWaiting)TextButton(onClick=onExitPreview){Text(if(preview)"Test görünümünü kapat" else "Geri dön")}
   if(feedback.isNotEmpty())Text(feedback,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+  if(explanations.isNotEmpty())Text(explanations,fontSize=15.sp,lineHeight=22.sp)
   if(status=="PENDING_PARENT")Text("Çalışman ulaştı. Ebeveyninin incelemesi bekleniyor.",fontSize=18.sp)
   else {
    if(status=="RETRY_REQUIRED")Text("Biraz daha çalışalım. Görevdeki doğru cevap hedefine ulaşmayı dene.")
@@ -93,7 +96,7 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
     FilledTonalButton(enabled=!busy,onClick={scope.launch{
      busy=true
      try{val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts",JSONObject().put("taskId",task.getString("id")))}
-      attempt=reply;status="STARTED";feedback="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
+      attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();message=""
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
      Column{Text(task.getString("title"),fontSize=22.sp);Text("${if(task.optString("validation")=="automatic") "Cevapların doğrulanınca" else "Ebeveyn onayıyla"} ${task.getInt("minutes")} dakika")}
@@ -101,22 +104,27 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
    }
   }
   if(message.isNotEmpty())Text(message)
+  TextButton(onClick={offlinePractice=true}){Text("Bağlantısız matematik alıştırması")}
   TextButton(onClick={SessionGate.request(c);message="Açma isteğin kaydedildi. Bağlantı varsa ebeveyne gönderilecek."}){Text("Ebeveynden kullanım onayı iste")}
  }
+ if(offlinePractice)OfflineMathPractice(onClose={offlinePractice=false})
  if(attempt!=null&&status=="STARTED"){
   val current=attempt!!
   val questions=current.getJSONArray("questions")
   val answers=remember(current.optString("attemptId")){mutableStateListOf<String>().apply{repeat(questions.length()){add("")}}}
   var declared by remember(current.optString("attemptId")){mutableStateOf(false)}
+  var showHints by rememberSaveable(current.optString("attemptId")){mutableStateOf(false)}
   AlertDialog(onDismissRequest={status=""},title={Text(current.getString("title"))},text={
    Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
     if(!current.isNull("passage")){
      Text("Okuma zamanı",fontWeight=FontWeight.Bold,fontSize=18.sp)
      Text(current.getString("passage"),modifier=Modifier.padding(vertical=12.dp),fontSize=16.sp,lineHeight=24.sp)
     }
+    if(questions.length()>0)TextButton(onClick={showHints=!showHints}){Text(if(showHints)"İpuçlarını gizle" else "İpuçlarını göster")}
     for(i in 0 until questions.length()){
      val question=questions.getJSONObject(i)
      val choices=question.optJSONArray("choices")
+     if(showHints&&!question.isNull("hint"))Text("İpucu: ${question.getString("hint")}",fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
      if(choices==null)OutlinedTextField(answers[i],{answers[i]=it.take(100)},label={Text(question.getString("prompt"))})
      else {
       Text("${i+1}. ${question.getString("prompt")}",fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=12.dp))
@@ -142,9 +150,34 @@ fun EducationMode(preview: Boolean, onExitPreview: () -> Unit) {
      val marks=(0 until results.length()).joinToString("  "){i->"${i+1}: ${if(results.getJSONObject(i).optBoolean("correct")) "✓" else "✗"}"}
      "${reply.optInt("score")}/${results.length()} doğru  ·  $marks"
     } else ""
+    explanations=if(results!=null)(0 until results.length()).mapNotNull{i->
+     val result=results.getJSONObject(i);val explanation=result.optString("explanation")
+     if(explanation.isBlank())null else "${i+1}. $explanation"
+    }.joinToString("\n") else ""
     if(!preview&&status=="PENDING_PARENT")SessionGate.event(c,ChildStateMachine.Event.SUBMIT)
     message=""
    }catch(e:Exception){message="Gönderilemedi. Cevapların bu ekranda duruyor; tekrar deneyebilirsin."}finally{busy=false}
   }}){Text("Kontrol için gönder")}},dismissButton={TextButton(onClick={status=""}){Text("Geri")}})
  }
+}
+
+
+/** Local practice never creates rewards, approval, usage time or server records. */
+@Composable
+private fun OfflineMathPractice(onClose: () -> Unit){
+ var left by remember{mutableIntStateOf(kotlin.random.Random.nextInt(1,10))}
+ var right by remember{mutableIntStateOf(kotlin.random.Random.nextInt(1,10))}
+ var answer by rememberSaveable{mutableStateOf("")}
+ var result by rememberSaveable{mutableStateOf("")}
+ AlertDialog(onDismissRequest=onClose,title={Text("Matematik alıştırması")},text={
+  Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
+   Text("Bağlantısız çalışabilirsin. Bu alıştırma süre ödülü kazandırmaz.")
+   Text("$left + $right = ?",fontSize=24.sp,fontWeight=FontWeight.Bold)
+   OutlinedTextField(value=answer,onValueChange={answer=it.filter(Char::isDigit).take(3);result=""},label={Text("Yanıtın")},singleLine=true)
+   if(result.isNotEmpty())Text(result)
+  }
+ },confirmButton={
+  if(result.startsWith("Harika"))TextButton(onClick={left=kotlin.random.Random.nextInt(1,10);right=kotlin.random.Random.nextInt(1,10);answer="";result=""}){Text("Yeni soru")}
+  else TextButton(enabled=answer.isNotEmpty(),onClick={result=if(answer.toIntOrNull()==left+right)"Harika, doğru buldun!" else "Bir kez daha deneyebilirsin."}){Text("Kontrol et")}
+ },dismissButton={TextButton(onClick=onClose){Text("Kapat")}})
 }

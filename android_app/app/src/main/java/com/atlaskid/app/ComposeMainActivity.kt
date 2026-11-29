@@ -136,6 +136,7 @@ fun ChildHomeScreen() {
     var settings by remember { mutableStateOf(false) }
     var setupDone by remember { mutableStateOf(prefs.getBoolean("setup_complete", existingParentSetup)) }
     var educationPreview by remember { mutableStateOf(false) }
+    var academyOpen by rememberSaveable { mutableStateOf(false) }
     val expired = remainingMs <= 0L
     androidx.activity.compose.BackHandler(enabled = DeviceControl.managed(context) && !DeviceControl.maintenance(context) && !approved) { }
     LaunchedEffect(context) {
@@ -155,6 +156,7 @@ fun ChildHomeScreen() {
             val latestRequest = prefs.getBoolean("unlock_requested", false)
             if (latest != remainingMs) remainingMs = latest
             if (latestApproved != approved) approved = latestApproved
+            if (latestApproved) academyOpen = false
             if (latestRequest != requestSent) requestSent = latestRequest
             if (!settings) DeviceControl.present(context as android.app.Activity)
             delay(1000)
@@ -189,12 +191,13 @@ fun ChildHomeScreen() {
         ) {
             if (approved || expired) MascotHeader() else WaitingHeader()
             when {
-                expired || educationPreview -> EducationMode(educationPreview) {
+                expired || educationPreview || academyOpen -> EducationMode(educationPreview, fromWaiting=academyOpen) {
                     prefs.edit().putBoolean("education_preview", false).apply()
                     educationPreview = false
+                    academyOpen = false
                 }
                 approved -> { ActiveTimerContent(remainingMs); AllowedApps() }
-                else -> WaitingContent(remainingMs, requestSent) {
+                else -> WaitingContent(remainingMs, requestSent, onAcademy = { academyOpen = true }) {
                     SessionGate.request(context)
                     requestSent = true
                 }
@@ -289,7 +292,7 @@ private fun WaitingHeader() {
 }
 
 @Composable
-private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onRequest: () -> Unit) {
+private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onAcademy: () -> Unit, onRequest: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Tablet kullanım için ebeveyn onayı bekliyor.", color = Navy)
         if(!DeviceControl.managed(LocalContext.current)) Text(if (DeviceControl.owner(LocalContext.current)) "Cihaz sahibi hazır; yönetilen çocuk modu etkin değil." else "Cihaz koruması etkin değil: Device Owner kurulumu gerekli.", color = Secondary)
@@ -317,6 +320,11 @@ private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onRequest: (
             Icon(Icons.Outlined.Send, contentDescription = null, modifier = Modifier.size(27.dp))
             Spacer(Modifier.width(10.dp))
             Text(if (requestSent) "Ebeveyn yanıtı bekleniyor" else "Ebeveynden açma talebi gönder", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(onClick = onAcademy, modifier = Modifier.fillMaxWidth().height(58.dp), shape = RoundedCornerShape(20.dp)) {
+            Icon(Icons.Outlined.School, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text("Akademi'yi aç", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
         Surface(shape = RoundedCornerShape(20.dp), color = Mint, modifier = Modifier.fillMaxWidth()) {
             Text(

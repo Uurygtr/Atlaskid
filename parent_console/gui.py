@@ -13,6 +13,7 @@ from parent_console.family import FamilyUI
 from parent_console.tablet_preview import TabletPreview, LocationPreview
 from tkinter import messagebox, simpledialog
 from parent_console.design import Card, icon
+from parent_console.paths import application_root
 from parent_console.lan_bridge import Bridge, start_lan_server
 import math
 import subprocess
@@ -31,7 +32,7 @@ class Panel:
         self.last_result_id = None
         self.window = window
         self.device = device if device is not None else MockDevice()
-        self.log_path = log_path if log_path is not None else Path(__file__).resolve().parents[1] / "logs" / "panel.log"
+        self.log_path = log_path if log_path is not None else application_root() / "logs" / "panel.log"
         self.family = None
         self.management = None
         self.tablet_preview = None
@@ -39,7 +40,7 @@ class Panel:
         self.saved = 0
         self.shown = 0
         self.closed = False
-        self.lan = bridge if bridge is not None else Bridge(Path(__file__).resolve().parents[1] / "data" / "lan")
+        self.lan = bridge if bridge is not None else Bridge(application_root() / "data" / "lan")
         try:
             self.lan_server = (server_factory or start_lan_server)(self.lan)
         except OSError:
@@ -260,7 +261,7 @@ class Panel:
             if time.monotonic() >= self.lan.expires or self.lan.attempts >= 10:
                 self.lan.renew()
         addresses = sorted({i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET) if not i[4][0].startswith("127.")})
-        cert = Path(__file__).resolve().parents[1] / "data" / "lan" / "cert.pem"
+        cert = application_root() / "data" / "lan" / "cert.pem"
         fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text(encoding="utf-8"))).hexdigest() if cert.exists() else ""
         if not addresses or not fingerprint:
             messagebox.showwarning("Tablet bağlantısı", "Yerel ağ adresi veya sertifika bulunamadı.", parent=self.window)
@@ -447,7 +448,7 @@ def main():
     parser.add_argument("--minutes", type=float, default=None)
     args = parser.parse_args()
     try:
-        device = MockDevice(args.minutes * 60) if args.minutes is not None else PersistentDevice(Path(__file__).resolve().parents[1] / "data" / "device.json")
+        device = MockDevice(args.minutes * 60) if args.minutes is not None else PersistentDevice(application_root() / "data" / "device.json")
     except (ValueError, OSError, KeyError) as error:
         # OneDrive can temporarily lock the simulation file; keep the live LAN panel usable.
         device = MockDevice()
@@ -457,7 +458,7 @@ def main():
     window = tk.Tk()
     panel = Panel(window, device)
     try:
-        panel.family = FamilyUI(panel, Path(__file__).resolve().parents[1] / "data" / "family.json")
+        panel.family = FamilyUI(panel, application_root() / "data" / "family.json")
     except (OSError, ValueError, KeyError) as error:
         messagebox.showerror("Ayarlar açılamadı", "Aile ayarları okunamadı. Dosya değiştirilmedi.\n" + str(error), parent=window)
         panel.close()

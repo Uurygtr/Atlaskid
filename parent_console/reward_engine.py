@@ -59,6 +59,21 @@ READING_QUESTIONS = (
 )
 
 
+READING_HINTS = (
+    "Hikâyenin ilk cümlesini yeniden oku.",
+    "Elif'in evden ne getirdiğini düşün.",
+    "İkinci gün onunla birlikte kimlerin çalıştığını bul.",
+    "Hikâyenin sonlarına doğru fidandaki değişimi ara.",
+    "Elif'in hikâyenin sonunda ne düşündüğüne bak.",
+)
+READING_EXPLANATIONS = (
+    "İlk cümlede Elif'in solmuş bir fidan gördüğü söyleniyor.",
+    "Elif evden su getirip fidanı suladı.",
+    "Elif ertesi gün arkadaşlarıyla çevreyi temizledi.",
+    "Birkaç hafta sonra fidanın yeni yaprakları çıktı.",
+    "Elif küçük iyiliklerin zamanla büyüyebileceğini düşündü.",
+)
+
 class RewardEngine:
     def __init__(self,path):
         self.db=sqlite3.connect(path,check_same_thread=False)
@@ -68,6 +83,8 @@ class RewardEngine:
         self.db.executescript('''CREATE TABLE IF NOT EXISTS task_definitions(id TEXT PRIMARY KEY,device TEXT NOT NULL,body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS attempt_definitions(attempt TEXT PRIMARY KEY,body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS reward_settings(device TEXT PRIMARY KEY, timezone TEXT NOT NULL);''')
+        if 'submitted' not in {row[1] for row in self.db.execute('PRAGMA table_info(attempts)')}:
+            with self.db:self.db.execute('ALTER TABLE attempts ADD COLUMN submitted REAL')
         if 'issued' not in {row[1] for row in self.db.execute('PRAGMA table_info(rewards)')}:
             with self.db:self.db.execute('ALTER TABLE rewards ADD COLUMN issued REAL')
     def templates(self):
@@ -134,20 +151,20 @@ class RewardEngine:
         if task['category']=='matematik':
             for i in range(task.get('questionCount',5)):
                 a,b=secrets.randbelow(10*task.get('difficulty',1))+1,secrets.randbelow(10*task.get('difficulty',1))+1
-                questions.append(vars(Question(str(i),f'{a} + {b} = ?',str(a+b))))
+                questions.append({**vars(Question(str(i),f'{a} + {b} = ?',str(a+b))), 'hint':'Sayıları parçalara ayırıp toplayabilirsin.', 'explanation':f'{a} ile {b} toplandığında {a+b} eder.'})
         elif task['category']=='okuma' and (task.get('validation')=='automatic' or task.get('contentKind')=='reading_comprehension'):
             task={**task,'passage':READING_PASSAGE}
             for i,(prompt,choices,expected) in enumerate(READING_QUESTIONS):
-                questions.append({'id':str(i),'prompt':prompt,'expected':expected,'choices':[{'id':chr(65+j),'text':text} for j,text in enumerate(choices)]})
+                questions.append({'id':str(i),'prompt':prompt,'expected':expected,'hint':READING_HINTS[i],'explanation':READING_EXPLANATIONS[i],'choices':[{'id':chr(65+j),'text':text} for j,text in enumerate(choices)]})
         key=secrets.token_hex(16);raw=json.dumps(questions)
         with self.db:
             self.db.execute("UPDATE attempts SET status='ABANDONED' WHERE device=? AND status='STARTED'",(device,))
-            self.db.execute('INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?,?)',(key,device,boot,profile,task['id'],'STARTED',raw,None,None,time.time()))
+            self.db.execute('INSERT INTO attempts(id,device,boot,profile,task,status,questions,answers,score,created) VALUES(?,?,?,?,?,?,?,?,?,?)',(key,device,boot,profile,task['id'],'STARTED',raw,None,None,time.time()))
             self.db.execute('INSERT INTO attempt_definitions VALUES(?,?)',(key,json.dumps(task)))
         return self.public_attempt(key,raw,task)
     def public_attempt(self,key,raw,task):
         questions=json.loads(raw)
-        return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'passage':task.get('passage'), 'minimumCorrect':task.get('minimumCorrect',4) if questions else None,'questions':[{'id':q['id'],'prompt':q['prompt'],**({'choices':q['choices']} if 'choices' in q else {})} for q in questions]}
+        return {'attemptId':key,'taskId':task['id'],'title':task['title'],'minutes':task['minutes'],'passage':task.get('passage'), 'minimumCorrect':task.get('minimumCorrect',4) if questions else None,'questions':[{'id':q['id'],'prompt':q['prompt'],**({'hint':q['hint']} if 'hint' in q else {}),**({'choices':q['choices']} if 'choices' in q else {})} for q in questions]}
     def submit(self,device,boot,key,answers):
         row=self.db.execute('SELECT status,questions,boot,created,task FROM attempts WHERE id=? AND device=?',(key,device)).fetchone()
         if not row or row[2]!=boot:raise ValueError('Attempt scope mismatch')
@@ -160,11 +177,11 @@ class RewardEngine:
         status='PENDING_PARENT' if not qs or score>=minimum else 'RETRY_REQUIRED'
         if status=='PENDING_PARENT' and qs and task.get('validation')=='automatic':status='APPROVED'
         with self.db:
-            self.db.execute('UPDATE attempts SET status=?,answers=?,score=? WHERE id=?',(status,json.dumps(answers),score,key))
+            self.db.execute('UPDATE attempts SET status=?,answers=?,score=?,submitted=? WHERE id=?',(status,json.dumps(answers),score,time.time(),key))
             if status=='APPROVED':
                 self._check_daily_limit(device,task)
                 self.db.execute('INSERT INTO rewards(id,attempt,device,minutes,issued) VALUES(?,?,?,?,?)',(secrets.token_hex(16),key,device,task['minutes'],time.time()))
-        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None,'results':[{'id':q['id'],'correct':answers[q['id']].strip()==q['expected']} for q in qs]}
+        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None,'results':[{'id':q['id'],'correct':answers[q['id']].strip()==q['expected'],'explanation':q.get('explanation','')} for q in qs]}
     def pending(self,device):
         rows=self.db.execute("SELECT id,task,questions,answers,score FROM attempts WHERE device=? AND status='PENDING_PARENT' ORDER BY created",(device,)).fetchall()
         return [{'id':r[0],'title':self.definition(r[0],r[1])['title'],'questions':json.loads(r[2]),'answers':json.loads(r[3]),'score':r[4]} for r in rows]
@@ -193,4 +210,8 @@ class RewardEngine:
         daily=[dict(day=r[0],attempts=r[1],completed=r[2],correct=r[3],questions=r[4]) for r in self.db.execute("SELECT date(created,'unixepoch'),COUNT(*),SUM(status='APPROVED'),COALESCE(SUM(score),0),COALESCE(SUM(json_array_length(questions)),0) FROM attempts WHERE device=? AND status!='STARTED' GROUP BY 1 ORDER BY 1 DESC LIMIT 30",(device,))]
         rewards=[dict(day=r[0],minutes=r[1]) for r in self.db.execute("SELECT date(a.created,'unixepoch'),SUM(r.minutes) FROM rewards r JOIN attempts a ON a.id=r.attempt WHERE r.device=? GROUP BY 1 ORDER BY 1 DESC LIMIT 30",(device,))]
         categories=[dict(category=r[0],completed=r[1]) for r in self.db.execute("SELECT COALESCE(json_extract(d.body,'$.category'),a.task),COUNT(*) FROM attempts a LEFT JOIN attempt_definitions d ON d.attempt=a.id WHERE a.device=? AND a.status='APPROVED' GROUP BY 1",(device,))]
-        return {'daily':daily,'rewards':rewards,'categories':categories}
+        skills=[]
+        for category,correct,questions,completed in self.db.execute("""SELECT COALESCE(json_extract(d.body,'$.category'),a.task),COALESCE(SUM(a.score),0),COALESCE(SUM(json_array_length(a.questions)),0),SUM(a.status='APPROVED') FROM attempts a LEFT JOIN attempt_definitions d ON d.attempt=a.id WHERE a.device=? AND a.status NOT IN ('STARTED','ABANDONED') GROUP BY 1""",(device,)):
+            skills.append({'category':category,'correct':correct,'questions':questions,'completed':completed})
+        timing=self.db.execute("SELECT COUNT(*),COALESCE(SUM(MIN(3600,MAX(0,submitted-created))),0) FROM attempts WHERE device=? AND submitted IS NOT NULL AND submitted>=created",(device,)).fetchone()
+        return {'daily':daily,'rewards':rewards,'categories':categories,'skills':skills,'elapsedSeconds':int(timing[1]),'timedAttempts':timing[0]}

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Integrated preview development — not 0.6.0 acceptance
+- Android Child 0.5.12-alpha adds Academy navigation while waiting for approval, hints and post-submission explanations, and offline addition practice that never grants rewards.
+- Add minimal battery/charging/network telemetry, validated on the authenticated PC bridge; stale device status is not shown as live. No Wi-Fi identifiers, location, audio or video are collected.
+- Add recorded category-level learning accuracy and clearly labeled estimated attempt elapsed time; old attempts remain untimed.
+- Produce a reproducible, unsigned Windows Parent onedir preview with a stable per-user data directory; existing source-run pairing is not migrated automatically.
+- The 0.6.0-alpha integrated release criteria remain unmet. Device Owner and kiosk behavior were not changed or physically validated in this milestone.
+
 ### Academy and local reward calendar
 - Android Child 0.5.11-alpha adds a server-graded reading comprehension activity, accessible multiple-choice controls, per-question feedback, and recorded learning/reward totals in the Academy screen. The default reading activity needs parent approval; parents may configure automatic grading.
 - Daily reward limits use a per-device parent-configurable IANA zone, defaulting to Europe/Istanbul. Backward clock jumps greater than five minutes block new rewards until corrected; legacy reward timestamps retain their historical fallback. Windows installations need the tzdata dependency.

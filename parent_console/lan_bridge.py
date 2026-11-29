@@ -1,4 +1,6 @@
 """Authenticated local tablet bridge. Run with python -m parent_console.lan_bridge."""
+from parent_console.device_status import validate_device_status
+from parent_console.paths import application_root
 from parent_console.tablet_data import validate_telemetry, validate_education
 import hashlib
 import os
@@ -19,7 +21,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = application_root()
 DATA = ROOT / 'data' / 'lan'
 
 
@@ -79,6 +81,7 @@ class Bridge:
             if type(remaining) is not int or not 0 <= remaining <= 86400000:
                 raise ValueError('Geçersiz süre.')
             telemetry = validate_telemetry(body['telemetry']) if 'telemetry' in body else None
+            device_status = validate_device_status(body['device_status']) if 'device_status' in body else None
             education = validate_education(body['education']) if 'education' in body else None
             protocol = body.get('protocol', 1)
             device.setdefault('next_allowance_at',time.time()+86400)
@@ -147,6 +150,9 @@ class Bridge:
             request = body.get('request', '')
             if protocol != 3 and request and request != device.get('request'):
                 device.update(request=request, pending=True)
+            if device_status is not None:
+                device['device_status']=device_status
+                device['device_status_received_at']=time.time()
             if telemetry is not None:
                 device['telemetry'] = telemetry
                 self.policies.ingest_usage(device_id,telemetry)

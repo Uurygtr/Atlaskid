@@ -9,6 +9,8 @@ def test_reading_quiz_public_data_feedback_and_reward_once(tmp_path):
     assert 'fidan' in attempt['passage'] and len(attempt['questions'])==5
     assert all(len(q['choices'])==3 and 'expected' not in q for q in attempt['questions'])
     assert 'expected' not in json.dumps(attempt)
+    assert 'explanation' not in json.dumps(attempt)
+    assert all(q.get('hint') for q in attempt['questions'])
     private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
     answers={q['id']:q['expected'] for q in private}
     answers['0']='C'
@@ -16,7 +18,8 @@ def test_reading_quiz_public_data_feedback_and_reward_once(tmp_path):
     assert result['status']=='PENDING_PARENT' and result['score']==4
     assert engine.grant('tablet') is None
     engine.decide('tablet',attempt['attemptId'],True)
-    assert result['results'][0]=={'id':'0','correct':False}
+    assert result['results'][0]['id']=='0' and result['results'][0]['correct'] is False
+    assert result['results'][0]['explanation']
     assert engine.progress('tablet')=={'completed':1,'minutes_earned':10}
     assert engine.submit('tablet','boot',attempt['attemptId'],answers)['status']=='APPROVED'
     assert engine.progress('tablet')['minutes_earned']==10
@@ -65,4 +68,21 @@ def test_clock_rollback_fails_closed(tmp_path):
         engine.submit('tablet','boot',a['attemptId'],{'declaration':'ok'});engine.decide('tablet',a['attemptId'],True)
     with patch('parent_console.reward_engine.time.time',return_value=now-600):
         with pytest.raises(ValueError,match='Saat geriye'):engine.begin('tablet','boot','child','reading')
+    engine.db.close()
+
+
+def test_learning_analytics_use_recorded_attempts_and_elapsed_estimate(tmp_path):
+    from unittest.mock import patch
+    engine=RewardEngine(tmp_path/'academy.db')
+    with patch('parent_console.reward_engine.time.time',return_value=1800000000):
+        attempt=engine.begin('tablet','boot','child','reading-story')
+    private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+    with patch('parent_console.reward_engine.time.time',return_value=1800000120):
+        engine.submit('tablet','boot',attempt['attemptId'],{q['id']:q['expected'] for q in private})
+        engine.decide('tablet',attempt['attemptId'],True)
+    analytics=engine.analytics('tablet')
+    reading=next(item for item in analytics['skills'] if item['category']=='okuma')
+    assert reading['correct']==5 and reading['questions']==5 and reading['completed']==1
+    assert analytics['elapsedSeconds']==120 and analytics['timedAttempts']==1
+    assert engine.analytics('other')['timedAttempts']==0
     engine.db.close()

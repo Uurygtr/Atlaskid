@@ -1,5 +1,14 @@
 # Project status
 
+## Integrated preview development — 2026-11-29
+
+- IMPLEMENTED: Android Child 0.5.12-alpha adds Academy access from the parent-waiting screen, hints/explanations and offline, unrewarded addition practice. Parent session and reward authorization remain server-controlled.
+- IMPLEMENTED: battery, charging and network type sent from Android, validated on authenticated sync; Windows shows only recently reported data. Emulated Android reported battery 100%, charging false and no active network; end-to-end physical transmission remains unverified.
+- IMPLEMENTED: skill-level recorded quiz accuracy and an explicitly estimated start-to-submission duration, including breaks; older tasks have no duration.
+- VERIFIED: 107 Python tests passed; Java 21 debug Android build and JVM tests passed; Windows onedir executable launched successfully using a separate, empty LOCALAPPDATA test location.
+- WINDOWS PREVIEW: new executable stores data under %LOCALAPPDATA%/AtlasKid and does not import or overwrite source-run family data. First-run HTTPS certificate generation still requires Git for Windows OpenSSL at its existing hard-coded path. Full paired-device behavior remains unverified for this package.
+- NOT RELEASED: 0.6.0-alpha acceptance remains unmet. No physical tablet update, restrictive kiosk test, Android Parent app, iOS API integration, consent-based calls/location, full visual redesign, dark mode or production rollout occurred.
+
 ## Academy and reward calendar milestone — 2026-11-29
 
 - IMPLEMENTED: Android Child Academy reading passage, five comprehension questions, choice UI, question-level feedback and recorded progress. Default reward approval remains with the parent; supported automatic grading is explicitly configurable. Existing server-side arithmetic engine is retained.

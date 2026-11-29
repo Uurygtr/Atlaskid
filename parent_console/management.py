@@ -239,6 +239,12 @@ class ManagementWindow:
         completed=sum(r['completed'] for r in a['tasks']['daily']);correct=sum(r['correct'] for r in a['tasks']['daily']);questions=sum(r['questions'] for r in a['tasks']['daily'])
         lines+=[f'Son 30 kayıtlı günde tamamlanan görev: {completed} · Kazanılan süre: {sum(r["minutes"] for r in a["tasks"]["rewards"])} dk']
         if questions:lines+=[f'Soru doğruluğu: {correct}/{questions} (%{100*correct/questions:.0f})']
+        for skill in a['tasks']['skills']:
+            if skill['questions']:
+                lines.append(f"{skill['category']}: {skill['correct']}/{skill['questions']} doğru · {skill['completed']} onaylı görev")
+        if a['tasks']['timedAttempts']:
+            lines.append(f"Tahmini görev süresi: {a['tasks']['elapsedSeconds']/60:.1f} dk · {a['tasks']['timedAttempts']} deneme (başlangıç–gönderim arası, molalar dahil)")
+        else:lines.append('Görev süresi: henüz kaydedilmedi.')
         if a['hourly']:
             day=a['hourly'][0]['day'];lines+=['Saatlik kullanım (UTC, '+day+'): '+', '.join(f'{r["hour"]:02d}:00 {r["milliseconds"]/60000:.1f} dk' for r in a['hourly'] if r['day']==day)]
         lines+=['İlk / son uygulama açılışları (UTC):']+[r['package']+' · '+time.strftime('%H:%M',time.gmtime(r['firstUse']/1000))+' / '+time.strftime('%H:%M',time.gmtime(r['lastUse']/1000)) for r in a['activity'][:8]]

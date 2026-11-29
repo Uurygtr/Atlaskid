@@ -1,0 +1,27 @@
+{
+  "release_target": "0.6.0-alpha",
+  "release_status": "not_accepted",
+  "source_base": "01c360e",
+  "android_child": {
+    "version": "0.5.12-alpha",
+    "versionCode": 18,
+    "build": "debug",
+    "sha256": "7223879928af28e18f68e67631e4bd755e661f93acd9bfa4a891cde8185dbc3e",
+    "physical_tested": false
+  },
+  "windows_parent": {
+    "build": "unsigned onedir preview",
+    "sha256": "c6c1102d38710f748043546ea4fe9c2647325bbffa1522c798fcdd66fad2cb40",
+    "startup_smoke_tested": true,
+    "full_pairing_tested": false
+  },
+  "tests": {
+    "python_passed": 107,
+    "android_debug_build": "passed",
+    "android_jvm": "passed",
+    "android_device_status": "isolated emulator only"
+  },
+  "android_parent": "not_implemented",
+  "ios_parent": "unbuilt source prototype",
+  "kiosk_physical_lifecycle": "not_verified"
+}

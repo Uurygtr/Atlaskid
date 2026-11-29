@@ -26,6 +26,18 @@ def safety_snapshot(state, now, language="tr"):
         "tr":{"CHILD_ACTIVE":"Kullanım açık","WAITING_FOR_PARENT":"Ebeveyn bekleniyor","APPROVAL_PENDING":"Onay bekleniyor","TIME_EXPIRED":"Süre doldu","PAUSED_BY_PARENT":"Ebeveyn duraklattı","LOCKED_BY_PARENT":"Ebeveyn kilitledi","OFFLINE_LOCKED":"Çevrimdışı kilitli"},
         "en":{"CHILD_ACTIVE":"Session active","WAITING_FOR_PARENT":"Waiting for parent","APPROVAL_PENDING":"Awaiting approval","TIME_EXPIRED":"Time expired","PAUSED_BY_PARENT":"Paused by parent","LOCKED_BY_PARENT":"Locked by parent","OFFLINE_LOCKED":"Offline and locked"},
     }
+    status=state.get("device_status") if isinstance(state.get("device_status"),dict) else {}
+    status_seen=state.get("device_status_received_at")
+    status_fresh=type(status_seen) in (int,float) and 0<status_seen<=now and now-status_seen<20 and online
+    # Do not present last week's battery as a current value just because an old client synced.
+    if not status_fresh:status={}
+    percent=status.get("battery_percent")
+    battery=f"%{percent}" if type(percent) is int and 0<=percent<=100 else t["not_reported"]
+    charging=status.get("charging")
+    charging=t["yes"] if charging is True else t["no"] if charging is False else t["not_reported"]
+    networks={"tr":{"wifi":"Wi-Fi","cellular":"Mobil ağ","ethernet":"Ethernet","other":"Diğer ağ","none":"Bağlantı yok"},"en":{"wifi":"Wi-Fi","cellular":"Cellular","ethernet":"Ethernet","other":"Other network","none":"No connection"}}
+    network=networks.get(language,networks["tr"]).get(status.get("network"),t["not_reported"])
+    if status.get("network_validated") is False:network += " · " + ("internet doğrulanmadı" if language=="tr" else "internet not validated")
     raw_session=state.get("state")
     session=session_labels.get(language,session_labels["tr"]).get(raw_session,raw_session or t["unknown"])
     result=state.get("policy_result") if isinstance(state.get("policy_result"),dict) else {}
@@ -38,7 +50,7 @@ def safety_snapshot(state, now, language="tr"):
         "managed":boolean("managed_enabled"),
         "kiosk":boolean("lock_task_active"),
         "policy":str(result.get("message") or t["not_reported"]),
-        "battery":t["not_reported"], "charging":t["not_reported"],
+        "battery":battery, "charging":charging, "network":network,
         "location":t["unavailable"], "calls":t["unavailable"],
         "stale":not online,
     }
@@ -47,8 +59,8 @@ def safety_snapshot(state, now, language="tr"):
 class SafetyCenter:
     """Native read-only dashboard; it intentionally has no unimplemented actions."""
     LABELS={
-        "tr":{"title":"Ailenin güvenlik merkezi", "subtitle":"Eşleştirilmiş tabletin son doğrulanmış raporu", "stale":"Çevrimdışı: değerler son rapora aittir; canlı durumu göstermeyebilir.", "live":"Değerler tabletin son eşzamanlama raporundan alınmıştır.", "connection":"Bağlantı", "last_seen":"Son eşzamanlama", "session":"Oturum durumu", "remaining":"Kalan süre", "owner":"Cihaz sahipliği", "managed":"Yönetilen mod", "kiosk":"Kiosk kilidi", "policy":"Son politika sonucu", "battery":"Pil", "charging":"Şarj durumu", "location":"Konum paylaşımı", "calls":"Sesli ve görüntülü görüşme", "privacy":"Konum ve arama özellikleri henüz uygulanmadı. Kamera veya mikrofon açılmaz, konum istenmez."},
-        "en":{"title":"Family safety center", "subtitle":"Latest authenticated report from the paired tablet", "stale":"Offline: values are from the last report and may not reflect the current state.", "live":"Values come from the tablet's latest synchronization report.", "connection":"Connection", "last_seen":"Last synchronization", "session":"Session state", "remaining":"Time remaining", "owner":"Device owner", "managed":"Managed mode", "kiosk":"Kiosk lock", "policy":"Last policy result", "battery":"Battery", "charging":"Charging", "location":"Location sharing", "calls":"Audio and video calls", "privacy":"Location and calls are not implemented yet. No camera, microphone or location access is requested."},
+        "tr":{"title":"Ailenin güvenlik merkezi", "subtitle":"Eşleştirilmiş tabletin son doğrulanmış raporu", "stale":"Çevrimdışı: değerler son rapora aittir; canlı durumu göstermeyebilir.", "live":"Değerler tabletin son eşzamanlama raporundan alınmıştır.", "connection":"Bağlantı", "last_seen":"Son eşzamanlama", "session":"Oturum durumu", "remaining":"Kalan süre", "owner":"Cihaz sahipliği", "managed":"Yönetilen mod", "kiosk":"Kiosk kilidi", "policy":"Son politika sonucu", "battery":"Pil", "charging":"Şarj durumu", "network":"Tablet ağı", "location":"Konum paylaşımı", "calls":"Sesli ve görüntülü görüşme", "privacy":"Konum ve arama özellikleri henüz uygulanmadı. Kamera veya mikrofon açılmaz, konum istenmez."},
+        "en":{"title":"Family safety center", "subtitle":"Latest authenticated report from the paired tablet", "stale":"Offline: values are from the last report and may not reflect the current state.", "live":"Values come from the tablet's latest synchronization report.", "connection":"Connection", "last_seen":"Last synchronization", "session":"Session state", "remaining":"Time remaining", "owner":"Device owner", "managed":"Managed mode", "kiosk":"Kiosk lock", "policy":"Last policy result", "battery":"Battery", "charging":"Charging", "network":"Tablet network", "location":"Location sharing", "calls":"Audio and video calls", "privacy":"Location and calls are not implemented yet. No camera, microphone or location access is requested."},
     }
     def __init__(self, parent):
         import tkinter as tk
@@ -63,7 +75,7 @@ class SafetyCenter:
         ttk.Label(parent,textvariable=self.notice,wraplength=950).pack(anchor="w",pady=(4,12))
         grid=ttk.Frame(parent);grid.pack(fill="both",expand=True)
         self.names={};self.values={}
-        fields=("connection","last_seen","session","remaining","owner","managed","kiosk","policy","battery","charging","location","calls")
+        fields=("connection","last_seen","session","remaining","owner","managed","kiosk","policy","battery","charging","network","location","calls")
         for i,key in enumerate(fields):
             card=tk.Frame(grid,bg="#FFFFFF",highlightbackground="#E9E3F3",highlightthickness=1,padx=16,pady=12)
             card.grid(row=i//3,column=i%3,sticky="nsew",padx=5,pady=5)
