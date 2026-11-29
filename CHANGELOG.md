@@ -227,3 +227,9 @@
 - For an accepted call during an approved unlocked session or parent maintenance, enter Android picture-in-picture when the user leaves the call screen. If it cannot stay visible, the existing stop behavior ends capture. The camera/microphone indicator remains visible; closing the call still stops media.
 - Show incoming calls above other apps during maintenance as well, but require a person at the tablet to accept before media starts, even if direct calling is enabled. Device lock, permissions and the managed approval guard remain intact.
 - Java 21 build and 29 Android JVM tests passed. Isolated emulator checks verified visible PiP for an accepted call, rejection of PiP before acceptance, manual consent during maintenance, and the incoming call screen in front of Settings while in maintenance. These checks used no live camera or microphone; physical testing remains pending.
+
+## 2026-11-29 — physical recovery for call-window update
+
+- Installed the matching-signed 886a5c0 Child APK over the existing physical installation; Android overlay permission, Device Owner, ADB and family data were preserved. Maintenance persisted over reboot and recorded evidence for this installation.
+- With the tablet offline and only the isolated test application targeted, confirmed Lock Task LOCKED and the fixture suspended; the quick parent maintenance control then returned Lock Task to NONE, restored the fixture and recorded current-installation offline recovery evidence. Wi-Fi was restored and the temporary fixture rule disabled.
+- Managed mode was re-enabled with the fixture unsuspended and no active test policy; the shared approval guard reported no remaining blockers. Real audio/video, foreground presentation and picture-in-picture on the physical tablet remain to be verified by the owner.
