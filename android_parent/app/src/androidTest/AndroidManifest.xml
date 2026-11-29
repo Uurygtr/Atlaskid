@@ -1,1 +1,1 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"><instrumentation android:name="com.atlaskid.parent.ParentSmoke" android:targetPackage="com.atlaskid.parent"/></manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><instrumentation android:name="com.atlaskid.parent.ParentSmoke" android:targetPackage="com.atlaskid.parent"/><instrumentation android:name="com.atlaskid.parent.SafetyStatusSmoke" android:targetPackage="com.atlaskid.parent"/></manifest>
