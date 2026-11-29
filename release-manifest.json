@@ -393,5 +393,23 @@
       "Physical lifecycle not retested for this milestone",
       "0.6.0-alpha not accepted"
     ]
+  },
+  "vocabulary_milestone_921dc58": {
+    "source_commit": "921dc58",
+    "status": "not_accepted",
+    "candidate_directory": "releases/milestone-0.6.0-alpha.2-921dc58",
+    "android_parent": "0.1.2-dev.2 (4), built but not installed",
+    "windows_parent": "0.2.0-dev.2, packaged but not started",
+    "math_content": "1.0.0, six skill types, three bands",
+    "english_content": "1.0.0, 35 original bilingual vocabulary words in three bands; pronunciation and listening not implemented",
+    "tests": "166 Python tests and five subtests passed; Android Parent debug build passed",
+    "current_running": "c745f58 Windows and 0.1.2-dev.1 Android Parent remain active for owner testing",
+    "device": "Child unchanged; previous recovery evidence preserved",
+    "blockers": [
+      "Audio/video and location not implemented",
+      "Daily total reward cap not fully enforced",
+      "Physical lifecycle not independently verified for current Child installation",
+      "Product alpha not accepted"
+    ]
   }
 }
