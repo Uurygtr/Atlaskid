@@ -44,3 +44,7 @@ work/
 data/
 
 .venv-lan/
+
+# Modern desktop frontend dependencies and generated assets
+node_modules/
+dist/

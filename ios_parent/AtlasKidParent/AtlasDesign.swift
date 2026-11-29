@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Semantic system colours adapt independently to iOS Light and Dark appearances.
 enum AtlasDesign {
-    static let accent = Color(red: 0.36, green: 0.30, blue: 0.65)
+    static let accent = Color(red: 0.39, green: 0.36, blue: 1.0)
     static let background = Color(uiColor: .systemGroupedBackground)
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let radius: CGFloat = 20

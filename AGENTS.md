@@ -8,3 +8,7 @@
 - Preserve existing behavior and run relevant tests. Record failures, limitations, and manual tests truthfully.
 - Maintain CHANGELOG.md and docs/PROJECT_STATUS.md for meaningful milestones. Do not claim release readiness or a verified version without evidence.
 - Communicate with the owner in Turkish; use English for technical identifiers and documentation.
+
+## Authoritative visual references
+
+The owner-approved visual targets are the unmodified files under `design/approved/`: `01_Windows_Parent.png`, `02_Android_Parent.png`, `03_iOS_Parent.png`, and `04_Android_Child.png`. Implement real accessible interactive interfaces in this identity; do not use full mockup images as application backgrounds or fabricate live data.

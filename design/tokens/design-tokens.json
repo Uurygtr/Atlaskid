@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0-design-preview",
+  "colors": {"midnightNavy":"#10142C","electricIndigo":"#635BFF","oceanBlue":"#00C2FF","emerald":"#24D6A5","sunrise":"#FFB454","coral":"#FF719A","cloud":"#F3F5FB","white":"#FFFFFF"},
+  "spacingDp": [4,8,12,16,24,32],
+  "minimumTouchTargetDp": 48,
+  "radiiDp": {"small":12,"panel":22,"hero":28},
+  "reducedMotion": "Respect platform settings; no motion required for core tasks."
+}

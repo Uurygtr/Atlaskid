@@ -10,6 +10,7 @@ struct FamilyDashboardView: View {
                     Text("ATLAS / FAMILY").font(.caption.weight(.bold)).tracking(1.5).foregroundStyle(AtlasDesign.accent)
                     Text(model.paired ? "Ailenin alanı" : "Birlikte başlayalım").font(.largeTitle.bold())
                     Text(model.paired ? "Önemli olan her şey, bir bakışta." : "Ailenin alanını güvenli bir şekilde bağla.").foregroundStyle(.secondary)
+                    Image("AcademyLandscape").resizable().scaledToFit().frame(maxHeight: 155).accessibilityHidden(true)
                     if !model.message.isEmpty { Text(model.message).font(.footnote).padding(12).frame(maxWidth:.infinity, alignment:.leading).background(AtlasDesign.surface, in: RoundedRectangle(cornerRadius: 12)) }
                     if !model.paired {
                         AtlasPanel {

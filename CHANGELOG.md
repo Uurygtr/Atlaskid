@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Owner-approved design direction — first implementation, not accepted
+- Preserve four owner-provided references and add original generated standalone Academy and rocket illustrations, with source notes and initial shared semantic tokens.
+- Apply the new palette and illustrated Academy header to Android Child 0.5.14-design.1; install using an in-place update on the physical tablet. Apply the initial palette and illustrated dashboard header to Android Parent 0.1.1-design.1 on its emulator.
+- Add a separate React/TypeScript/WebView2 desktop read-only preview; the existing parent service and family data remain authoritative. SwiftUI source gains an adaptive illustration asset but is unbuilt.
+- This is not full visual fidelity or product completion. The new Windows frontend cannot send parent commands; Child emulator reported a startup ANR once; mobile parent remains unpaired with the real family. Kiosk and recovery were not tested.
+
 ### Atlas design work in progress
 - Restructure Android Parent with family, screen time, Academy and settings navigation while retaining existing API operations. Add semantic light/dark palettes and Turkish/English UI labels.
 - Redesign Child Academy and active-time compositions, improve dark text contrast, add a Windows navigation rail to existing actions, and update uncompiled SwiftUI layouts.

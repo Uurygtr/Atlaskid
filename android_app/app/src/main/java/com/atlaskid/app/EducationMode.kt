@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +84,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
    Text("Merakın seni nereye götürecek?",style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
    Text(if(preview)"Test görünümü · süren değişmez." else if(fromWaiting)"Bir etkinlik seç, kendi hızında öğren." else "Bir mola ver ve yeni şeyler keşfet.",style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
   }
+  Image(painter=painterResource(R.drawable.academy_landscape),contentDescription="Akademi manzarası",contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().heightIn(max=190.dp))
   Surface(color=MaterialTheme.colorScheme.primaryContainer,contentColor=MaterialTheme.colorScheme.onPrimaryContainer,shape=RoundedCornerShape(24.dp)) {
    Column(Modifier.fillMaxWidth().padding(22.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
     Text("ÖĞRENME YOLCULUĞUN",style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp,fontWeight=FontWeight.Bold)

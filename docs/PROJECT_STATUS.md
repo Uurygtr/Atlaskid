@@ -107,3 +107,8 @@ Physical Child debug update and existing-server communication verified. Android 
 ## Atlas design work in progress
 
 Design branch from 5a08f3b. Android parent and child preview APKs built; parent installed on its emulator, child installed on a separate emulator. Windows preview package startup tested in an isolated profile. SwiftUI has not been built. Screenshots cover only unpaired parent and offline child Academy. Full redesign, dark mode coverage, localized screens and visual acceptance are outstanding. 0.6.0-alpha remains unaccepted.
+
+
+## Approved design direction — initial implementation
+
+Owner-approved reference images are in design/approved. See design/ASSET_ORIGINS.md and design/tokens/design-tokens.json. Android Child 0.5.14-design.1 is installed on the physical tablet; Device Owner remains and lock task is NONE. Android Parent 0.1.1-design.1 is installed on the configured API 36 16 KB emulator. New Windows React/WebView2 frontend is read-only and its packaged preview starts; existing Windows Parent remains responsible for live control. SwiftUI is uncompiled. Owner did not pair Android Parent during this session. Physical tablet reported Wi-Fi with a recent sync and no ADB port forwarding, but USB was not physically disconnected. Child emulator had an ANR during startup, then reached Academy after relaunch; cause not established. Full fidelity, full cross-platform design, secure parental commands in the new Windows shell, recovery and end-to-end lifecycle remain unverified. 0.6.0-alpha is not accepted.

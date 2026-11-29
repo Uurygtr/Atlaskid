@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,8 +35,8 @@ import org.json.JSONObject
 import java.util.UUID
 
 private object Atlas {
- val light=lightColorScheme(primary=Color(0xFF5447A6),onPrimary=Color.White,primaryContainer=Color(0xFFE8E4FF),onPrimaryContainer=Color(0xFF271D68),background=Color(0xFFF7F6FA),onBackground=Color(0xFF211F2B),surface=Color.White,onSurface=Color(0xFF211F2B),surfaceVariant=Color(0xFFEFEDF5),onSurfaceVariant=Color(0xFF514E60),outline=Color(0xFF797586))
- val dark=darkColorScheme(primary=Color(0xFFC9C0FF),onPrimary=Color(0xFF2F256E),primaryContainer=Color(0xFF413780),onPrimaryContainer=Color(0xFFE8E4FF),background=Color(0xFF15141C),onBackground=Color(0xFFE8E6F0),surface=Color(0xFF201E29),onSurface=Color(0xFFE8E6F0),surfaceVariant=Color(0xFF302E3B),onSurfaceVariant=Color(0xFFCAC5D7),outline=Color(0xFF9892A6))
+ val light=lightColorScheme(primary=Color(0xFF635BFF),onPrimary=Color.White,primaryContainer=Color(0xFFE8E4FF),onPrimaryContainer=Color(0xFF271D68),background=Color(0xFFF3F5FB),onBackground=Color(0xFF10142C),surface=Color.White,onSurface=Color(0xFF10142C),surfaceVariant=Color(0xFFEFEDF5),onSurfaceVariant=Color(0xFF514E60),outline=Color(0xFF797586))
+ val dark=darkColorScheme(primary=Color(0xFFC9C0FF),onPrimary=Color(0xFF2F256E),primaryContainer=Color(0xFF413780),onPrimaryContainer=Color(0xFFE8E4FF),background=Color(0xFF10142C),onBackground=Color(0xFFE8E6F0),surface=Color(0xFF1B2442),onSurface=Color(0xFFE8E6F0),surfaceVariant=Color(0xFF302E3B),onSurfaceVariant=Color(0xFFCAC5D7),outline=Color(0xFF9892A6))
  val radius=20.dp
 }
 class ParentActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);val client=ParentClient(this);setContent{
@@ -69,6 +72,7 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
   }
  } else when(page){
   Page.HOME->{
+   Image(painter=painterResource(R.drawable.academy_landscape),contentDescription=null,contentScale=ContentScale.Fit,modifier=Modifier.fillMaxWidth().heightIn(max=150.dp))
    Text(tr("Önemli olan her şey, bir bakışta.","Everything that matters, at a glance."),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(tr("CİHAZLAR","DEVICES"),style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp);TextButton(enabled=!busy,onClick={launch{refresh()}}){Text(tr("Yenile","Refresh"))}}
    if(devices.length()==0)Panel {Text(tr("Henüz tablet yok","No tablet yet"),style=MaterialTheme.typography.titleMedium);Text(tr("Eşleşmiş tablet göründüğünde durumu burada yer alır.","A paired tablet will appear here."),color=MaterialTheme.colorScheme.onSurfaceVariant)}
