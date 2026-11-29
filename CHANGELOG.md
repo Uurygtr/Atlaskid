@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Windows Parent visual integration in progress
+- Connect the illustrated React/WebView dashboard to the existing local bridge for explicit approve/reject, time and 15-minute extension commands, with offline and pending-command checks.
+- Protect approval while managed-mode recovery remains unverified; retain the existing advanced panel as a fallback after switching, rather than running two owners concurrently.
+- Automated command tests use isolated family data. Physical approval and recovery remain unverified; the broader approved design and remaining pages are incomplete.
+
 ### Owner-approved design direction — first implementation, not accepted
 - Preserve four owner-provided references and add original generated standalone Academy and rocket illustrations, with source notes and initial shared semantic tokens.
 - Apply the new palette and illustrated Academy header to Android Child 0.5.14-design.1; install using an in-place update on the physical tablet. Apply the initial palette and illustrated dashboard header to Android Parent 0.1.1-design.1 on its emulator.

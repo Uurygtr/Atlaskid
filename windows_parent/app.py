@@ -29,6 +29,8 @@ def family_snapshot(root: Path):
                 'online': 0 <= time.time() - seen <= 20,
                 'remainingMs': remaining, 'pending': source.get('pending') is True,
                 'state': str(source.get('state', 'unknown'))[:50],
+                'managed': source.get('capabilities', {}).get('managed_enabled') is True if isinstance(source.get('capabilities'), dict) else False,
+                'commandPending': bool(source.get('command')),
                 'version': str(source.get('app_version', 'unknown'))[:50],
                 'battery': status.get('battery_percent') if type(status.get('battery_percent')) is int else None,
                 'charging': status.get('charging') if type(status.get('charging')) is bool else None,
@@ -41,19 +43,89 @@ def family_snapshot(root: Path):
 
 
 class Api:
+    def __init__(self, bridge, root):
+        self.bridge = bridge
+        self.root = root
+        self.legacy_requested = False
+
     def snapshot(self):
-        root = Path(os.environ.get('LOCALAPPDATA', '')) / 'AtlasKid'
-        return family_snapshot(root)
+        result = family_snapshot(self.root)
+        with self.bridge.lock:
+            latest = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+            if latest[0] and result['devices']:
+                try:
+                    result['learning'] = self.bridge.rewards.progress(latest[0])
+                    result['tasks'] = self.bridge.rewards.catalog(latest[0], True)
+                except Exception:
+                    result['learning'], result['tasks'] = None, []
+        return result
+
+    def open_advanced(self):
+        # Switch to the existing complete controls after the new window closes;
+        # never run two owners against the same family store.
+        import webview
+        self.legacy_requested = True
+        if webview.windows:
+            webview.windows[0].destroy()
+        return {'ok': True}
+
+    def command(self, action, minutes=0):
+        # Only explicit actions from this local window are accepted. No command
+        # can be executed during refresh or application startup.
+        if action not in ('approve', 'reject', 'set_time', 'gift_minutes'):
+            return {'ok': False, 'message': 'Bu işlem desteklenmiyor.'}
+        if type(minutes) is not int or not 0 <= minutes <= 1440:
+            return {'ok': False, 'message': 'Geçersiz süre.'}
+        try:
+            with self.bridge.lock:
+                device_id, data = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
+                if not device_id or not 0 <= time.time() - data.get('last_seen', 0) <= 20:
+                    raise ValueError('Tablet çevrimdışı; komut gönderilmedi.')
+                if data.get('protocol') != 3:
+                    raise ValueError('Bu işlem için güncel tablet uygulaması gerekli.')
+                if action == 'approve' and data.get('capabilities', {}).get('managed_enabled') is not False:
+                    raise ValueError('Yönetilen modda güvenli kurtarma henüz doğrulanmadı; onay gönderilmedi.')
+                if action in ('approve', 'reject'):
+                    self.bridge.decide(device_id, action == 'approve')
+                else:
+                    self.bridge.send_command(device_id, action, minutes)
+            return {'ok': True, 'message': 'Komut sıraya alındı; tabletin yanıtı bekleniyor.'}
+        except (KeyError, ValueError) as error:
+            return {'ok': False, 'message': str(error)}
 
 
 def main():
     import webview
+    from parent_console.lan_bridge import Bridge, start_lan_server
     base = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
     page = base / 'frontend' / 'dist' / 'index.html'
     if not page.is_file():
         raise SystemExit('Frontend build is missing')
-    webview.create_window('AtlasKid — Aileye genel bakış', page.as_uri(), js_api=Api(), width=1440, height=920, min_size=(900, 650), background_color='#F3F5FB')
-    webview.start(gui='edgechromium', debug=False)
+    local = os.environ.get('LOCALAPPDATA')
+    if not local:
+        raise SystemExit('LOCALAPPDATA is required')
+    root = Path(local) / 'AtlasKid'
+    folder = root / 'data' / 'lan'
+    # Fail closed rather than creating a second empty family or competing with
+    # the active panel. No existing certificate, key or data is overwritten.
+    if not (folder / 'devices.json').is_file() or not (folder / 'cert.pem').is_file() or not (folder / 'key.pem').is_file():
+        raise SystemExit('Existing family data or TLS credentials are missing')
+    bridge = Bridge(folder)
+    server = None
+    try:
+        server = start_lan_server(bridge, tls_folder=folder)
+        api = Api(bridge, root)
+        webview.create_window('AtlasKid — Ebeveyn Paneli', page.as_uri(), js_api=api, width=1440, height=920, min_size=(900, 650), background_color='#F3F5FB')
+        webview.start(gui='edgechromium', debug=False)
+    finally:
+        if server is not None:
+            server.discovery_stop.set()
+            server.shutdown()
+            server.server_close()
+        bridge.close()
+    if api.legacy_requested:
+        from parent_console.gui import main as advanced_main
+        advanced_main()
 
 
 if __name__ == '__main__':

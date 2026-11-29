@@ -22,3 +22,49 @@ def test_snapshot_redacts_credentials(tmp_path):
 
 def test_snapshot_missing_data_is_unavailable(tmp_path):
     assert module.family_snapshot(tmp_path)['source'] == 'unavailable'
+
+
+def test_commands_use_current_bridge_and_never_run_on_refresh(tmp_path):
+    import threading
+    import time
+    class Rewards:
+        def progress(self, device): return {'completed': 0, 'minutes_earned': 0}
+        def catalog(self, device, enabled): return []
+    class Bridge:
+        def __init__(self):
+            self.lock = threading.RLock()
+            self.devices = {'real-test-id': {'last_seen': time.time(), 'protocol': 3, 'pending': True, 'capabilities': {'managed_enabled': False}}}
+            self.rewards = Rewards()
+            self.calls = []
+        def decide(self, device, approved): self.calls.append(('decide', device, approved))
+        def send_command(self, device, action, minutes): self.calls.append((action, device, minutes))
+    bridge = Bridge()
+    api = module.Api(bridge, tmp_path)
+    api.snapshot()
+    assert not bridge.calls
+    assert api.command('approve')['ok']
+    assert bridge.calls == [('decide', 'real-test-id', True)]
+    assert api.command('set_time', 30)['ok']
+    assert bridge.calls[-1] == ('set_time', 'real-test-id', 30)
+    assert not api.command('reboot')['ok']
+    assert not api.command('set_time', 1441)['ok']
+    bridge.devices['real-test-id']['capabilities']['managed_enabled'] = True
+    assert not api.command('approve')['ok']
+    assert api.command('reject')['ok']
+    bridge.devices['real-test-id']['last_seen'] = 0
+    assert not api.command('reject')['ok']
+
+
+def test_real_bridge_queues_parent_command_without_touching_real_family(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    folder=tmp_path/'data'/'lan'
+    bridge=Bridge(folder)
+    child=bridge.pair(bridge.code)
+    bridge.sync(child['token'],{'remaining_ms':60000,'protocol':3,'boot_id':'boot','approved':False})
+    api=module.Api(bridge,tmp_path)
+    assert api.command('set_time',17)['ok']
+    command=bridge.devices[child['device_id']]['command']
+    assert command['action']=='set_time'
+    assert command['minutes']==17
+    assert not api.command('gift_minutes',15)['ok']
+    bridge.close()

@@ -112,3 +112,8 @@ Design branch from 5a08f3b. Android parent and child preview APKs built; parent 
 ## Approved design direction — initial implementation
 
 Owner-approved reference images are in design/approved. See design/ASSET_ORIGINS.md and design/tokens/design-tokens.json. Android Child 0.5.14-design.1 is installed on the physical tablet; Device Owner remains and lock task is NONE. Android Parent 0.1.1-design.1 is installed on the configured API 36 16 KB emulator. New Windows React/WebView2 frontend is read-only and its packaged preview starts; existing Windows Parent remains responsible for live control. SwiftUI is uncompiled. Owner did not pair Android Parent during this session. Physical tablet reported Wi-Fi with a recent sync and no ADB port forwarding, but USB was not physically disconnected. Child emulator had an ANR during startup, then reached Academy after relaunch; cause not established. Full fidelity, full cross-platform design, secure parental commands in the new Windows shell, recovery and end-to-end lifecycle remain unverified. 0.6.0-alpha is not accepted.
+
+
+## Windows Parent visual integration
+
+The illustrated WebView dashboard now uses the existing secure bridge and supports explicitly requested approval, rejection, setting time and adding 15 minutes. It blocks approval while managed recovery has not been verified. Other management screens retain the existing panel through an on-demand transition; the full approved design remains incomplete. Targeted tests use an isolated bridge; no real-device control was executed by these tests. Do not claim the full physical lifecycle or visual acceptance.

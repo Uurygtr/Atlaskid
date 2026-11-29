@@ -422,9 +422,10 @@ class ExclusiveHTTPServer(ThreadingHTTPServer):
         except Exception:connection.close();raise
 
 
-def start_lan_server(bridge, port=8765):
+def start_lan_server(bridge, port=8765, *, tls_folder=None):
     if os.environ.get("ATLASKID_TEST_MODE") == "1":raise RuntimeError("Real listener forbidden in tests")
-    cert, key = DATA / 'cert.pem', DATA / 'key.pem'
+    certificate_folder = Path(tls_folder) if tls_folder is not None else DATA
+    cert, key = certificate_folder / 'cert.pem', certificate_folder / 'key.pem'
     ensure_certificate(cert,key)
     server = ExclusiveHTTPServer(('0.0.0.0', port), handler_for(bridge))
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); tls.minimum_version = ssl.TLSVersion.TLSv1_2; tls.load_cert_chain(cert, key)
