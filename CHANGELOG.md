@@ -1,3 +1,8 @@
+## 2026-11-29 — opt-in quick maintenance
+
+- Add an explicitly parent-enabled, disabled-by-default quick-maintenance switch in tablet parent settings. When enabled, the settings dialog offers a visible slider and 5/15/30-minute choices without another password; a warning explains that anyone using the tablet can enter maintenance. Authentication remains required to change the setting.
+- An isolated emulator verified the switch persists and the unauthenticated control enters maintenance. The physical tablet and fresh installation-specific recovery verification remain pending.
+
 ## 2026-11-29 — reconcile unknown daily usage
 
 - Add a short-lived, signed parent-policy reconciliation for the unknown-history sentinel. It preserves recorded usage, remains bound to the Istanbul day, rejects active sessions, clock errors and replay, and does not change the central approval guard.

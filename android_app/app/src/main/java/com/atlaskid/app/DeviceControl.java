@@ -215,7 +215,7 @@ public final class DeviceControl {
    if(restrictions.getBoolean(restriction,false))return false;
   return c.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet()).isEmpty();
  }
- /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
+ /** Called from parent settings after authentication, or via the explicitly enabled quick-maintenance control. */
  public static JSONObject beginMaintenance(Activity a){return beginMaintenance(a,5);}
  public static synchronized JSONObject beginMaintenance(Activity a,int minutes){
   if(minutes!=5&&minutes!=15&&minutes!=30) return result("ERROR","Geçersiz bakım süresi.");

@@ -46,6 +46,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -381,6 +383,9 @@ private fun ParentSettingsDialog(
     var confirm by remember { mutableStateOf("") }
     var verified by remember { mutableStateOf(false) }
     var maintenanceMinutes by remember { mutableIntStateOf(5) }
+    val controlPrefs = remember(context) { context.getSharedPreferences("control", Context.MODE_PRIVATE) }
+    var quickMaintenance by remember { mutableStateOf(controlPrefs.getBoolean("quick_maintenance", false)) }
+    var maintenanceSlide by remember { mutableFloatStateOf(0f) }
     val recoveryScope = rememberCoroutineScope()
     var recoveryCode by remember { mutableStateOf("") }
     var recoveryBusy by remember { mutableStateOf(false) }
@@ -418,6 +423,15 @@ private fun ParentSettingsDialog(
                     singleLine = true
                 )
                 error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 13.sp) }
+                if (!verified && quickMaintenance && configured) {
+                    Text("Hızlı bakım", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Bu seçenek açıkken tableti kullanan herkes bakım moduna geçebilir.", style = MaterialTheme.typography.bodySmall)
+                    Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
+                    Text("$maintenanceMinutes dakika bakım için sağa kaydırın", style = MaterialTheme.typography.labelLarge)
+                    Slider(modifier = Modifier.semantics { contentDescription = "Bakım moduna geçmek için kaydırın" }, value = maintenanceSlide, onValueChange = { maintenanceSlide = it }, onValueChangeFinished = {
+                        if (maintenanceSlide >= 0.95f) onCloseApp(maintenanceMinutes) else maintenanceSlide = 0f
+                    }, valueRange = 0f..1f)
+                }
                 if (verified) {
                     Button(enabled = !recoveryBusy, onClick = {
                         recoveryScope.launch {
@@ -429,6 +443,16 @@ private fun ParentSettingsDialog(
                     }) { Text("PC ebeveyn şifresini kurtar") }
                     if (recoveryCode.isNotEmpty()) Text("PC kurtarma kodu: $recoveryCode · 3 dakika geçerli", fontWeight = FontWeight.Bold)
                     Text(if (DeviceControl.maintenance(context)) "Ebeveyn bakım modu etkin." else "Bakım modu kapalı.")
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Şifresiz hızlı bakım")
+                            Text("Açıkken tableti kullanan herkes bakım moduna geçebilir.", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Switch(checked = quickMaintenance, onCheckedChange = { enabled ->
+                            if (controlPrefs.edit().putBoolean("quick_maintenance", enabled).commit()) quickMaintenance = enabled
+                            else error = "Bakım ayarı kaydedilemedi."
+                        })
+                    }
                     Text("Bakım süresi: $maintenanceMinutes dakika")
                     Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
                     ControlSetup()
