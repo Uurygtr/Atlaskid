@@ -514,5 +514,24 @@
       "Daily accounting cannot claim tamper-proof time across repeated offline reboots without trusted time",
       "0.6.0-alpha not accepted"
     ]
+  },
+  "daily_reconciliation_9d7feac": {
+    "status": "not_accepted",
+    "source_commit": "9d7feac",
+    "android_child": {
+      "version": "0.5.15-dev.1",
+      "sha256": "746583e9d6faf5908ad76aba0660b1e56e71e38320427b5778be22007e55eb08",
+      "installation": "updated in place on SM-X230, installed APK hash matched; Device Owner and ADB retained",
+      "maintenance_reboot": "verified",
+      "offline_fixture_recovery": "pending"
+    },
+    "daily_limit": "Parent selected 120 minutes; recorded Istanbul-day SESSION_ENDED durations reconciled to 5424688 ms; device reported 1775312 ms remaining; correction consumed and audit event stored.",
+    "tests": "Java 21 Child debug build, JVM tests, targeted Python tests and isolated Android reconciliation/replay test passed.",
+    "remaining": [
+      "Central approval remains guarded until offline fixture recovery for this installation",
+      "Real call behavior remains unverified",
+      "Maintenance slider behavior is awaiting owner clarification",
+      "0.6.0-alpha remains unaccepted"
+    ]
   }
 }
