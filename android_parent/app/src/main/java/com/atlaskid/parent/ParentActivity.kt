@@ -64,6 +64,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
  var difficulty by remember(device){mutableStateOf("1")};var questionCount by remember(device){mutableStateOf("5")};var minimumCorrect by remember(device){mutableStateOf("4")}
  var analysis by remember(device){mutableStateOf<JSONObject?>(null)}
  var location by remember(device){mutableStateOf<JSONObject?>(null)};var mapConfirm by remember{mutableStateOf(false)}
+ var connectionError by remember{mutableStateOf("")}
  var manualPairing by remember{mutableStateOf(false)}
  var timeline by remember(device){mutableStateOf<JSONArray?>(null)}
  fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
@@ -85,7 +86,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
   devices=JSONArray().apply{sorted.forEach{put(it)}}
   if(device.isEmpty()||sorted.none{it.optString("id")==device})device=sorted.firstOrNull()?.optString("id").orEmpty()
  }
- LaunchedEffect(paired){while(paired){try{refresh()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")};delay(10000)}}
+ LaunchedEffect(paired){while(paired){try{refresh();connectionError=""}catch(e:Exception){connectionError=e.message?:tr("Bağlantı kurulamadı","Could not connect")};delay(10000)}}
  LaunchedEffect(paired,device,page){while(paired&&device.isNotEmpty()&&page==Page.HOME){try{location=withContext(Dispatchers.IO){client.request("/parent/location/status",JSONObject().put("deviceId",device))}}catch(_:Exception){location=null};delay(5000)}}
  val selected=(0 until devices.length()).map{devices.getJSONObject(it)}.firstOrNull{it.optString("id")==device}
  val selectedSeen=selected?.optDouble("last_seen",0.0)?:0.0
@@ -99,6 +100,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
   if(busy)CircularProgressIndicator(Modifier.size(24.dp),strokeWidth=2.dp)
  }
  if(message.isNotEmpty())Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp)){Text(message,Modifier.fillMaxWidth().padding(14.dp),style=MaterialTheme.typography.bodyMedium)}
+ if(connectionError.isNotEmpty())Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp)){Text(connectionError,Modifier.fillMaxWidth().padding(14.dp),style=MaterialTheme.typography.bodyMedium)}
  if(!paired){
   Text(tr("Ailenin alanını güvenli bir şekilde bağla.","Securely connect your family space."),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
   Panel { Section(tr("Güvenli eşleştirme","Secure pairing"),tr("Windows panelinde oluşturulan bilgileri kullan.","Use the details from the Windows panel."))
