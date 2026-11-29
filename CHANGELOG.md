@@ -1,3 +1,9 @@
+## 2026-11-29 — consistent in-app and desktop branding
+
+- The Child app's setup, waiting and active-session headers now use the same generated A-and-star icon as the launcher, instead of the earlier globe mark. The globe remains available as a decorative character elsewhere.
+- Java 21 Child debug build and 29 JVM tests passed. The same-signature update was installed in place on the physical Samsung, and the new header was visually checked. Device Owner and ADB remain available; maintenance persisted after reboot. The new installation's offline fixture recovery remains unverified because the family has an active YouTube web rule; it was preserved and the shared approval guard was not bypassed.
+- A Windows desktop shortcut to the current packaged parent application was created with the matching icon. It is separate from the existing project directory. No version number or release acceptance changed.
+
 ## 2026-11-29 — unified application icon
 
 - Establish one owner-reference-based A-and-star vector as the canonical source for Android Child and Parent adaptive launchers, Windows executable, tray and frontend, and the iOS asset catalog. A documented generator produces the platform copies; icon artwork can be kept consistent without separate redesigns. Android Parent now declares its application icon explicitly.

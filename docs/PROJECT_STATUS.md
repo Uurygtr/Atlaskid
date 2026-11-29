@@ -1,3 +1,8 @@
+## 2026-11-29 — consistent in-app and desktop branding
+
+- The Child setup, waiting and active-session headers use the canonical generated application icon. The updated debug APK was installed with compatible signing on the physical tablet and the running header was visually verified. A matching Windows desktop application shortcut was created separately from the project folder.
+- Child Java 21 debug build and 29 JVM tests passed; Device Owner and ADB are retained, and maintenance survived reboot. The new installation's offline fixture evidence is still missing because an active family YouTube rule was preserved; the central approval guard remains in force. The tablet remains in maintenance and no personal app restriction was applied for this check.
+
 ## 2026-11-29 — unified application icon
 
 - The owner-reference-based A-and-star mark in `design/brand/atlas-icon.svg` is now the common application icon source. Android Child and Parent launcher assets, Windows executable/tray/frontend assets, and the iOS icon catalog are generated from it. Keep future copies synchronized using the documented generator.

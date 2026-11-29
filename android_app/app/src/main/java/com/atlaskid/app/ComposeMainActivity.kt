@@ -13,6 +13,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -263,7 +265,7 @@ private fun FirstRunSetup(onComplete: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlobeMascot(Modifier.size(62.dp))
+            AtlasBrandIcon(Modifier.size(62.dp))
             Column(Modifier.padding(start = 12.dp)) {
                 Text("AtlasKid", color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
                 Text("Aile kurulumu", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -309,7 +311,7 @@ private fun startTimerService(context: Context) {
 @Composable
 private fun WaitingHeader() {
     Row(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlobeMascot(Modifier.size(58.dp))
+        AtlasBrandIcon(Modifier.size(58.dp))
         Text("AtlasKid", Modifier.padding(start = 12.dp), color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -506,7 +508,7 @@ private fun MascotHeader() {
         } ?: FallbackChildFact
     }
     Row(Modifier.fillMaxWidth().padding(end = 76.dp, bottom = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlobeMascot(Modifier.size(64.dp))
+        AtlasBrandIcon(Modifier.size(64.dp))
         Column(Modifier.padding(start = 13.dp).weight(1f)) {
             Text("AtlasKid", color = MaterialTheme.colorScheme.onBackground, fontSize = 29.sp, fontWeight = FontWeight.Bold)
             Text(dailyFact, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -707,6 +709,9 @@ private fun ParentSettingsGlyph() {
         }
     }
 }
+
+@Composable
+private fun AtlasBrandIcon(modifier: Modifier = Modifier) { Image(painter = painterResource(R.drawable.atlas_brand_icon), contentDescription = null, modifier = modifier) }
 
 @Composable
 private fun GlobeMascot(modifier: Modifier = Modifier) { Canvas(modifier) { val r = size.minDimension * .42f; val c = Offset(size.width / 2, size.height / 2); drawCircle(color = Color(0xFFB8D9F3), radius = r, center = c); val land = Path().apply { moveTo(c.x-r*.7f,c.y-r*.1f); cubicTo(c.x-r*.4f,c.y-r*.6f,c.x,c.y-r*.5f,c.x+r*.1f,c.y-r*.2f); cubicTo(c.x+r*.5f,c.y-r*.1f,c.x+r*.3f,c.y+r*.3f,c.x-r*.1f,c.y+r*.2f); cubicTo(c.x-r*.3f,c.y+r*.6f,c.x-r*.6f,c.y+r*.4f,c.x-r*.7f,c.y-r*.1f) }; drawPath(land, Color(0xFF8FC0A8)); drawCircle(color = Color(0xFF33406A), radius = r*.07f, center = c.copy(x=c.x-r*.28f,y=c.y-r*.08f)); drawCircle(color = Color(0xFF33406A), radius = r*.07f, center = c.copy(x=c.x+r*.28f,y=c.y-r*.08f)); drawCircle(color = Color(0xFFF3A8B1), radius = r*.1f, center = c.copy(x=c.x-r*.48f,y=c.y+r*.12f)); drawCircle(color = Color(0xFFF3A8B1), radius = r*.1f, center = c.copy(x=c.x+r*.48f,y=c.y+r*.12f)); drawArc(color = Color(0xFF33406A), startAngle = 20f, sweepAngle = 140f, useCenter = false, topLeft = Offset(c.x-r*.3f,c.y-r*.05f), size = Size(r*.6f,r*.43f), style = Stroke(r*.06f, cap = StrokeCap.Round)) } }

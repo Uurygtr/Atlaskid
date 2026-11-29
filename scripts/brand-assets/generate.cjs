@@ -37,6 +37,7 @@ async function main() {
   for (const app of ['android_app', 'android_parent']) {
     const res = `${app}/app/src/main/res`;
     write(`${res}/drawable-nodpi/atlas_launcher_foreground.png`, adaptive);
+    if (app === 'android_app') write(`${res}/drawable-nodpi/atlas_brand_icon.png`, await sharp(master).resize(256, 256).png().toBuffer());
     for (const [density,size] of Object.entries({mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192})) {
       write(`${res}/mipmap-${density}/atlas_launcher.png`, await sharp(master).resize(size,size).png().toBuffer());
     }
