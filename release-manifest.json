@@ -411,5 +411,39 @@
       "Physical lifecycle not independently verified for current Child installation",
       "Product alpha not accepted"
     ]
+  },
+  "safety_center_development_20261129": {
+    "status": "not_accepted",
+    "source": "ad9cc6b plus subsequent call-lifecycle, parent warning, physical location documentation and Android audio permission corrections; see Git history",
+    "windows": {
+      "artifact": "AtlasKid-Windows-SafetyCenter-ad9cc6b.zip",
+      "sha256": "4ab869efcda6631b3ca2a03656e5de92fa7cd70574a0524b2ad0b66dfeed497c",
+      "source_commit": "ad9cc6b"
+    },
+    "android_child": {
+      "version": "0.5.15-dev.1",
+      "versionCode": 21,
+      "sha256": "0733aa8cb268aae69ed7becac7b61e01b46866b71a31b6d2f20cce34b4e076d0",
+      "installation": "in-place on Samsung SM-X230; data and Device Owner preserved",
+      "recovery": "installation-specific evidence reset by latest update; reboot and offline recovery must be reverified"
+    },
+    "android_parent": {
+      "version": "0.1.3-dev.1",
+      "versionCode": 5,
+      "sha256": "33c23849e43d33a79d2792aa4c334f0ef600ced98f00ccbd49817db180df5deb",
+      "installation": "in-place on existing emulator"
+    },
+    "verification": {
+      "python": "171 tests plus 5 subtests passed",
+      "android": "Java 21 debug builds passed; Child 17 JVM tests passed",
+      "webrtc": "isolated browser RTP audio/video with simulated inputs; actual physical call remains unverified after audio routing fix",
+      "location": "physical Samsung provided a current, explicitly consented one-shot location with accuracy, timestamp and permission status to the real Android Parent account; Windows and request-button flow not fully verified"
+    },
+    "blockers": [
+      "Live physical audio/video not yet verified",
+      "Reboot and offline recovery evidence must be reestablished for latest Child installation; guard remains active",
+      "Daily total recreational time limit across all grant paths and offline sessions is not implemented",
+      "0.6.0-alpha not accepted"
+    ]
   }
 }

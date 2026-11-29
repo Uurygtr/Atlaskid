@@ -1,3 +1,9 @@
+## 2026-11-29 — Safety Center audio routing correction
+
+- Add Android's normal MODIFY_AUDIO_SETTINGS permission to Child and Android Parent so the system WebView can select a communication audio device. CAMERA and RECORD_AUDIO still require their usual runtime grants, and each call still requires the child's explicit acceptance.
+- Both development APKs were rebuilt and installed in place; the permission was observed granted on the physical tablet. A real call after this correction remains unverified.
+- The Child APK update invalidated installation-specific recovery evidence. The approval safety guard remains active pending new reboot and offline recovery verification. Daily recreational limits remain incomplete; 0.6.0-alpha is not accepted.
+
 ## 2026-11-29 — original bilingual vocabulary activities
 
 - Add 35 original bilingual vocabulary items presented across three bands, with shuffled options, hints and explanations. Automatic evaluation remains server-authoritative; existing manual English tasks remain manual. Both parent applications can configure these activities.
@@ -170,4 +176,4 @@
 - Isolated tests covered signaling authorization, explicit acceptance, per-device scope, deletion, expiration, and actual WebRTC audio/video transport between test browser instances with simulated media. An isolated Android emulator verified the Child WebView secure media APIs without activating sensors. These do not establish real hardware call or location success. Android debug builds and 171 Python tests plus five subtests passed.
 - The Child development APK was installed in place on the physical SM-X230 during authorized maintenance; signing matched and Device Owner and ADB remained available. New installation recovery verification is pending. Android Parent 0.1.3-dev.1 was updated on the existing emulator without clearing data.
 - On the latest Child installation, maintenance persisted over a physical reboot and the installation-specific reboot evidence was recorded. A real one-shot location request through the authenticated Android Parent account reached the Samsung; the owner accepted on the device and Android Parent received a current fix with accuracy, timestamp and permission metadata. No coordinates are recorded here. Offline isolated-fixture recovery remains pending.
-- Total daily recreational limit enforcement across grants and offline sessions remains incomplete. No real-device call or location test, final product delivery, or acceptance of 0.6.0-alpha is claimed.
+- Total daily recreational limit enforcement across grants and offline sessions remains incomplete. Real-device video/audio calls, final product delivery, and acceptance of 0.6.0-alpha remain unverified.
