@@ -1,1 +1,1 @@
-{"name":"atlaskid-windows-parent","version":"0.2.0-dev.1","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"react":"18.3.1","react-dom":"18.3.1","lucide-react":"0.468.0"},"devDependencies":{"@vitejs/plugin-react":"4.3.4","vite":"5.4.14","typescript":"5.7.3"}}
+{"name":"atlaskid-windows-parent","version":"0.2.0-dev.2","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"react":"18.3.1","react-dom":"18.3.1","lucide-react":"0.468.0"},"devDependencies":{"@vitejs/plugin-react":"4.3.4","vite":"5.4.14","typescript":"5.7.3"}}

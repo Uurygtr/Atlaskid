@@ -1,5 +1,6 @@
 """Server-authoritative tasks, attempts and unique rewards. No client answer keys."""
 from academy.content.mathematics.generator import SKILLS as MATH_SKILLS, generate as generate_math
+from academy.content.english.generator import generate as generate_english
 from dataclasses import dataclass
 import json
 import secrets
@@ -101,12 +102,15 @@ class RewardEngine:
         if type(t.get('minutes')) is not int or not 1<=t['minutes']<=120 or type(t['enabled']) is not bool:raise ValueError('Invalid reward/enabled')
         if any(type(t[k]) is not int for k in ('min_age','max_age','difficulty')) or not 3<=t['min_age']<=t['max_age']<=17 or not 1<=t['difficulty']<=10:raise ValueError('Invalid age/difficulty')
         if t['validation'] not in ('parent','automatic'):raise ValueError('Invalid validation')
-        if t.get('contentKind') is not None and (t.get('contentKind')!='reading_comprehension' or t['category']!='okuma'):raise ValueError('Invalid content kind')
+        if t.get('contentKind') is not None and (t['category'],t['contentKind']) not in (('okuma','reading_comprehension'),('İngilizce','english_vocabulary')):raise ValueError('Invalid content kind')
         if not isinstance(t['weekDays'],list) or any(type(d) is not int or not 1<=d<=7 for d in t['weekDays']):raise ValueError('Invalid schedule')
         if t['category']=='matematik':
             t.setdefault('mathSkills',['addition'])
             if not isinstance(t['mathSkills'],list) or not 1<=len(t['mathSkills'])<=len(MATH_SKILLS) or any(not isinstance(x,str) or x not in MATH_SKILLS for x in t['mathSkills']) or len(set(t['mathSkills']))!=len(t['mathSkills']):raise ValueError('Invalid mathematics skills')
             t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
+            if type(t['questionCount']) is not int or type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=t['questionCount']<=30:raise ValueError('Invalid quiz threshold')
+        elif t['category']=='İngilizce' and (t['validation']=='automatic' or t.get('contentKind')=='english_vocabulary'):
+            t['contentKind']='english_vocabulary';t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
             if type(t['questionCount']) is not int or type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=t['questionCount']<=30:raise ValueError('Invalid quiz threshold')
         elif t['category']=='okuma' and t['validation']=='automatic':
             t.setdefault('minimumCorrect',4)
@@ -155,6 +159,9 @@ class RewardEngine:
             skills=task.get('mathSkills',['addition'])
             for i in range(task.get('questionCount',5)):
                 questions.append(generate_math(skills[secrets.randbelow(len(skills))],task.get('difficulty',1),i))
+        elif task['category']=='İngilizce' and task.get('contentKind')=='english_vocabulary':
+            for i in range(task.get('questionCount',5)):
+                questions.append(generate_english(task.get('difficulty',1),i))
         elif task['category']=='okuma' and (task.get('validation')=='automatic' or task.get('contentKind')=='reading_comprehension'):
             task={**task,'passage':READING_PASSAGE}
             for i,(prompt,choices,expected) in enumerate(READING_QUESTIONS):

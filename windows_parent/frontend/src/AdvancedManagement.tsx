@@ -27,7 +27,7 @@ export default function AdvancedManagement({data,device,busy,api,run}:Props){
  function editRule(r:Rule){setRule({...blankRule(),...r});setRuleDays(r.weekDays.join(','));setExpires(r.expiresAt?String(Math.max(0,Math.ceil((r.expiresAt-Date.now())/60000))):'0')}
  function editTask(t:Task,template=false){const value={...blankTask(),...t};if(template){delete value.id}setTask(value);setTaskDays((t.weekDays||[1,2,3,4,5,6,7]).join(','))}
  function saveRule(){if(!api)return;const mins=Number(expires);const target=['BEDTIME','SCHOOL_MODE','DEVICE_LOCK'].includes(rule.type)?'*':rule.target;run(()=>api.save_advanced_policy(device,{...rule,target,weekDays:parseDays(ruleDays),expiresAt:mins>0?Date.now()+mins*60000:0}))}
- function saveTask(){if(!api)return;const value={...task,weekDays:parseDays(taskDays)};if(value.category!=='okuma')delete value.contentKind;run(()=>api.save_task_details(device,value))}
+ function saveTask(){if(!api)return;const value={...task,weekDays:parseDays(taskDays)};if(value.category==='İngilizce')value.contentKind='english_vocabulary';else if(value.category!=='okuma')delete value.contentKind;run(()=>api.save_task_details(device,value))}
  async function pairTablet(){if(!api)return;setQr('');setPairNotice('');try{const result=await api.tablet_pairing(address);setQr(result.qr||'');setExpiresAt(Date.now()+1000*(result.expiresIn||0));setPairNotice(result.message||'Tek kullanımlık QR kodu; kısa süreyle geçerlidir.')}catch{setPairNotice('Kod oluşturulamadı.')}}
  function recover(){if(!api)return;const a=recoveryCode,b=password,c=confirm;setRecoveryCode('');setPassword('');setConfirm('');run(()=>api.recover_pc_password(a,b,c))}
  const pages=['Kurallar','Görevler','Cihaz','Bağlantı'];

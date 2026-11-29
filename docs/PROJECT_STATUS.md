@@ -1,3 +1,7 @@
+## 2026-11-29 — English vocabulary expansion
+
+- Added three-band original English/Turkish vocabulary questions with server-side answer keys and parent configuration. Automated tests cover choices, answer correctness, variety, submission and legacy manual tasks. English remains incomplete: listening, pronunciation, image matching and the requested full curriculum are outstanding.
+
 ## 2026-11-29 — partial learning and Android Parent implementation
 
 - Added authenticated device-scoped mobile learning task review, task configuration, time zone and real learning/usage reporting; procedural mathematics covers six skills at three bands. Source and test results are tracked in the milestone commit.

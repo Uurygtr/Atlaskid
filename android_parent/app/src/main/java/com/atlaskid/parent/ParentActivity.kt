@@ -182,7 +182,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
      Text(if(editing==null)tr("Yeni görev","New activity") else tr("Görevi düzenle","Edit activity"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
      OutlinedTextField(title,{title=it.take(150)},label={Text(tr("Görev adı","Activity title"))},modifier=Modifier.fillMaxWidth())
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      listOf("matematik" to tr("Matematik","Math"),"okuma" to tr("Okuma","Reading")).forEach{(value,label)->FilterChip(selected=selectedCategory==value,onClick={selectedCategory=value},label={Text(label)})}
+      listOf("matematik" to tr("Matematik","Math"),"okuma" to tr("Okuma","Reading"),"İngilizce" to tr("İngilizce","English")).forEach{(value,label)->FilterChip(selected=selectedCategory==value,onClick={selectedCategory=value},label={Text(label)})}
      }
      if(selectedCategory=="matematik"){
       Text(tr("Soru türleri","Question types"),style=MaterialTheme.typography.labelLarge)
@@ -190,14 +190,14 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
      }
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedTextField(reward,{reward=it.filter(Char::isDigit).take(3)},label={Text(tr("Ödül dk","Reward min"))},modifier=Modifier.weight(1f));OutlinedTextField(daily,{daily=it.filter(Char::isDigit).take(2)},label={Text(tr("Günlük sayı","Daily count"))},modifier=Modifier.weight(1f))}
      Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedTextField(difficulty,{difficulty=it.filter(Char::isDigit).take(2)},label={Text(tr("Zorluk","Level"))},modifier=Modifier.weight(1f));OutlinedTextField(minimumCorrect,{minimumCorrect=it.filter(Char::isDigit).take(2)},label={Text(tr("Gerekli doğru","Correct needed"))},modifier=Modifier.weight(1f))}
-     if(selectedCategory=="matematik")OutlinedTextField(questionCount,{questionCount=it.filter(Char::isDigit).take(2)},label={Text(tr("Soru sayısı","Question count"))},modifier=Modifier.fillMaxWidth())
-     Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=automatic,onCheckedChange={automatic=it},enabled=selectedCategory=="matematik"||selectedCategory=="okuma");Spacer(Modifier.width(10.dp));Text(if(automatic)tr("Otomatik değerlendirme","Automatic grading") else tr("Ebeveyn incelemesi","Parent review"))}
+     if(selectedCategory=="matematik"||selectedCategory=="İngilizce")OutlinedTextField(questionCount,{questionCount=it.filter(Char::isDigit).take(2)},label={Text(tr("Soru sayısı","Question count"))},modifier=Modifier.fillMaxWidth())
+     Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=automatic,onCheckedChange={automatic=it},enabled=selectedCategory=="matematik"||selectedCategory=="okuma"||selectedCategory=="İngilizce");Spacer(Modifier.width(10.dp));Text(if(automatic)tr("Otomatik değerlendirme","Automatic grading") else tr("Ebeveyn incelemesi","Parent review"))}
      editing?.let { task -> Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=task.optBoolean("enabled",true),onCheckedChange={editing=JSONObject(task.toString()).put("enabled",it)});Spacer(Modifier.width(10.dp));Text(tr("Görev etkin","Activity enabled"))} }
-     val q=if(selectedCategory=="matematik")questionCount.toIntOrNull() else 5
+     val q=if(selectedCategory=="matematik"||selectedCategory=="İngilizce")questionCount.toIntOrNull() else 5
      Button(enabled=!busy&&title.isNotBlank()&&(selectedCategory!="matematik"||mathSkills.isNotEmpty())&&reward.toIntOrNull() in 1..120&&daily.toIntOrNull() in 1..20&&difficulty.toIntOrNull() in 1..10&&q in 1..30&&minimumCorrect.toIntOrNull() in 1..(q?:0),onClick={launch{
       val task=editing?.let{JSONObject(it.toString())}?:JSONObject().put("id",UUID.randomUUID().toString())
       task.put("title",title.trim()).put("category",selectedCategory).put("minutes",reward.toInt()).put("maxRewardsPerDay",daily.toInt()).put("difficulty",difficulty.toInt()).put("validation",if(automatic)"automatic" else "parent").put("minimumCorrect",minimumCorrect.toInt())
-      if(selectedCategory=="matematik"){task.remove("contentKind");task.put("questionCount",questionCount.toInt());task.put("mathSkills",JSONArray(mathSkills.sorted()))}else{task.remove("mathSkills");task.remove("questionCount");if(automatic)task.put("contentKind","reading_comprehension")}
+      if(selectedCategory=="matematik"){task.remove("contentKind");task.put("questionCount",questionCount.toInt());task.put("mathSkills",JSONArray(mathSkills.sorted()))}else if(selectedCategory=="İngilizce"){task.remove("mathSkills");task.put("questionCount",questionCount.toInt());task.put("contentKind","english_vocabulary")}else{task.remove("mathSkills");task.remove("questionCount");if(automatic)task.put("contentKind","reading_comprehension") else if(selectedCategory!="okuma")task.remove("contentKind")}
       withContext(Dispatchers.IO){client.request("/parent/task/save",JSONObject().put("deviceId",device).put("task",task))}
       val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks");pending=result.optJSONArray("pending")?:JSONArray();editing=null;title="";message=tr("Görev kaydedildi.","Activity saved.")
      }},modifier=Modifier.fillMaxWidth()){Text(tr("Görevi kaydet","Save activity"))}

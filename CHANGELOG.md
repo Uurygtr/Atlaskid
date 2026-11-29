@@ -1,3 +1,8 @@
+## 2026-11-29 — original bilingual vocabulary activities
+
+- Add 35 original bilingual vocabulary items presented across three bands, with shuffled options, hints and explanations. Automatic evaluation remains server-authoritative; existing manual English tasks remain manual. Both parent applications can configure these activities.
+- This is a vocabulary expansion, not the complete requested English curriculum; listening, pronunciation and picture matching remain open.
+
 ## 2026-11-29 — Android Parent learning and procedural mathematics milestone
 
 - Android Parent adds device-scoped task editing, parent review, IANA reward time zone, recorded learning/usage reports and its app version. Parent endpoints require the existing authenticated credential; learning review is scoped to a paired device and duplicate reviews are rejected.

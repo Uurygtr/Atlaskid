@@ -1,5 +1,7 @@
 # Version history
 
+- 2026-11-29 vocabulary development: Android Parent 0.1.2-dev.2 (4); Windows frontend 0.2.0-dev.2; English content 1.0.0. Product target remains unaccepted.
+
 - 2026-11-29 partial learning milestone: Android Parent 0.1.2-dev.1 (3); Windows frontend 0.2.0-dev.1; math content 1.0.0. Product target 0.6.0-alpha remains unaccepted.
 
 - Integration candidate, 2026-11-29: Child 0.5.14-design.1 (20) adds asynchronous kiosk confirmation; Android Parent 0.1.1-design.1 (2) sorts and refreshes actual devices. Component version numbers remain unchanged pending release acceptance.
