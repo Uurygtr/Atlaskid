@@ -125,6 +125,9 @@ class Bridge:
             daily_budget=body.get('daily_budget_ms')
             if daily_budget is not None and (type(daily_budget) is not int or not 0<=daily_budget<=86400000):
                 raise ValueError('Geçersiz günlük süre.')
+            session_remaining=body.get('session_remaining_ms')
+            if session_remaining is not None and (type(session_remaining) is not int or not 0<=session_remaining<=86400000):
+                raise ValueError('Geçersiz oturum süresi.')
             telemetry = validate_telemetry(body['telemetry']) if 'telemetry' in body else None
             device_status = validate_device_status(body['device_status']) if 'device_status' in body else None
             education = validate_education(body['education']) if 'education' in body else None
@@ -194,6 +197,8 @@ class Bridge:
                     device['education'] = None
                 device['command'] = None
             device.update(remaining_ms=remaining, approved=bool(body.get('approved')), last_seen=time.time())
+            if session_remaining is None:device.pop('session_remaining_ms',None)
+            else:device['session_remaining_ms']=session_remaining
             if daily_budget is not None:device['daily_budget_ms']=daily_budget
             else:device.pop('daily_budget_ms',None)
             # A request has a stable identifier so a rejected request is not recreated by polling.
@@ -277,17 +282,24 @@ class Bridge:
         if reasons:
             raise ValueError('Güvenli onay: ' + ' '.join(reasons))
 
-    def decide(self, device_id, approved):
+    def decide(self, device_id, approved, session_minutes=None):
         with self.lock:
             device = self.devices[device_id]
             if approved:
                 self.require_safe_approval(device, device_id)
+                if device.get('state')=='CHILD_ACTIVE':raise ValueError('Etkin oturum varken yeni onay verilemez.')
+                if session_minutes is not None:
+                    if type(session_minutes) is not int or not 1<=session_minutes<=1440:raise ValueError('Geçersiz oturum süresi.')
+                    if (device.get('capabilities') or {}).get('session_limit_v1') is not True:raise ValueError('Süreli onay için güncel tablet uygulaması gerekli.')
+                    budget=device.get('daily_budget_ms');available=device.get('remaining_ms')
+                    if type(budget) is not int or type(available) is not int or min(budget,available)<=0:raise ValueError('Kalan süre doğrulanamadı.')
             if not device['pending'] or device['command']:
                 raise ValueError('Bekleyen talep yok veya önceki komut henüz alınmadı.')
             if device.get('protocol') == 3:
                 request=validate_request(device.get('approval_request'),device_id,device['boot_id'])
                 if request['requestId'] in device.get('consumed_requests',[]):raise ValueError('Already consumed')
-                device['command']=self.envelope(device_id,'approve' if approved else 'reject',**request)
+                duration={'sessionLimitMs':min(session_minutes*60000,budget,available)} if approved and session_minutes is not None else {}
+                device['command']=self.envelope(device_id,'approve' if approved else 'reject',**request,**duration)
                 device['consumed_requests']=(device.get('consumed_requests',[])+[request['requestId']])[-1000:]
             else:
                 raise ValueError('Güvenli onay için yeni APK gerekli.')
@@ -370,7 +382,12 @@ class Bridge:
             if route=='/parent/pair':return self.parents.pair(body.get('code'))
             parent=self.parents.require(token)
             if route=='/parent/devices':
-                return {'devices':[{'id':key,'state':d.get('state'),'remaining_ms':min(d.get('remaining_ms',0),d['daily_budget_ms']) if type(d.get('daily_budget_ms')) is int and type(d.get('remaining_ms')) is int else d.get('remaining_ms'),'last_seen':d.get('last_seen'),'pending':bool(d.get('pending')),'device_status':d.get('device_status'),'device_status_received_at':d.get('device_status_received_at')} for key,d in self.devices.items()]}
+                def shown(d):
+                    values=[d.get('remaining_ms'),d.get('daily_budget_ms')]
+                    if d.get('state')=='CHILD_ACTIVE':values.append(d.get('session_remaining_ms'))
+                    values=[v for v in values if type(v) is int and v>=0]
+                    return min(values) if values else None
+                return {'devices':[{'id':key,'state':d.get('state'),'remaining_ms':shown(d),'last_seen':d.get('last_seen'),'pending':bool(d.get('pending')),'device_status':d.get('device_status'),'device_status_received_at':d.get('device_status_received_at')} for key,d in self.devices.items()]}
             if route=='/parent/revoke':self.parents.revoke(parent);return {'status':'revoked'}
             device=body.get('deviceId')
             if not isinstance(device,str) or device not in self.devices:raise ValueError('Unknown device')
@@ -386,7 +403,7 @@ class Bridge:
             if route=='/parent/call/end':return {'call':self.calls.end(body.get('callId'),device,parent)}
             if route=='/parent/decision':
                 if type(body.get('approve')) is not bool:raise ValueError('Decision required')
-                self.decide(device,body['approve']);return {'status':'queued'}
+                self.decide(device,body['approve'],body.get('sessionMinutes') if body['approve'] else None);return {'status':'queued'}
             if route=='/parent/time':
                 self.send_command(device,'set_time',body.get('minutes'));return {'status':'queued'}
             if route=='/parent/pause':

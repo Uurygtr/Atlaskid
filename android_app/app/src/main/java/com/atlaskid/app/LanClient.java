@@ -70,6 +70,7 @@ public final class LanClient {
   JSONObject body=new JSONObject().put("remaining_ms",p.getLong("remaining_ms",3600000)).put("approved",p.getBoolean("parent_approved",false)).put("ack",p.getString("lan_ack",""))
    .put("telemetry",TabletTelemetry.sample(c)).put("protocol",3).put("boot_id",p.getString("boot_id","")).put("state",SessionGate.state(c)).put("capabilities",DeviceControl.capabilities(c)).put("internet_state",p.getString("internet_state","open")).put("vpn_ready",android.net.VpnService.prepare(c)==null);
   body.put("daily_budget_ms",p.getLong("daily_budget_ms",0));
+  if("CHILD_ACTIVE".equals(SessionGate.state(c)))body.put("session_remaining_ms",SessionGate.displayRemaining(c));
   body.put("device_status",DeviceStatus.sample(c));
   if(p.contains("command_result"))body.put("command_result",new JSONObject(p.getString("command_result","{}")));
   body.put("policy_client",true).put("inventory",PolicyRuntime.inventory(c)).put("events",EventJournal.pending(c));
@@ -106,7 +107,7 @@ public final class LanClient {
     case "parent_request":edit.putBoolean("parent_prompt",true);break;
     case "approve":case "open_device":
      if(!SessionGate.matches(c,command))result=DeviceControl.result("ERROR","Onay eski veya farklı isteğe ait.");
-     else try{SessionGate.approve(c,command.optString("sessionId",command.getString("requestId")));}catch(IllegalStateException e){result=DeviceControl.result("PERMISSION_REQUIRED",e.getMessage());}break;
+     else try{long limit=command.has("sessionLimitMs")?command.getLong("sessionLimitMs"):0;if(command.has("sessionLimitMs")&&(limit<1||limit>86400000L))throw new IllegalStateException("Geçersiz oturum süresi.");SessionGate.approve(c,command.optString("sessionId",command.getString("requestId")),limit);}catch(IllegalStateException e){result=DeviceControl.result("PERMISSION_REQUIRED",e.getMessage());}break;
     case "reject":
      if(!SessionGate.matches(c,command))result=DeviceControl.result("ERROR","Ret eski veya farklı isteğe ait.");
      else SessionGate.event(c,ChildStateMachine.Event.DENY);break;

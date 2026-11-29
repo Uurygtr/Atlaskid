@@ -18,7 +18,7 @@ public final class SessionGate {
    long maintenanceRemaining=MaintenanceClock.remaining(System.currentTimeMillis(),p.getLong("maintenance_wall_start",0),p.getLong("maintenance_wall_end",0));
    SharedPreferences.Editor bootEdit=p.edit().putInt("boot_count",boot).putString("boot_id",UUID.randomUUID().toString()).putBoolean("parent_approved",false)
     .putBoolean("unlock_requested",false).remove("approval_request").remove("lan_request")
-    .remove("education_preview").remove("session_id").putLong("command_sequence",0).putLong("maintenance_until",SystemClock.elapsedRealtime()+maintenanceRemaining)
+    .remove("education_preview").remove("session_id").remove("session_remaining_ms").putLong("command_sequence",0).putLong("maintenance_until",SystemClock.elapsedRealtime()+maintenanceRemaining)
     .putString("state","WAITING_FOR_PARENT").putLong("last_sync_elapsed",0).putLong("tick_elapsed",SystemClock.elapsedRealtime());
    if(maintenanceRemaining==0)bootEdit.remove("maintenance_wall_start").remove("maintenance_wall_end");
    // A reboot interrupts the monotonic clock. Preserve today's known usage and
@@ -65,6 +65,7 @@ public final class SessionGate {
   ChildStateMachine.State n=ChildStateMachine.next(s,e,p.getLong("remaining_ms",3600000)>0 && quota>0);
   if(n==ChildStateMachine.State.APPROVED)n=ChildStateMachine.next(n,ChildStateMachine.Event.ACTIVATE,true);
   SharedPreferences.Editor edit=p.edit().putString("state",n.name()).putBoolean("parent_approved",n==ChildStateMachine.State.CHILD_ACTIVE);
+  if(s==ChildStateMachine.State.CHILD_ACTIVE&&n!=s)edit.remove("session_remaining_ms");
   if(e==ChildStateMachine.Event.PAUSE||e==ChildStateMachine.Event.LOCK||e==ChildStateMachine.Event.OFFLINE||e==ChildStateMachine.Event.DENY||e==ChildStateMachine.Event.APPROVE)
    edit.putBoolean("unlock_requested",false).remove("approval_request").remove("lan_request");
   long activeStart=p.getLong("active_started_elapsed",SystemClock.elapsedRealtime());
@@ -92,12 +93,19 @@ public final class SessionGate {
   approve(c,UUID.randomUUID().toString());
  }
  public static synchronized void approve(Context c,String sessionId){
+  approve(c,sessionId,0);
+ }
+ public static synchronized void approve(Context c,String sessionId,long sessionMs){
   ensureBoot(c);
+  if(sessionMs<0||sessionMs>86400000L)throw new IllegalStateException("Geçersiz oturum süresi.");
+  if("CHILD_ACTIVE".equals(state(c)))throw new IllegalStateException("Etkin oturum varken yeni onay verilemez.");
   if(!c.getSharedPreferences("pair",0).contains("pin")||SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000)throw new IllegalStateException("Yeni oturum için ebeveyn PC bağlantısı gerekli.");
   if(DeviceControl.managed(c)&&!PolicyRuntime.hoursAllowed(c))throw new IllegalStateException("Ebeveynin izin verdiği kullanım saatleri dışında.");
   if(PolicyRuntime.PROTECTION_UNAVAILABLE.equals(PolicyRuntime.protectionStatus(c)))throw new IllegalStateException(PolicyRuntime.PROTECTION_UNAVAILABLE+": Gerekli internet koruması kullanılamıyor.");
   if(account(c,false)<=0)throw new IllegalStateException("Günlük toplam ekran süresi sınırına ulaşıldı veya saat doğrulanamadı.");
-  prefs(c).edit().putString("session_id",sessionId).putBoolean("expired",false).commit();event(c,ChildStateMachine.Event.APPROVE);
+  SharedPreferences.Editor edit=prefs(c).edit().putString("session_id",sessionId).putBoolean("expired",false);
+  if(sessionMs>0)edit.putLong("session_remaining_ms",sessionMs);else edit.remove("session_remaining_ms");
+  if(!edit.commit())throw new IllegalStateException("Oturum süresi kaydedilemedi.");event(c,ChildStateMachine.Event.APPROVE);
  }
  public static String state(Context c){return prefs(c).getString("state","BOOTING");}
  public static synchronized void connected(Context c){prefs(c).edit().putLong("last_sync_elapsed",SystemClock.elapsedRealtime()).remove("network_error").commit();eventIfOffline(c);}
@@ -125,20 +133,23 @@ public final class SessionGate {
  private static long account(Context c,boolean active){
   SharedPreferences p=prefs(c);long now=SystemClock.elapsedRealtime(),wall=System.currentTimeMillis();
   long delta=active?Math.max(0,now-p.getLong("tick_elapsed",now)):0;
+  if(active&&p.contains("session_remaining_ms"))delta=Math.min(delta,Math.max(0,p.getLong("session_remaining_ms",0)));
   JSONObject profile=PolicyRuntime.snapshot(c).optJSONObject("profile");
   int minutes=profile==null?0:profile.optInt("dailyMinutes",0);
   long limit=minutes>=1&&minutes<=1440?minutes*60000L:0;
   DailyScreenLimit.Record next=DailyScreenLimit.advance(p.getString("daily_day",""),p.getLong("daily_used",0),p.getLong("daily_wall",wall),p.getLong("daily_elapsed",now),wall,now,delta,limit,false,p.getLong("daily_drift",0));
   long remaining=p.getLong("remaining_ms",3600000);
   if(active)remaining=Math.max(0,remaining-next.charged);
+  long sessionRemaining=p.getLong("session_remaining_ms",Long.MAX_VALUE);
+  if(active&&sessionRemaining!=Long.MAX_VALUE)sessionRemaining=Math.max(0,sessionRemaining-next.charged);
   long available=active && delta>next.charged ? 0 : DailyScreenLimit.available(next,limit);
   SharedPreferences.Editor edit=p.edit().putString("daily_day",next.day).putLong("daily_used",next.used).putLong("daily_wall",next.wall).putLong("daily_elapsed",next.elapsed).putLong("daily_budget_ms",available).putLong("daily_drift",next.drift).putLong("tick_elapsed",now);
-  if(active)edit.putLong("remaining_ms",remaining);
+  if(active){edit.putLong("remaining_ms",remaining);if(p.contains("session_remaining_ms"))edit.putLong("session_remaining_ms",sessionRemaining);}
   if(!edit.commit())throw new IllegalStateException("Günlük süre kaydedilemedi.");
-  return Math.min(remaining,available);
+  return Math.min(sessionRemaining,Math.min(remaining,available));
  }
  public static synchronized long displayRemaining(Context c){
-  SharedPreferences p=prefs(c);return Math.min(p.getLong("remaining_ms",3600000),p.getLong("daily_budget_ms",0));
+  SharedPreferences p=prefs(c);return Math.min(p.getLong("session_remaining_ms",Long.MAX_VALUE),Math.min(p.getLong("remaining_ms",3600000),p.getLong("daily_budget_ms",0)));
  }
  public static synchronized long tick(Context c){
   ensureBoot(c);boolean active=state(c).equals("CHILD_ACTIVE");long remaining=account(c,active);

@@ -80,8 +80,8 @@ public final class ScreenTimeService extends Service {
     }
 
     private void expire(SharedPreferences prefs) {
-        prefs.edit().putLong("remaining_ms", 0L).putBoolean("expired", true).commit();
-        SessionGate.event(this,ChildStateMachine.Event.EXPIRE);
+        // The session cap may expire while earned balance and daily allowance remain.
+        prefs.edit().putBoolean("expired", true).commit();
         DeviceControl.enforce(this);
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(4103, warningNotification("Süren tamamlandı", "Yeni süre için görevlerini tamamlayabilirsin."));
@@ -90,7 +90,6 @@ public final class ScreenTimeService extends Service {
             Intent open = new Intent(this, ComposeMainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(open);
         } catch (Exception error) { DeviceControl.error(this,error); }
-        handler.postDelayed(ticker, SECOND);
     }
 
     private void warn(String title, String message) {

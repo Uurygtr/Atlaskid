@@ -30,7 +30,7 @@ public final class DeviceControl {
    .put("shutdown",UNSUPPORTED).put("force_stop_all",UNSUPPORTED).put("usage_access",TabletTelemetry.hasUsageAccess(c)?AVAILABLE:MISSING)
    .put("vpn",android.net.VpnService.prepare(c)==null?AVAILABLE:MISSING)
    .put("notifications",c.getSystemService(NotificationManager.class).areNotificationsEnabled()?AVAILABLE:MISSING)
-   .put("managed_enabled",managed(c)).put("lock_task_active",locked(c)).put("maintenance",maintenance(c))
+   .put("managed_enabled",managed(c)).put("lock_task_active",locked(c)).put("maintenance",maintenance(c)).put("session_limit_v1",true)
    .put("runtime_error",c.getSharedPreferences("control",0).getString("error","")).put("recovery_evidence",RecoveryEvidence.report(c))
    .put("engine",new JSONObject().put("deviceOwner",owner(c)?"DEVICE_OWNER_ACTIVE":"DEVICE_OWNER_REQUIRED")
     .put("deviceAdmin",dpm(c).isAdminActive(admin(c))?"DEVICE_ADMIN_ACTIVE":"PERMISSION_REQUIRED")

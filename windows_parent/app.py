@@ -34,6 +34,9 @@ def family_snapshot(root: Path):
             daily = source.get('daily_budget_ms')
             if remaining is not None and type(daily) is int and 0 <= daily <= 86400000:
                 remaining = min(remaining, daily)
+            session = source.get('session_remaining_ms')
+            if source.get('state') == 'CHILD_ACTIVE' and remaining is not None and type(session) is int and session >= 0:
+                remaining = min(remaining, session)
             devices.append({
                 'id': str(identity)[-6:], 'lastSeen': seen,
                 'online': 0 <= time.time() - seen <= 20,
@@ -390,7 +393,8 @@ class Api:
                     reasons = approval_block_reasons(data)
                     if reasons: raise ValueError('Güvenli onay: ' + ' '.join(reasons))
                 if action in ('approve', 'reject'):
-                    self.bridge.decide(device_id, action == 'approve')
+                    if action == 'approve' and minutes:self.bridge.decide(device_id, True, minutes)
+                    else:self.bridge.decide(device_id, action == 'approve')
                 else:
                     self.bridge.send_command(device_id, action, minutes)
             return {'ok': True, 'message': 'Komut sıraya alındı; tabletin yanıtı bekleniyor.'}

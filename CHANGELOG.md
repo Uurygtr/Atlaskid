@@ -93,6 +93,12 @@
 
 # Changelog
 
+## 2026-11-30 — per-session approval duration
+
+- Windows and Android Parent now send a selected session duration with a signed approval; the shared bridge checks device capability, daily allowance, earned balance and duplicate requests. A stale Child cannot silently ignore a requested session limit.
+- Child tracks the session cap separately from earned time and the Istanbul daily budget. Early termination charges actual use; offline session expiry retains unused balance. The timer service no longer zeros that balance when a shorter session ends. Automated Python, JVM and isolated emulator checks passed, including concurrent approvals, early termination and service expiry.
+- The matching-signature Child APK was installed in place on the physical Samsung. Maintenance survived reboot, and offline Lock Task and fixture-only recovery succeeded on the new installation. Device Owner, ADB and the 120-minute daily budget remain. Parent apps were updated for the existing family. The family currently has mandatory web filtering enabled while VPN permission is unavailable, so central approval remains blocked until the authorized parent resolves that policy. Physical two-minute approval and expiry remain unverified; 0.6.0-alpha is not accepted.
+
 ## 2026-11-29 — physical recovery evidence
 
 - On the existing installed Child build, verified maintenance across reboot and offline fixture-only recovery. The temporary fixture rule required a fresh expiry: the prior disabled fixture rules had already expired. Lock Task was LOCKED and the fixture was suspended before Wi-Fi was disabled; parent-enabled quick maintenance returned navigation and unsuspended the fixture while Device Owner and USB ADB remained. The original disabled fixture rule and Wi-Fi were restored. Both installation-scoped flags subsequently reported true, the shared approval guard returned ready, and a real-family request was created without approving it.

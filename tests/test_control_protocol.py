@@ -71,6 +71,41 @@ def test_filter_setting_rejects_non_boolean(session):
     for value in ('false',0,None):
         with pytest.raises(ValueError,match='web filtering'):b.update_profile(p['device_id'],{'webFilteringEnabled':value})
 
+def test_timed_approval_requires_capable_tablet_and_caps_daily_budget(session):
+    b,p,body=session;device=p['device_id']
+    body.update(policy_client=True,profile_id='child1',daily_budget_ms=90000,
+                capabilities={'managed_enabled':False,'session_limit_v1':False})
+    b.sync(p['token'],body)
+    with pytest.raises(ValueError,match='güncel tablet'):b.decide(device,True,2)
+    assert b.devices[device]['pending'] and b.devices[device]['command'] is None
+    body['capabilities']['session_limit_v1']=True;b.sync(p['token'],body)
+    b.decide(device,True,2)
+    command=json.loads(b.sync(p['token'],body)['command_payload'])
+    assert command['sessionLimitMs']==60000  # the earned balance is lower than the daily budget
+    with pytest.raises(ValueError):b.decide(device,True,2)
+
+def test_timed_approval_rejects_invalid_duration_without_consuming_request(session):
+    b,p,body=session;body.update(policy_client=True,profile_id='child1',daily_budget_ms=60000,
+        capabilities={'managed_enabled':False,'session_limit_v1':True});b.sync(p['token'],body)
+    for value in (0,-1,1441,1.5,True,'2'):
+        with pytest.raises(ValueError):b.decide(p['device_id'],True,value)
+        assert b.devices[p['device_id']]['pending'] and b.devices[p['device_id']]['command'] is None
+
+def test_two_parents_cannot_approve_same_timed_request(session):
+    import threading
+    b,p,body=session;body.update(policy_client=True,profile_id='child1',daily_budget_ms=60000,
+        capabilities={'managed_enabled':False,'session_limit_v1':True});b.sync(p['token'],body)
+    barrier=threading.Barrier(2);results=[]
+    def approve():
+        barrier.wait()
+        try:b.decide(p['device_id'],True,2);results.append('approved')
+        except ValueError:results.append('rejected')
+    threads=[threading.Thread(target=approve) for _ in range(2)]
+    for t in threads:t.start()
+    for t in threads:t.join()
+    assert sorted(results)==['approved','rejected']
+    assert b.devices[p['device_id']]['command']['sessionLimitMs']==60000
+
 def test_approval_expiry_boundary_matches_five_minute_challenge(session):
     b,p,body=session
     request=body['approval_request']

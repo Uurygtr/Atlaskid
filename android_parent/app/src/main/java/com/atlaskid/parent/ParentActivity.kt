@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,7 +58,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
  val context=LocalContext.current
  fun tr(t:String,e:String)=if(english)e else t
  val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var pairPayload by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
- var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember(device){mutableStateOf(JSONArray())}
+ var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var sessionMinutes by remember{mutableStateOf("2")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember(device){mutableStateOf(JSONArray())}
  var pending by remember(device){mutableStateOf(JSONArray())};var rewardZone by remember(device){mutableStateOf("Europe/Istanbul")}
  var editing by remember(device){mutableStateOf<JSONObject?>(null)};var selectedCategory by remember(device){mutableStateOf("okuma")};var automatic by remember(device){mutableStateOf(false)}
  var mathSkills by remember(device){mutableStateOf(setOf("addition"))}
@@ -169,7 +170,11 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
   Page.TIME->{
    if(device.isEmpty())Text(tr("Önce Aile sekmesinden bir tablet seç.","Select a tablet on the Family tab first.")) else Panel {
     Section(tr("İstekler ve oturum","Requests and session"),tr("İşlemler seçili tablete gönderilir.","Actions apply to the selected tablet."))
-    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Onayla","Approve"))};OutlinedButton(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Reddet","Reject"))}}
+    Text(tr("Oturum süresi", "Session duration"),fontWeight=FontWeight.SemiBold)
+    Row(modifier=Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)){listOf("2","5","10","15","30","60").forEach { value -> FilterChip(selected=sessionMinutes==value,onClick={sessionMinutes=value},label={Text("$value dk")}) }}
+    OutlinedTextField(sessionMinutes,{sessionMinutes=it.filter(Char::isDigit).take(4)},label={Text(tr("Özel süre (dakika)","Custom duration (minutes)"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+    Text(tr("Yalnızca kullanılan süre günlük haktan düşülür.","Only actual usage is charged against the daily limit."),style=MaterialTheme.typography.bodySmall)
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Button(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true&&sessionMinutes.toIntOrNull() in 1..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",true).put("sessionMinutes",sessionMinutes.toInt()))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Onayla","Approve"))};OutlinedButton(enabled=!busy&&selectedOnline&&selected?.optBoolean("pending")==true,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/decision",JSONObject().put("deviceId",device).put("approve",false))};refresh()}},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(tr("Reddet","Reject"))}}
     HorizontalDivider();OutlinedTextField(minutes,{minutes=it.filter(Char::isDigit).take(4)},label={Text(tr("Süre (dakika)","Duration (minutes)"))},singleLine=true,modifier=Modifier.fillMaxWidth())
     Button(enabled=!busy&&selectedOnline&&minutes.toIntOrNull() in 0..1440,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/time",JSONObject().put("deviceId",device).put("minutes",minutes.toInt()))};message=tr("Komut sıraya alındı. Sonucu tablette doğrula.","Command queued. Verify the result on the tablet.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Süreyi belirle","Set duration"))}
     OutlinedButton(enabled=!busy&&selectedOnline,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/pause",JSONObject().put("deviceId",device))};message=tr("Komut sıraya alındı.","Command queued.")}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu durdur","End session"))}

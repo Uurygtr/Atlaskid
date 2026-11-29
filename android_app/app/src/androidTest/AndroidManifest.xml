@@ -7,6 +7,7 @@
     <instrumentation android:name="com.atlaskid.app.EventOutboxSmokeTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.CallWebViewSmokeTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.DailyLimitIntegrationTest" android:targetPackage="com.atlaskid.app" />
+    <instrumentation android:name="com.atlaskid.app.SessionDurationIntegrationTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.CallReturnTaskTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.DailyReconciliationTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.QuickMaintenanceSetup" android:targetPackage="com.atlaskid.app" />
