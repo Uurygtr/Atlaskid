@@ -1,3 +1,8 @@
+## 2026-11-30 — UAT rule saving and task visibility
+
+- Limit Windows rule-editor submissions to fields accepted by the parent API, preserving stored metadata on updates. Include per-task latest attempt status in the authenticated child catalog so pending review no longer hides unrelated activities.
+- Targeted tests and Java 21 builds verify the changes; physical deployment and recovery verification are reported separately. Existing parent-defined policies, the verified baseline and centralized approval safeguards remain unchanged.
+
 ## 2026-11-30 — UAT correction: question navigation and recorded answers (partial)
 
 - Child assigned quizzes show numbered navigation, completion progress, previous/next controls and review marks; unanswered questions can be submitted and are graded incorrect. Submitted results include the actual answer and correct answer after submission.

@@ -228,6 +228,12 @@ class RewardEngine:
         row=self.db.execute('SELECT id,status FROM attempts WHERE device=? ORDER BY created DESC LIMIT 1',(device,)).fetchone()
         return {'id':row[0],'status':row[1]} if row else None
 
+    def task_statuses(self,device):
+        rows=self.db.execute("SELECT task,status FROM attempts WHERE device=? ORDER BY created DESC,rowid DESC",(device,)).fetchall()
+        statuses={}
+        for task,status in rows:statuses.setdefault(task,status)
+        return statuses
+
     def analytics(self,device):
         daily=[dict(day=r[0],attempts=r[1],completed=r[2],correct=r[3],questions=r[4]) for r in self.db.execute("SELECT date(created,'unixepoch'),COUNT(*),SUM(status='APPROVED'),COALESCE(SUM(score),0),COALESCE(SUM(json_array_length(questions)),0) FROM attempts WHERE device=? AND status!='STARTED' GROUP BY 1 ORDER BY 1 DESC LIMIT 30",(device,))]
         rewards=[dict(day=r[0],minutes=r[1]) for r in self.db.execute("SELECT date(a.created,'unixepoch'),SUM(r.minutes) FROM rewards r JOIN attempts a ON a.id=r.attempt WHERE r.device=? GROUP BY 1 ORDER BY 1 DESC LIMIT 30",(device,))]

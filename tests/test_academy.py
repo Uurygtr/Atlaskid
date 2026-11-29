@@ -125,3 +125,17 @@ def test_learning_history_records_actual_answers_and_unanswered(tmp_path):
     assert row['questions'][2]['correct'] and row['questions'][2]['expected']==answers['2']
     assert engine.history('other')==[] and engine.grant('tablet') is None
     engine.db.close()
+
+
+def test_pending_result_status_does_not_hide_other_assigned_tasks(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db')
+    previous=engine.begin('tablet','boot','child','reading')
+    engine.submit('tablet','boot',previous['attemptId'],{'declaration':'Okudum'})
+    statuses=engine.task_statuses('tablet')
+    assert statuses['reading']=='PENDING_PARENT'
+    assert statuses.get('math-5','ASSIGNED')=='ASSIGNED'
+    math=engine.begin('tablet','boot','child','math-5')
+    assert len(math['questions'])==5
+    assert engine.task_statuses('tablet')=={'math-5':'STARTED','reading':'PENDING_PARENT'}
+    assert engine.task_statuses('other')=={}
+    engine.db.close()

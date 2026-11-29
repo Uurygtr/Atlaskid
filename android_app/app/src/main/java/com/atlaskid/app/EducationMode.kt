@@ -122,14 +122,15 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   Text("BUGÜNKÜ ETKİNLİKLER",style=MaterialTheme.typography.labelMedium,letterSpacing=1.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=6.dp))
   if(feedback.isNotEmpty())Text(feedback,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
   if(explanations.isNotEmpty())Text(explanations,fontSize=15.sp,lineHeight=22.sp)
-  if(status=="PENDING_PARENT")Text("Çalışman ulaştı. Ebeveyninin incelemesi bekleniyor.",fontSize=18.sp)
-  else {
-   if(status=="RETRY_REQUIRED")Text("Biraz daha çalışalım. Görevdeki doğru cevap hedefine ulaşmayı dene.")
-   if(status=="REJECTED")Text("Ebeveynin yeniden denemeni istedi.")
-   if(status=="APPROVED")Text("Ödül onaylandı. Sürenin güncellenmesi bekleniyor.")
-   for(i in 0 until catalog.length()){
-    val task=catalog.getJSONObject(i)
-    FilledTonalButton(enabled=!busy,onClick={scope.launch{
+  if(status=="PENDING_PARENT")Text("Önceki çalışman ebeveyn incelemesini bekliyor; diğer görevleri yapabilirsin.",fontSize=16.sp)
+  if(status=="RETRY_REQUIRED")Text("Biraz daha çalışalım. Görevdeki doğru cevap hedefine ulaşmayı dene.")
+  if(status=="REJECTED")Text("Ebeveynin yeniden denemeni istedi.")
+  if(status=="APPROVED")Text("Ödül onaylandı. Sürenin güncellenmesi bekleniyor.")
+  for(group in listOf("AVAILABLE","STARTED","PENDING_PARENT")){
+   val tasks=(0 until catalog.length()).map{catalog.getJSONObject(it)}.filter{val taskStatus=it.optString("attemptStatus","ASSIGNED");when(group){"STARTED"->taskStatus=="STARTED";"PENDING_PARENT"->taskStatus=="PENDING_PARENT";else->taskStatus!="STARTED"&&taskStatus!="PENDING_PARENT"}}
+   if(tasks.isNotEmpty())Text(when(group){"STARTED"->"Devam eden görevler";"PENDING_PARENT"->"Ebeveyn incelemesi bekleyenler";else->"Yapılabilecek görevler"},style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+   for(task in tasks){
+    FilledTonalButton(enabled=!busy&&group!="PENDING_PARENT",onClick={scope.launch{
      busy=true
      try{val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts",JSONObject().put("taskId",task.getString("id")))}
       attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();
@@ -139,7 +140,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
      Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
       Icon(if(task.optString("category")=="okuma") Icons.Outlined.MenuBook else Icons.Outlined.Calculate,contentDescription=null,modifier=Modifier.size(28.dp))
       Spacer(Modifier.width(18.dp))
-      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(task.getString("title"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold);Text("${if(task.optString("validation")=="automatic") "Doğrulanınca" else "Ebeveyn onayıyla"} · ${task.getInt("minutes")} dk",style=MaterialTheme.typography.bodyMedium)}
+      Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(task.getString("title"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold);Text("${if(group=="PENDING_PARENT") "İnceleme bekliyor" else if(group=="STARTED") "Devam ediyor" else if(task.optString("validation")=="automatic") "Doğrulanınca" else "Ebeveyn onayıyla"} · ${task.getInt("minutes")} dk",style=MaterialTheme.typography.bodyMedium)}
       Icon(Icons.Outlined.ArrowForward,contentDescription=null)
      }
     }

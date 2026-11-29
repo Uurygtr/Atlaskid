@@ -522,7 +522,9 @@ class Bridge:
             year=self.policies.profile(device_id)[1].get('birthYear')
             age=time.localtime().tm_year-year if year is not None else None
             catalog=[t for t in self.rewards.catalog(device_id) if age is None or t.get('min_age',3)<=age<=t.get('max_age',17)]
-            if route=='/tasks':return {'tasks':catalog,'progress':self.rewards.progress(device_id),'latestAttempt':self.rewards.latest(device_id)}
+            if route=='/tasks':
+                statuses=self.rewards.task_statuses(device_id)
+                return {'tasks':[{**t,'attemptStatus':statuses.get(t['id'],'ASSIGNED')} for t in catalog],'progress':self.rewards.progress(device_id),'latestAttempt':self.rewards.latest(device_id)}
             if route=='/attempts':
                 profile=body.get('profileId')
                 if not isinstance(profile,str) or not 1<=len(profile)<=100:raise ValueError('Profile required')
