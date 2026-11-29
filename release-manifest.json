@@ -51,5 +51,14 @@
     "ios_parent": "source only; uncompiled",
     "visual_approval": "not obtained",
     "kiosk_lifecycle": "not verified"
+  },
+  "windows_dashboard_preview": {
+    "source_commit": "634aee9",
+    "version": "0.1.0-design.1",
+    "package_sha256": "b689d927141c71b43ad40b443a7819f63c0ad1620508d543e5a67f78c85756bb",
+    "live_bridge": "running and tablet sync observed",
+    "commands": "isolated tests; physical execution not tested",
+    "managed_approval": "blocked pending recovery verification",
+    "accepted": false
   }
 }
