@@ -312,8 +312,18 @@ class Bridge:
                 self.send_command(device,'pause_lock');return {'status':'queued'}
             if route=='/parent/analytics':
                 data=self.policies.analytics(device)
-                return {'daily':data['daily'],'timeline':data['timeline'],'limitations':data['limitations']}
-            if route=='/parent/tasks':return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device)}
+                return {'daily':data['daily'],'apps':data['apps'],'usageDay':data['usageDay'],
+                        'timeline':data['timeline'],'limitations':data['limitations'],
+                        'learning':self.rewards.analytics(device), 'source':'recorded'}
+            if route=='/parent/tasks':
+                return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device),
+                        'pending':self.rewards.pending(device),'timezone':self.rewards.reward_timezone(device)}
+            if route=='/parent/task/review':
+                attempt=body.get('attemptId');approved=body.get('approve')
+                if not isinstance(attempt,str) or not 1<=len(attempt)<=100 or type(approved) is not bool:raise ValueError('Valid review required')
+                self.rewards.decide(device,attempt,approved);return {'status':'reviewed'}
+            if route=='/parent/reward/timezone':
+                self.rewards.set_reward_timezone(device,body.get('timezone'));return {'status':'saved'}
             if route=='/parent/task/save':
                 task=body.get('task')
                 if not isinstance(task,dict) or not isinstance(task.get('id'),str) or not 1<=len(task['id'])<=100:raise ValueError('Task ID required')

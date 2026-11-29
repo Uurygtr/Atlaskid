@@ -84,3 +84,27 @@ def test_parent_analytics_requires_parent_and_scopes_device(tmp_path):
         assert 'payload' not in result['timeline'][0]
         with pytest.raises(ValueError):b.parent_api(token,'/parent/analytics',{'deviceId':'unknown'})
     finally:b.close()
+
+
+def test_parent_learning_review_and_analytics_are_device_scoped(tmp_path):
+    b=Bridge(tmp_path);first=b.pair(b.code);b.renew();second=b.pair(b.code)
+    try:
+        a,z=first['device_id'],second['device_id']
+        token=b.parent_api('','/parent/pair',{'code':b.parents.begin()})['token']
+        task={'id':'parent-review-task','title':'Kitap','category':'okuma','minutes':7,'validation':'parent'}
+        b.parent_api(token,'/parent/task/save',{'deviceId':a,'task':task})
+        attempt=b.rewards.begin(a,'boot','profile',task['id'])
+        b.rewards.submit(a,'boot',attempt['attemptId'],{'declaration':'Tamamladım'})
+        assert len(b.parent_api(token,'/parent/tasks',{'deviceId':a})['pending'])==1
+        assert not b.parent_api(token,'/parent/tasks',{'deviceId':z})['pending']
+        with pytest.raises(ValueError): b.parent_api(token,'/parent/task/review',{'deviceId':z,'attemptId':attempt['attemptId'],'approve':True})
+        with pytest.raises(ValueError): b.parent_api(token,'/parent/task/review',{'deviceId':a,'attemptId':attempt['attemptId'],'approve':'true'})
+        with pytest.raises(PermissionError): b.parent_api(first['token'],'/parent/task/review',{'deviceId':a,'attemptId':attempt['attemptId'],'approve':True})
+        assert b.parent_api(token,'/parent/task/review',{'deviceId':a,'attemptId':attempt['attemptId'],'approve':True})['status']=='reviewed'
+        with pytest.raises(ValueError): b.parent_api(token,'/parent/task/review',{'deviceId':a,'attemptId':attempt['attemptId'],'approve':True})
+        report=b.parent_api(token,'/parent/analytics',{'deviceId':a})
+        assert report['learning']['rewards'][0]['minutes']==7 and report['source']=='recorded'
+        assert not b.parent_api(token,'/parent/analytics',{'deviceId':z})['learning']['rewards']
+        assert b.parent_api(token,'/parent/reward/timezone',{'deviceId':a,'timezone':'Europe/Istanbul'})['status']=='saved'
+        with pytest.raises(ValueError): b.parent_api(token,'/parent/reward/timezone',{'deviceId':a,'timezone':'invalid/zone'})
+    finally:b.close()

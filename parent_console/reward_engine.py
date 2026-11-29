@@ -1,4 +1,5 @@
 """Server-authoritative tasks, attempts and unique rewards. No client answer keys."""
+from academy.content.mathematics.generator import SKILLS as MATH_SKILLS, generate as generate_math
 from dataclasses import dataclass
 import json
 import secrets
@@ -103,6 +104,8 @@ class RewardEngine:
         if t.get('contentKind') is not None and (t.get('contentKind')!='reading_comprehension' or t['category']!='okuma'):raise ValueError('Invalid content kind')
         if not isinstance(t['weekDays'],list) or any(type(d) is not int or not 1<=d<=7 for d in t['weekDays']):raise ValueError('Invalid schedule')
         if t['category']=='matematik':
+            t.setdefault('mathSkills',['addition'])
+            if not isinstance(t['mathSkills'],list) or not 1<=len(t['mathSkills'])<=len(MATH_SKILLS) or any(not isinstance(x,str) or x not in MATH_SKILLS for x in t['mathSkills']) or len(set(t['mathSkills']))!=len(t['mathSkills']):raise ValueError('Invalid mathematics skills')
             t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
             if type(t['questionCount']) is not int or type(t['minimumCorrect']) is not int or not 1<=t['minimumCorrect']<=t['questionCount']<=30:raise ValueError('Invalid quiz threshold')
         elif t['category']=='okuma' and t['validation']=='automatic':
@@ -149,9 +152,9 @@ class RewardEngine:
         if active and active[2]==task_id:return self.public_attempt(active[0],active[1],self.definition(active[0],task_id))
         questions=[]
         if task['category']=='matematik':
+            skills=task.get('mathSkills',['addition'])
             for i in range(task.get('questionCount',5)):
-                a,b=secrets.randbelow(10*task.get('difficulty',1))+1,secrets.randbelow(10*task.get('difficulty',1))+1
-                questions.append({**vars(Question(str(i),f'{a} + {b} = ?',str(a+b))), 'hint':'Sayıları parçalara ayırıp toplayabilirsin.', 'explanation':f'{a} ile {b} toplandığında {a+b} eder.'})
+                questions.append(generate_math(skills[secrets.randbelow(len(skills))],task.get('difficulty',1),i))
         elif task['category']=='okuma' and (task.get('validation')=='automatic' or task.get('contentKind')=='reading_comprehension'):
             task={**task,'passage':READING_PASSAGE}
             for i,(prompt,choices,expected) in enumerate(READING_QUESTIONS):

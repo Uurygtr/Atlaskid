@@ -1,3 +1,8 @@
+## 2026-11-29 — partial learning and Android Parent implementation
+
+- Added authenticated device-scoped mobile learning task review, task configuration, time zone and real learning/usage reporting; procedural mathematics covers six skills at three bands. Source and test results are tracked in the milestone commit.
+- This is not full Academy, daily total-limit enforcement, live location or voice/video communication. The full 0.6.0-alpha release remains unaccepted. No physical Child APK replacement is required for this server-side question expansion; the existing signed question protocol is preserved.
+
 ## 2026-11-29 — physical recovery for 5b07177
 
 - Updated the Samsung in place with matching signing key and preserved Device Owner and app data. Parent started maintenance, rebooted successfully with maintenance preserved, then enabled managed mode with only the dedicated fixture rule active. With no default network, parent-authenticated maintenance changed Lock Task from LOCKED to NONE and unsuspended the fixture. Both installation-scoped recovery evidence flags were recorded. The temporary fixture rule was disabled and its removal confirmed on the tablet; Wi-Fi was restored. No real-family approval or screen-time command was automated.

@@ -1,3 +1,9 @@
+## 2026-11-29 — Android Parent learning and procedural mathematics milestone
+
+- Android Parent adds device-scoped task editing, parent review, IANA reward time zone, recorded learning/usage reports and its app version. Parent endpoints require the existing authenticated credential; learning review is scoped to a paired device and duplicate reviews are rejected.
+- Add original procedural addition, subtraction, multiplication, exact division, comparison and sequences at three difficulty bands. Answer keys remain on the server, with hints and post-submission explanations; the default for existing math tasks remains addition. Parent applications can select question types.
+- This is a partial Academy expansion. Reading, English, logic and other required modules, robust daily total screen-time caps, fully verified physical lifecycle, location and consent-based calls remain incomplete. No live call, location or alpha acceptance is claimed.
+
 ## 2026-11-29 — unified parent management and launcher icon
 
 - Moved tablet, policy, learning task and review, pairing, and parent-password recovery controls into the modern Windows Parent interface. Commands remain explicitly initiated by the parent and use the existing device and approval safety checks. The old separate window is no longer launched.
