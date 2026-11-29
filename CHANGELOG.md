@@ -16,6 +16,7 @@
 - Exclude system apps from suspension and preserve access to platform recovery and account settings in managed mode.
 
 ### Added
+- Add a guarded, isolated-emulator instrumentation fixture for screen-time expiry; it refuses the production Child package and any Device Owner target.
 - Add a time-limited QR pairing flow, preserving TLS certificate pinning and manual pairing fallback.
 - Mark debug builds test-only to preserve the development device-owner recovery path.
 

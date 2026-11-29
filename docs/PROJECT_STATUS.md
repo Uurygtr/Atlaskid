@@ -2,6 +2,8 @@
 
 Updated: 2026-11-29. Android Child 0.5.8-alpha (versionCode 14) is installed on the SM-X230. The Java 21 debug build and 14 JVM tests passed; 85 Python tests passed. Device Owner remains active and lock task NONE.
 
+- PARTIAL on the separate AtlasTablet emulator: an isolated `com.atlaskid.expiryfixture` build, with no Device Owner and no real parent paired, tested service-driven expiry. The first run failed after state returned to WAITING_FOR_PARENT; the cause is not established. The second run passed, reaching TIME_EXPIRED with zero remaining time. This does not establish actual offline network isolation, background navigation, reboot behavior or production-device expiry. The existing emulator Child app and its data were not modified by the fixture.
+
 - PASSED in standard mode on the physical tablet: an already approved session remained CHILD_ACTIVE without any default network for approximately 39 seconds and its budget decreased by approximately 39 seconds. After Wi-Fi was restored, a fresh synchronization with the Windows panel was observed.
 - The session continues offline using elapsed realtime; issuing a new approval still requires a live parent connection. During an outage, the parent cannot send new remote actions until the connection returns.
 - NOT VERIFIED: session expiry while offline or in the background, process termination, reboot, long outages, wall-clock changes and managed-mode recovery with active restrictions. No claim of kiosk enforcement in standard mode.
