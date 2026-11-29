@@ -1,3 +1,9 @@
+## 2026-11-29 — optional visible direct family call (development candidate)
+
+- Add a family-controlled, disabled-by-default direct-call switch alongside the normal child-accepted call flow. When enabled, the authenticated tablet can automatically start a call only when the call screen is visible and the device is interactive and unlocked, the system media permissions already exist, and parent maintenance is inactive. The tablet shows a start notice before capture, media indicators and an end-call control; stopping or backgrounding ends capture. Android may block automatic activity launch; the visible notification remains the fallback.
+- Disabling direct calling ends any active call. Explicitly requested capture never uses hidden camera or microphone activation. No camera or microphone system permission is auto-granted.
+- Scoped signaling and an isolated browser test with simulated media verified visible automatic start and termination. Child and Windows builds passed; physical Android behavior, call audio/video and recovery after installing this candidate remain unverified.
+
 ## 2026-11-29 — daily total enforcement and Safety Center switches (candidate)
 
 - Account for all approved recreational activity on the Child device against the parent profile's total daily limit, independent of the grant source and while offline. Use Europe/Istanbul day boundaries, persist accounting with the remaining grant, and fail closed for unknown migration history, suspicious clock drift and interrupted sessions on reboot. The shared parent approval guard requires the new tablet's reported budget. Existing balances are not deleted by migration, but first-day access is conservatively exhausted.

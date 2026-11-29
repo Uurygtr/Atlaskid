@@ -1,3 +1,8 @@
+## 2026-11-29 — optional visible direct call candidate
+
+- Add disabled-by-default parent-controlled direct family calls while preserving the normal explicit-acceptance path, secure signaling, system permissions, visible call screen and end control. The call screen announces capture before opening the camera or microphone. A locked or sleeping device, parent maintenance or missing runtime grant prevents automatic start; system activity-launch restrictions may still require opening the notification.
+- Scoped backend tests and isolated simulated-media WebRTC test passed. This candidate has not been installed or physically verified on the Samsung; installation invalidates recovery evidence and requires the established recovery procedure. Previous Windows firewall rules now permit the running panel and the tablet has reported over Wi-Fi, but USB ADB was absent at the last check.
+
 ## 2026-11-29 — Safety Center controls and daily limit candidate
 
 - Add shared per-family audio/video/location enable switches and expose them in Windows. Disabling a switch ends affected calls or cancels the location request and clears the cached fix. Child acceptance remains mandatory.

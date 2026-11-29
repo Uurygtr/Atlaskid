@@ -314,14 +314,16 @@ class Bridge:
     def safety_features(self, device):
         if device not in self.devices: raise ValueError('Unknown device')
         saved=self.devices[device].get('safety_features',{})
-        return {name: saved.get(name,True) is True for name in ('audio','video','location')}
+        return {**{name: saved.get(name,True) is True for name in ('audio','video','location')},'directCall':saved.get('directCall',False) is True}
 
     def set_safety_features(self, device, features):
         with self.lock:
-            if not isinstance(features,dict) or set(features)!={'audio','video','location'} or any(type(v) is not bool for v in features.values()):
+            if not isinstance(features,dict) or not {'audio','video','location'}<=set(features) or set(features)-{'audio','video','location','directCall'} or any(type(v) is not bool for v in features.values()):
                 raise ValueError('Geçerli özellik ayarları gerekli.')
-            self.safety_features(device)
+            previous=self.safety_features(device)
+            features={**previous,**features}
             self.devices[device]['safety_features']=dict(features)
+            if previous['directCall'] and not features['directCall']: self.calls.disable(device)
             if not features['audio']: self.calls.disable(device)
             elif not features['video']: self.calls.disable(device,'video')
             if not features['location']: self.locations.delete(device)
@@ -334,7 +336,7 @@ class Bridge:
             if media not in ('audio','video'): raise ValueError('Geçersiz görüşme türü.')
             if not settings['audio'] or (media=='video' and not settings['video']): raise ValueError('Görüşme özelliği ebeveyn tarafından kapatıldı.')
             if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20: raise ValueError('Tablet çevrimdışı.')
-            return self.calls.create(device,parent,media)
+            return self.calls.create(device,parent,media,direct=settings['directCall'])
 
     def request_family_location(self, device):
         with self.lock:
@@ -467,7 +469,7 @@ class Bridge:
             if device is None:raise PermissionError('Pairing required')
             if self.devices[device].get('protocol')!=3 or self.devices[device].get('boot_id')!=body.get('bootId'):raise ValueError('Boot handshake required')
             if route=='/child/call/incoming':return {'call':self.calls.incoming(device)}
-            if route=='/child/call/decide':return {'call':self.calls.decide(body.get('callId'),device,body.get('accept'))}
+            if route=='/child/call/decide':return {'call':self.calls.decide(body.get('callId'),device,body.get('accept'),body.get('mode','manual'))}
             if route=='/child/call/status':return {'call':self.calls.status(body.get('callId'),device,None,body.get('after',0))}
             if route=='/child/call/signal':return self.calls.signal(body.get('callId'),device,None,body.get('kind'),body.get('payload'))
             if route=='/child/call/end':return {'call':self.calls.end(body.get('callId'),device)}

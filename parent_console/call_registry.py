@@ -27,21 +27,22 @@ class CallRegistry:
             if self._calls[key]['state'] in ('ended', 'declined', 'expired') and now - self._calls[key]['created'] > self.CALL_SECONDS + self.RING_SECONDS:
                 del self._calls[key]
 
-    def create(self, device, parent, media):
+    def create(self, device, parent, media, direct=False):
         self._expire()
+        if type(direct) is not bool: raise ValueError('Invalid direct call setting')
         if media not in ('audio', 'video'):
             raise ValueError('Invalid call type')
         if any(c['device']==device and c['state'] in ('ringing','accepted') for c in self._calls.values()):
             raise ValueError('A call is already in progress for this tablet')
         now = self._now();key = secrets.token_urlsafe(24)
         self._calls[key] = {'id':key,'device':device,'parent':parent,'media':media,
-                            'state':'ringing','created':now,'deadline':now+self.RING_SECONDS,
+                            'state':'ringing','direct':direct,'created':now,'deadline':now+self.RING_SECONDS,
                             'sequence':0,'messages':[]}
         return self._public(self._calls[key])
 
     @staticmethod
     def _public(call):
-        return {k:call[k] for k in ('id','media','state')}
+        return {k:call[k] for k in ('id','media','state','direct')}
 
     def _get(self, call_id, device, parent=None):
         self._expire()
@@ -63,10 +64,11 @@ class CallRegistry:
         call=next((c for c in self._calls.values() if c['device']==device and c['state'] in ('ringing','accepted')),None)
         return self._public(call) if call else None
 
-    def decide(self, call_id, device, accept):
+    def decide(self, call_id, device, accept, mode="manual"):
         if type(accept) is not bool:raise ValueError('Explicit decision required')
         call=self._get(call_id,device)
         if call['state']!='ringing':raise ValueError('Call is no longer ringing')
+        if mode not in ('manual','direct') or (mode=='direct' and (not accept or not call['direct'])):raise ValueError('Direct call is not enabled')
         call['state']='accepted' if accept else 'declined'
         call['deadline']=self._now()+self.CALL_SECONDS
         return self._public(call)
