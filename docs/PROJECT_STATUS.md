@@ -1,5 +1,12 @@
 # Project status
 
+Updated: 2026-11-29. Android Child 0.5.7-alpha (versionCode 13) is installed on the SM-X230. Java 21 debug build and 13 JVM tests passed. Device Owner was retained and lock task remained NONE.
+
+- PASSED on the physical tablet in standard mode: a new parent approval moved AtlasKid behind the Samsung launcher; the session remained CHILD_ACTIVE and its timer decreased in the background. Reopening AtlasKid through its launcher intent worked; pressing Home during the active session returned to the Samsung launcher despite AtlasKid being the device's default HOME handler. Back also left AtlasKid. These tests did not change the user's default launcher setting.
+- LIMITATIONS: this does not verify managed mode, policy enforcement or active-policy recovery. Return to the request screen on expiry while the app is backgrounded, reliable offline sessions, process termination, reboot and multiple launchers still need separate tests. Standard mode cannot enforce kiosk restrictions.
+
+## Earlier baseline (0.5.6-alpha)
+
 Updated: 2026-11-29. Android Child 0.5.6-alpha (versionCode 12) was installed with the same signing certificate; Device Owner was retained and lock task remained NONE. Android debug build and 13 JVM tests passed with JDK 21; 85 Python tests passed.
 
 - PASSED on the physical tablet and existing Windows panel: an approval request was sent, rejected and cleared; a new request was then approved, the tablet entered CHILD_ACTIVE, and remaining time decreased over four seconds. This was tested with managed mode off.

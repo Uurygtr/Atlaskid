@@ -78,6 +78,21 @@ class ComposeMainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SessionGate.ensureBoot(this)
         setContent { AtlaskidTheme { ChildHomeScreen() } }
+        routeApprovedHome(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        routeApprovedHome(intent)
+    }
+
+    private fun routeApprovedHome(intent: Intent?) {
+        if (intent?.hasCategory(Intent.CATEGORY_HOME) != true || DeviceControl.managed(this) || SessionGate.state(this) != "CHILD_ACTIVE") return
+        try {
+            val home = DeviceControl.launcher(this) ?: return
+            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) { DeviceControl.error(this, e) }
     }
 }
 
@@ -116,12 +131,13 @@ fun ChildHomeScreen() {
     val existingParentSetup = remember(context) { ParentAuth(context).configured() }
     var remainingMs by remember { mutableLongStateOf(prefs.getLong("remaining_ms", DAILY_MS)) }
     var approved by remember { mutableStateOf(prefs.getBoolean("parent_approved", false)) }
+    var activeSessionPresented by remember { mutableStateOf(approved) }
     var requestSent by remember { mutableStateOf(prefs.getBoolean("unlock_requested", false)) }
     var settings by remember { mutableStateOf(false) }
     var setupDone by remember { mutableStateOf(prefs.getBoolean("setup_complete", existingParentSetup)) }
     var educationPreview by remember { mutableStateOf(false) }
     val expired = remainingMs <= 0L
-    androidx.activity.compose.BackHandler(enabled = !DeviceControl.maintenance(context)) { }
+    androidx.activity.compose.BackHandler(enabled = DeviceControl.managed(context) && !DeviceControl.maintenance(context) && !approved) { }
     LaunchedEffect(context) {
         while (true) {
             withContext(Dispatchers.IO) {
@@ -149,6 +165,19 @@ fun ChildHomeScreen() {
     }
     LaunchedEffect(approved) {
         if (approved && remainingMs > 0L) startTimerService(context)
+    }
+    LaunchedEffect(approved, settings) {
+        if (!approved) activeSessionPresented = false
+        else if (!activeSessionPresented && !settings && !DeviceControl.managed(context)) {
+            // Only the transition to a newly approved standard-mode session
+            // leaves the app. Reopening AtlasKid remains possible to see time.
+            activeSessionPresented = true
+            try {
+                val home = DeviceControl.launcher(context)
+                if (home != null) context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                else (context as? Activity)?.moveTaskToBack(true)
+            } catch (e: Exception) { DeviceControl.error(context, e) }
+        }
     }
 
     Box(Modifier.fillMaxSize().background(WarmCream)) {
