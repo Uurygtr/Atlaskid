@@ -2,6 +2,7 @@
 
 The current production bridge retains exclusive ownership of family writes.
 """
+from parent_console.approval_safety import approval_block_reasons
 from pathlib import Path
 import json
 import os
@@ -53,6 +54,7 @@ class Api:
         with self.bridge.lock:
             latest = max(self.bridge.devices.items(), key=lambda item: item[1].get('last_seen', 0), default=(None, {}))
             if latest[0] and result['devices']:
+                result['devices'][0]['approvalBlockReasons'] = approval_block_reasons(latest[1])
                 try:
                     result['learning'] = self.bridge.rewards.progress(latest[0])
                     result['tasks'] = self.bridge.rewards.catalog(latest[0], True)
@@ -101,8 +103,9 @@ class Api:
                     raise ValueError('Tablet çevrimdışı; komut gönderilmedi.')
                 if data.get('protocol') != 3:
                     raise ValueError('Bu işlem için güncel tablet uygulaması gerekli.')
-                if action == 'approve' and data.get('capabilities', {}).get('managed_enabled') is not False:
-                    raise ValueError('Yönetilen modda güvenli kurtarma henüz doğrulanmadı; onay gönderilmedi.')
+                if action == 'approve':
+                    reasons = approval_block_reasons(data)
+                    if reasons: raise ValueError('Güvenli onay: ' + ' '.join(reasons))
                 if action in ('approve', 'reject'):
                     self.bridge.decide(device_id, action == 'approve')
                 else:

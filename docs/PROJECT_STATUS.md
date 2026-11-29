@@ -1,5 +1,12 @@
 # Project status
 
+## Managed approval evidence — implementation in progress
+
+- Physical SM-X230 rebooted after the parent initiated 15-minute maintenance. Authenticated tablet synchronization after reboot reported maintenance=true, lock_task=false and no runtime error. This verifies the reported maintenance state on the previously installed APK, not every reboot edge case.
+- Following reboot the USB ADB device was unauthorized. After an offline reconnect and ADB server restart it no longer appeared in the ADB device list, although Android USB interface was present in Windows. USB ADB recovery and the remaining physical steps are open; Device Owner removal/reset was not attempted.
+- Source implements shared fail-closed eligibility and installation-scoped evidence for a maintenance reboot and offline Lock Task recovery of the dedicated suspension fixture. Android debug build, JVM and Python tests passed. The implementation is NOT installed on the physical tablet or the running Windows parent; no evidence has been claimed for the new build. The dedicated-fixture requirement is a development acceptance mechanism, not a finalized production provisioning flow.
+- Missing: restore authorized USB ADB; install matching-signed builds; verify maintenance reboot on that exact installation; demonstrate offline parent recovery with only the tracked fixture suspended and verify its rollback and user restrictions; confirm Device Owner/ADB and then confirm fresh readiness. Managed approval remains blocked until verified. Android Parent pairing remains intact.
+
 ## Tablet-authorized PC password recovery — in progress
 
 - Implemented a short-lived, one-time code issued only to an authenticated paired tablet over pinned HTTPS. The tablet UI exposes issuance after local parent verification; the local PC recovery dialog accepts the code and a new password without clearing family records. The server trusts possession of the paired tablet credential; it cannot independently verify the tablet UI password action.

@@ -1,4 +1,5 @@
 """Authenticated local tablet bridge. Run with python -m parent_console.lan_bridge."""
+from parent_console.approval_safety import approval_block_reasons
 from parent_console.device_status import validate_device_status
 from parent_console.paths import application_root
 from parent_console.parent_api import ParentCredentials
@@ -235,8 +236,9 @@ class Bridge:
 
     def require_safe_approval(self, device):
         # Shared fail-closed guard for all clients, including direct open_device.
-        if not 0 <= time.time() - device.get('last_seen', 0) <= 20 or device.get('capabilities', {}).get('managed_enabled') is not False:
-            raise ValueError('Güvenli onay için güncel ve kurtarması doğrulanmış cihaz gerekli.')
+        reasons = approval_block_reasons(device)
+        if reasons:
+            raise ValueError('Güvenli onay: ' + ' '.join(reasons))
 
     def decide(self, device_id, approved):
         with self.lock:

@@ -27,7 +27,7 @@ public final class DeviceControl {
    .put("vpn",android.net.VpnService.prepare(c)==null?AVAILABLE:MISSING)
    .put("notifications",c.getSystemService(NotificationManager.class).areNotificationsEnabled()?AVAILABLE:MISSING)
    .put("managed_enabled",managed(c)).put("lock_task_active",locked(c)).put("maintenance",maintenance(c))
-   .put("runtime_error",c.getSharedPreferences("control",0).getString("error",""))
+   .put("runtime_error",c.getSharedPreferences("control",0).getString("error","")).put("recovery_evidence",RecoveryEvidence.report(c))
    .put("engine",new JSONObject().put("deviceOwner",owner(c)?"DEVICE_OWNER_ACTIVE":"DEVICE_OWNER_REQUIRED")
     .put("deviceAdmin",dpm(c).isAdminActive(admin(c))?"DEVICE_ADMIN_ACTIVE":"PERMISSION_REQUIRED")
     .put("usage",TabletTelemetry.hasUsageAccess(c)?"USAGE_ACCESS_ACTIVE":"PERMISSION_REQUIRED")
@@ -167,16 +167,35 @@ public final class DeviceControl {
   }
   steps.requireSuccess();
  }
+ private static boolean recoveryCleared(Context c){
+  if(!owner(c)||locked(c)||launcher(c)==null)return false;
+  DevicePolicyManager d=dpm(c);ComponentName a=admin(c);
+  if(d.getLockTaskPackages(a).length!=0||d.isUninstallBlocked(a,c.getPackageName()))return false;
+  Bundle restrictions=d.getUserRestrictions(a);
+  for(String restriction:new String[]{UserManager.DISALLOW_SAFE_BOOT,UserManager.DISALLOW_FACTORY_RESET,UserManager.DISALLOW_ADD_USER,UserManager.DISALLOW_APPS_CONTROL,UserManager.DISALLOW_CREATE_WINDOWS,UserManager.DISALLOW_CONFIG_DATE_TIME,UserManager.DISALLOW_CONFIG_VPN,UserManager.DISALLOW_MODIFY_ACCOUNTS,UserManager.DISALLOW_INSTALL_APPS})
+   if(restrictions.getBoolean(restriction,false))return false;
+  return c.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet()).isEmpty();
+ }
  /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
  public static JSONObject beginMaintenance(Activity a){return beginMaintenance(a,5);}
  public static synchronized JSONObject beginMaintenance(Activity a,int minutes){
   if(minutes!=5&&minutes!=15&&minutes!=30) return result("ERROR","Geçersiz bakım süresi.");
   SharedPreferences control=a.getSharedPreferences("control",0);
+  final String fixture="com.atlaskid.suspensionfixture";
+  boolean lockedBefore=locked(a), noNetwork=false, fixtureWasSuspended=false;
+  try{
+   android.net.ConnectivityManager cm=(android.net.ConnectivityManager)a.getSystemService(Context.CONNECTIVITY_SERVICE);
+   noNetwork=cm!=null&&cm.getActiveNetwork()==null;
+   Set<String> tracked=a.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet());
+   fixtureWasSuspended=tracked.contains(fixture)&&dpm(a).isPackageSuspended(admin(a),fixture);
+  }catch(Exception ignored){}
   try{boolean recorded=control.edit().putBoolean("entry_in_progress",true).commit();
    appliedPolicy="";SessionGate.pause(a);long start=System.currentTimeMillis();
    if(!a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+minutes*60000L).putLong("maintenance_wall_start",start).putLong("maintenance_wall_end",start+minutes*60000L).commit())throw new IllegalStateException("Bakım süresi kaydedilemedi.");
+   RecoveryEvidence.maintenanceStarted(a);
    synchronized(PolicyRuntime.class){releasePolicies(a);}
-   if(!recorded || !control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
+   if(!recorded || !control.edit().remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
+   if(lockedBefore&&noNetwork&&fixtureWasSuspended&&recoveryCleared(a)&&!dpm(a).isPackageSuspended(admin(a),fixture))RecoveryEvidence.offlineFixtureRecovery(a);
    ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
    return result("SUCCESS","Ebeveyn bakım modu "+minutes+" dakika açık; yeniden başlatmada korunur.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}

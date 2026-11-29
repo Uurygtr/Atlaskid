@@ -213,3 +213,23 @@ def test_direct_open_device_cannot_bypass_managed_guard(session):
     with pytest.raises(ValueError, match='Güvenli onay'):
         b.send_command(p['device_id'],'open_device')
     assert device['command'] is None and device['pending']
+
+
+def test_managed_approval_needs_every_current_safety_evidence(session):
+    b,p,_=session;d=b.devices[p['device_id']]
+    evidence={'schema':1,'offline_fixture_recovery':True,'maintenance_reboot':True}
+    caps={'managed_enabled':True,'device_owner':'available','maintenance':False,'lock_task_active':True,'runtime_error':'','engine':{'background':'BACKGROUND_MONITORING_AVAILABLE'},'recovery_evidence':evidence}
+    d['capabilities']=caps
+    for key,value in [('device_owner','requires Device Owner'),('maintenance',True),('lock_task_active',False),('runtime_error','failure')]:
+        previous=caps[key];caps[key]=value
+        with pytest.raises(ValueError,match='Güvenli onay'):b.decide(p['device_id'],True)
+        assert d['pending'] and not d['command'];caps[key]=previous
+    for key in ('offline_fixture_recovery','maintenance_reboot'):
+        evidence[key]=False
+        with pytest.raises(ValueError,match='Güvenli onay'):b.decide(p['device_id'],True)
+        assert d['pending'] and not d['command'];evidence[key]=True
+    caps['engine']['background']='ERROR'
+    with pytest.raises(ValueError,match='Güvenli onay'):b.decide(p['device_id'],True)
+    caps['engine']['background']='BACKGROUND_MONITORING_AVAILABLE'
+    b.decide(p['device_id'],True)
+    assert d['command']['action']=='approve'
