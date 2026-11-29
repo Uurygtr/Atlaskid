@@ -127,6 +127,7 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
    }
    if(selected!=null)Panel {
     Section(tr("Güvenlik durumu","Safety status"),tr("Tabletten gelen son ölçüm; çevrimdışıyken güncel olmayabilir.","Latest tablet report; it may be stale when offline."))
+    Text(tr("Seçili tablet · ","Selected tablet · ")+device.takeLast(6),style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
     val status=selected.optJSONObject("device_status")
     val battery=if(status!=null&&status.has("battery_percent")&&!status.isNull("battery_percent"))"%"+status.optInt("battery_percent") else tr("Kullanılamıyor","Unavailable")
     val charging=if(status?.optBoolean("charging")==true)tr(" · Şarj oluyor"," · Charging") else ""
