@@ -25,6 +25,16 @@ def test_signature_and_parent_approval(session):
     assert cmd['nonce']=='nonce1' and cmd['bootId']=='boot1' and cmd['action']=='approve'
     assert not b.devices[p['device_id']]['approved']
 
+def test_approval_expiry_boundary_matches_five_minute_challenge(session):
+    b,p,body=session
+    request=body['approval_request']
+    request['sessionId']='test-session'
+    request['expiry']=request['timestamp']+300000
+    assert validate_request(request,p['device_id'],'boot1',now=request['timestamp']/1000)['expiry']==request['expiry']
+    request['expiry']+=1
+    with pytest.raises(ValueError,match='Invalid session expiry'):
+        validate_request(request,p['device_id'],'boot1',now=request['timestamp']/1000)
+
 def test_reconnect_same_command_not_new_grant(session):
     b,p,body=session;b.decide(p['device_id'],True)
     first=b.sync(p['token'],body)

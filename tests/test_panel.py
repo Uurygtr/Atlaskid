@@ -58,6 +58,14 @@ class PanelTests(unittest.TestCase):
         self.panel.bonus_button.invoke()
         self.assertIsNone(self.bridge.devices[self.key]['command'])
 
+    def test_pending_request_and_offline_status_are_not_hidden_by_old_result(self):
+        self.bridge.devices[self.key]['last_result']={'id':'old','status':'SUCCESS','message':'Earlier command'}
+        self.panel.refresh()
+        self.assertIn('açma talebi var',self.panel.notice.get())
+        self.bridge.devices[self.key]['last_seen']=0
+        self.panel.refresh()
+        self.assertIn('Tablet bekleniyor',self.panel.notice.get())
+
     def test_vpn_uses_reported_state(self):
         self.panel.internet_button.invoke()
         command=self.bridge.devices[self.key]['command']

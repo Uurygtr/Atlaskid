@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Fixed
+- Generate approval timestamps and expiry from the same clock reading so a request cannot exceed the protocol's five-minute limit by a few milliseconds.
+- Keep pending approval and offline notices visible in the parent panel when an older command result exists.
 - Report rejected status bar restoration as a recovery failure and continue attempting the remaining recovery actions.
 - Keep safe boot, factory reset, date/time and account configuration restrictions out of newly applied managed policies; an earlier safeguard was present only in a temporary copy. Recovery still clears these legacy restrictions.
 - Use the same initial time allowance for approval decisions and display.

@@ -1,5 +1,14 @@
 # Project status
 
+Updated: 2026-11-29. Android Child 0.5.6-alpha (versionCode 12) was installed with the same signing certificate; Device Owner was retained and lock task remained NONE. Android debug build and 13 JVM tests passed with JDK 21; 85 Python tests passed.
+
+- PASSED on the physical tablet and existing Windows panel: an approval request was sent, rejected and cleared; a new request was then approved, the tablet entered CHILD_ACTIVE, and remaining time decreased over four seconds. This was tested with managed mode off.
+- FIXED: approval request timestamp and expiry now derive from the same clock reading; previously, two reads could produce an expiry outside the protocol limit. One earlier real request received HTTP 400; the exact cause of that particular response was not captured and is not claimed as proven.
+- FIXED AND VERIFIED: old command results no longer hide pending-request or offline notices in the parent panel. After a restart, a real pending request was displayed despite an earlier result. The pause action stopped the session but correctly reported that managed mode is required for Android navigation restriction; a subsequent request was approved.
+- STILL NOT VERIFIED: rollback of active managed restrictions or suspended apps, active-lock-task recovery, QR pairing, and store-readiness compliance. Do not enable restrictive mode without the verified recovery plan.
+
+## Earlier baseline (0.5.5-alpha)
+
 Updated: 2026-11-29. Android Child 0.5.5-alpha (versionCode 11) was installed on the physical SM-X230 after checking signature compatibility. Device Owner remained present and lock task NONE. Java 21 built the debug and instrumentation APKs; 13 Android JVM tests passed, including two recovery-step tests. The bounded recovery API smoke test passed with managed mode off. A recovery action that returns false while restoring the status bar now causes an error while subsequent recovery actions are still attempted.
 
 - PASSED: tablet's stored most recent synchronization timestamp was one second old during the connection check; the existing Windows panel process and TCP listener were running. This is not an end-to-end approval, rejection or QR pairing test.

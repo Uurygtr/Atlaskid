@@ -399,7 +399,7 @@ class Panel:
         result=data.get('last_result')
         if result and result.get('id')!=self.last_result_id:
             self.events.configure(state='normal');self.events.insert('end',f"{result['status']}: {result['message']}\n");self.events.configure(state='disabled');self.last_result_id=result.get('id')
-        if result and not command_pending:self.notice.set(result['status']+': '+result['message'])
+        if result and online and not pending and not command_pending:self.notice.set(result['status']+': '+result['message'])
         if online and not capable:self.notice.set('Yeni güvenli APK gerekli. Bu panel eski sürüme kontrol komutu göndermez.')
         if self.tray:self.tray.update(device_id if online else None,data.get('request') if pending else None)
         self.draw_ring()

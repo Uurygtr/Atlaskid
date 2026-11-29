@@ -28,10 +28,11 @@ public final class SessionGate {
    return new JSONObject(p.getString("approval_request","{}"));
   String profile=c.getSharedPreferences("setup",0).getString("profile_id","");
   if(profile.isEmpty()){profile=UUID.randomUUID().toString();c.getSharedPreferences("setup",0).edit().putString("profile_id",profile).commit();}
+  long timestamp=System.currentTimeMillis();
   JSONObject r=new JSONObject().put("deviceId",c.getSharedPreferences("pair",0).getString("device",""))
    .put("profileId",profile).put("requestId",UUID.randomUUID().toString()).put("nonce",UUID.randomUUID().toString())
-   .put("bootId",p.getString("boot_id","")).put("timestamp",System.currentTimeMillis()).put("sessionType","CHILD_SESSION");
-  r.put("sessionId",UUID.randomUUID().toString()).put("expiry",System.currentTimeMillis()+300000);
+   .put("bootId",p.getString("boot_id","")).put("timestamp",timestamp).put("sessionType","CHILD_SESSION");
+  r.put("sessionId",UUID.randomUUID().toString()).put("expiry",timestamp+300000);
   event(c,ChildStateMachine.Event.REQUEST);
   p.edit().putString("approval_request",r.toString()).putString("lan_request",r.getString("requestId"))
    .putLong("request_elapsed",elapsed).putBoolean("unlock_requested",true).commit();return r;

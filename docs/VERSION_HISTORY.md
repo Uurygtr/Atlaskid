@@ -2,6 +2,7 @@
 
 This file records observed development versions, not published releases.
 
+- Android Child 0.5.6-alpha, versionCode 12: installed on the development tablet on 2026-11-29; live rejection, approval and timer were verified with managed mode off. Request expiry clock consistency was fixed.
 - Android Child 0.5.5-alpha, versionCode 11: installed on the development tablet on 2026-11-29. Recovery failure reporting and its unit coverage were improved; unrestricted recovery API and recent tablet synchronization passed. Active-policy recovery remains unverified.
 - Android Child 0.5.4-alpha, versionCode 10: installed on the development tablet on 2026-11-29; recovery API and parent-authenticated offline UI smoke tests passed with managed mode off. Recovery from active policies remains unverified.
 - Android Child 0.5.3-alpha, versionCode 9: present in source and on the development tablet on 2026-11-29. Recovery safeguards were introduced, but physical recovery acceptance remains open.
