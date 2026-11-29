@@ -60,5 +60,156 @@
     "commands": "isolated tests; physical execution not tested",
     "managed_approval": "blocked pending recovery verification",
     "accepted": false
+  },
+  "integration_candidate_2026_11_29_previous": {
+    "product_target": "0.6.0-alpha",
+    "status": "not_accepted",
+    "created_utc": "2026-11-29T09:55:37.579621+00:00",
+    "source_commit": "b2082fb91794eb327e46d528d22979230fa1a01d",
+    "api_protocol": 3,
+    "components": {
+      "windows_parent": {
+        "version": "0.1.0-design.1",
+        "source_commit": "4eca0b43e28f555335f09ed0b6c1e41581968d76",
+        "build": "unsigned onedir WebView2 preview"
+      },
+      "android_child": {
+        "version": "0.5.14-design.1",
+        "versionCode": 20,
+        "source_commit": "b2082fb91794eb327e46d528d22979230fa1a01d",
+        "build": "debug testOnly",
+        "physical_installed": true
+      },
+      "android_parent": {
+        "version": "0.1.1-design.1",
+        "versionCode": 2,
+        "source_commit": "b2082fb91794eb327e46d528d22979230fa1a01d",
+        "build": "debug",
+        "emulator_installed": true
+      },
+      "ios_parent": {
+        "source_commit": "b2082fb91794eb327e46d528d22979230fa1a01d",
+        "build": "source only; not compiled or run on iOS"
+      }
+    },
+    "artifacts": {
+      "windows_parent_zip": {
+        "filename": "AtlasKid-Windows-Parent.zip",
+        "sha256": "2690e6d2833ec937764ec9712cfeeb3f6ff2be35330edd933965115ffe9bd9c4",
+        "modified_utc": "2026-11-29T09:53:54.247152+00:00"
+      },
+      "windows_parent_exe": {
+        "filename": "AtlasKidSafety.exe",
+        "sha256": "27a05cd6c0dfeeb6cd932a3a26940a7198002025c0659582de0f33bd75893a8b",
+        "modified_utc": "2026-11-29T09:39:11.163528+00:00"
+      },
+      "android_child_apk": {
+        "filename": "AtlasKid-Child-debug.apk",
+        "sha256": "fe6954c3a8c098497473d348565759ab89d60d1600c8981d9d964cbe2245e976",
+        "modified_utc": "2026-11-29T09:49:02.282692+00:00"
+      },
+      "android_parent_apk": {
+        "filename": "AtlasKid-Android-Parent-debug.apk",
+        "sha256": "191026a307ed61763b7dde552c42984da6da509a62bd208d3834cd0a2fc5e904",
+        "modified_utc": "2026-11-29T09:43:50.177696+00:00"
+      }
+    },
+    "tests": {
+      "python": "133 passed, 5 subtests",
+      "android_child_jvm": "17 passed",
+      "android_child_build": "passed with Java 21",
+      "android_child_emulator": "Lock Task entry, idempotent entry, recovery and owner retention passed",
+      "android_parent_build": "passed with Java 21; no JVM unit test sources",
+      "physical_recovery": "maintenance reboot and offline isolated-fixture recovery passed on installed APK",
+      "physical_lifecycle": "not verified; parent manual test pending",
+      "windows_ui_screenshot": "not available; Computer Use automatic approval denied"
+    },
+    "known_limitations": [
+      "Final owner acceptance absent",
+      "Full real-family lifecycle and timer expiry not verified",
+      "Earlier distinct startLockTaskMode auth error remains unexplained",
+      "Windows advanced management and pairing still use legacy UI",
+      "Complete approved visual design and accessibility review incomplete",
+      "VPN content filtering permission not granted; local core communication uses TLS",
+      "iOS requires macOS and Xcode to compile and run",
+      "Development recovery evidence depends on an isolated fixture; production provisioning is unfinished"
+    ]
+  },
+  "integration_candidate_2026_11_29": {
+    "product_target": "0.6.0-alpha",
+    "status": "not_accepted",
+    "created_utc": "2026-11-29T10:05:57.788893+00:00",
+    "source_commit": "2bcdc8b41173dc008e2cbfe47c9d158bcac10243",
+    "api_protocol": 3,
+    "components": {
+      "windows_parent": {
+        "version": "0.1.0-design.1",
+        "source_commit": "2bcdc8b41173dc008e2cbfe47c9d158bcac10243",
+        "build": "unsigned onedir WebView2 preview"
+      },
+      "android_child": {
+        "version": "0.5.14-design.1",
+        "versionCode": 20,
+        "source_commit": "b2082fb91794eb327e46d528d22979230fa1a01d",
+        "build": "debug testOnly",
+        "physical_installed": true
+      },
+      "android_parent": {
+        "version": "0.1.1-design.1",
+        "versionCode": 2,
+        "source_commit": "2bcdc8b41173dc008e2cbfe47c9d158bcac10243",
+        "build": "debug",
+        "emulator_installed": true
+      },
+      "ios_parent": {
+        "source_commit": "2bcdc8b41173dc008e2cbfe47c9d158bcac10243",
+        "build": "source only; uncompiled"
+      }
+    },
+    "artifacts": {
+      "windows_zip": {
+        "filename": "AtlasKid-Windows-Parent.zip",
+        "sha256": "41e49305969d4a5f445a9f5b198c9cea6b7d9821ae198da5df3935503060df02",
+        "modified_utc": "2026-11-29T10:03:57.121706+00:00"
+      },
+      "windows_exe": {
+        "filename": "AtlasKidSafety.exe",
+        "sha256": "ced7f59e2df1caa583923e0e7c8aa3d0b6dce640a0e237e86da20c5b0541bc70",
+        "modified_utc": "2026-11-29T10:02:41.032482+00:00"
+      },
+      "child_apk": {
+        "filename": "AtlasKid-Child-debug.apk",
+        "sha256": "fe6954c3a8c098497473d348565759ab89d60d1600c8981d9d964cbe2245e976",
+        "modified_utc": "2026-11-29T09:49:02.282692+00:00"
+      },
+      "android_parent_apk": {
+        "filename": "AtlasKid-Android-Parent-debug.apk",
+        "sha256": "2b0f060c50294f60b139ded96a77d0943123b2b34740a95f8a29a435344229c4",
+        "modified_utc": "2026-11-29T10:00:37.230751+00:00"
+      }
+    },
+    "tests": {
+      "python": "135 passed, 5 subtests",
+      "android_child_jvm": "17 passed",
+      "android_child_debug_build": "passed with Java 21",
+      "android_child_emulator": "Lock Task entry, repeat entry and recovery passed with Device Owner",
+      "android_parent_debug_build": "passed with Java 21; no JVM unit test sources",
+      "parent_pairing": "isolated PC password, QR issuance and one-time redemption passed; camera scanning and new-device pairing not verified",
+      "physical_recovery": "maintenance reboot and offline isolated fixture recovery passed on current APK",
+      "physical_lifecycle": "owner reports completed; no matching recorded session-start/expiry events independently located",
+      "windows_ui_screenshot": "not available; Computer Use automatic approval denied",
+      "ios": "no macOS/Xcode build or runtime test"
+    },
+    "known_limitations": [
+      "0.6.0-alpha has not received owner visual or functional acceptance",
+      "Full real-family learning and timed session lifecycle not independently verified",
+      "Prior separate startLockTaskMode authorization error remains unexplained",
+      "Some Windows advanced management and account recovery use legacy UI",
+      "Approved four-platform visual design and accessibility review are incomplete",
+      "Android QR scanning is not verified with a camera",
+      "Optional VPN content filtering permission not granted",
+      "iOS compilation requires macOS/Xcode",
+      "Development recovery evidence relies on a dedicated fixture and is not final production provisioning"
+    ]
   }
 }
