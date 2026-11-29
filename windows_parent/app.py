@@ -129,7 +129,7 @@ class Api:
 
     def save_profile(self, suffix, profile):
         allowed = {'name', 'birthYear', 'dailyMinutes', 'newAppPolicy', 'allowedFrom', 'allowedUntil'}
-        if not isinstance(profile, dict) or not allowed <= set(profile) or set(profile) - allowed - {'webFilteringEnabled'}:
+        if not isinstance(profile, dict) or not allowed <= set(profile) or set(profile) - allowed - {'webFilteringEnabled', 'vpnAuthorizationEnabled'}:
             return {'ok': False, 'message': 'Profil bilgileri eksik veya geçersiz.'}
         try:
             with self.bridge.lock:

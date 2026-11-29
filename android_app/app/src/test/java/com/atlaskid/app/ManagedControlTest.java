@@ -5,6 +5,13 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void vpnAuthorizationIsIndependentOfFilteringAndRevocable(){
+  assertTrue(VpnSafety.vpnAuthorized(true,Boolean.TRUE,false,false));
+  assertTrue(VpnSafety.vpnAuthorized(true,Boolean.TRUE,false,true));
+  assertFalse(VpnSafety.vpnAuthorized(true,Boolean.FALSE,false,true));
+  assertTrue(VpnSafety.vpnAuthorized(false,null,false,true));
+  assertFalse(VpnSafety.vpnAuthorized(false,null,false,false));
+ }
  @Test public void dnsOnlyNeverClaimsMandatoryProtectionAndPacketSinkMustBeActive(){
   assertEquals("NOT_REQUIRED",VpnSafety.protectionStatus(false,false,false));
   assertEquals("REQUIRED_INTERNET_PROTECTION_UNAVAILABLE",VpnSafety.protectionStatus(false,true,false));

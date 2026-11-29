@@ -85,7 +85,14 @@ public final class PolicyRuntime {
  public static void network(Context c){
   long now=android.os.SystemClock.elapsedRealtime();if(now-networkAt<10000)return;networkAt=now;
   boolean allBlocked=c.getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false);
-  AlwaysOnVpn.reconcile(c,allBlocked||webConfigured(c));
+  boolean authorized=vpnAuthorized(c,allBlocked);
+  AlwaysOnVpn.reconcile(c,authorized);
+  if(!authorized){
+   if(DomainControlService.active)c.stopService(new Intent(c,DomainControlService.class));
+   if(InternetControlService.active)c.stopService(new Intent(c,InternetControlService.class));
+   if((allBlocked||webConfigured(c))&&DeviceControl.managed(c)&&!DeviceControl.maintenance(c))protectionFailure(c,"VPN_AUTHORIZATION_REVOKED");
+   return;
+  }
   if(allBlocked){
    if(DomainControlService.active)c.stopService(new Intent(c,DomainControlService.class));
    if(!InternetControlService.active){
@@ -95,10 +102,16 @@ public final class PolicyRuntime {
   }
   boolean requested=webConfigured(c);
   if(requested&&DeviceControl.managed(c)&&!DeviceControl.maintenance(c))protectionFailure(c,"DNS_ONLY_NOT_FAIL_CLOSED");
-  if(!requested){if(DomainControlService.active)c.stopService(new Intent(c,DomainControlService.class));return;}
+  String wanted=requested?"filter":"idle";
+  if(DomainControlService.active&&!wanted.equals(DomainControlService.mode)){c.stopService(new Intent(c,DomainControlService.class));return;}
+  if(!requested){if(!DomainControlService.operational())try{c.startForegroundService(new Intent(c,DomainControlService.class));}catch(Exception e){DeviceControl.error(c,e);}return;}
   if(android.os.Build.VERSION.SDK_INT<29){c.getSharedPreferences("policy",0).edit().putString("web_status","UNSUPPORTED").apply();protectionFailure(c,"VPN_UNSUPPORTED");return;}
   if(android.net.VpnService.prepare(c)!=null){c.getSharedPreferences("policy",0).edit().putString("web_status","PERMISSION_REQUIRED").apply();protectionFailure(c,"VPN_PERMISSION_REQUIRED");return;}
   if(!DomainControlService.operational())try{c.startForegroundService(new Intent(c,DomainControlService.class));}catch(Exception e){DeviceControl.error(c,e);protectionFailure(c,"VPN_SERVICE_START_FAILED");}
+ }
+ public static boolean vpnAuthorized(Context c,boolean internetBlocked){
+  JSONObject profile=snapshot(c).optJSONObject("profile");
+  return VpnSafety.vpnAuthorized(profile!=null&&profile.has("vpnAuthorizationEnabled"),profile==null?null:profile.opt("vpnAuthorizationEnabled"),internetBlocked,webConfigured(c));
  }
  public static boolean webConfigured(Context c){JSONObject s=snapshot(c),profile=s.optJSONObject("profile");
   // Missing or malformed values stay enabled; only an explicit parent choice disables filtering.

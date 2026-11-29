@@ -350,3 +350,16 @@ def test_managed_end_session_needs_recovery_evidence_and_active_state(session):
     d['capabilities']['recovery_evidence']['offline_fixture_recovery']=True
     b.send_command(p['device_id'],'pause_lock')
     assert d['command']['action']=='pause_lock'
+
+def test_vpn_authorization_is_separate_and_survives_partial_profile_updates(session):
+    b,p,_=session; device=p['device_id']
+    b.update_profile(device,{'webFilteringEnabled':False,'vpnAuthorizationEnabled':True})
+    b.update_profile(device,{'webFilteringEnabled':True})
+    profile=b.policies.profile(device)[1]
+    assert profile['vpnAuthorizationEnabled'] is True and profile['webFilteringEnabled'] is True
+    b.update_profile(device,{'vpnAuthorizationEnabled':False})
+    profile=b.policies.profile(device)[1]
+    assert profile['vpnAuthorizationEnabled'] is False and profile['webFilteringEnabled'] is True
+    for invalid in ('false',None,0):
+        with pytest.raises(ValueError,match='VPN authorization'):
+            b.update_profile(device,{'vpnAuthorizationEnabled':invalid})

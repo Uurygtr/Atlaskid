@@ -64,10 +64,11 @@ class PolicyStore:
         self.db.execute('INSERT OR REPLACE INTO profiles VALUES(?,?,?)',(device,version+1,json.dumps(current if body is None else body)))
         return version+1
     def set_profile(self,device,body):
-        p={**DEFAULTS,**body}
+        p={**DEFAULTS,**self.profile(device)[1],**body}
         if not isinstance(p['name'],str) or len(p['name'])>100 or (p['birthYear'] is not None and (type(p['birthYear']) is not int or not 2000<=p['birthYear']<=datetime.now().year)):raise ValueError('Invalid child profile')
         if type(p['dailyMinutes']) is not int or not 1<=p['dailyMinutes']<=1440:raise ValueError('Invalid daily allowance')
         if type(p['webFilteringEnabled']) is not bool:raise ValueError('Invalid web filtering setting')
+        if 'vpnAuthorizationEnabled' in p and type(p['vpnAuthorizationEnabled']) is not bool:raise ValueError('Invalid VPN authorization setting')
         correction=p.get('dailyReconciliation')
         if correction is not None:
             if not isinstance(correction,dict) or set(correction)!={'id','day','usedMs','expiresAt'}:raise ValueError('Invalid daily reconciliation')

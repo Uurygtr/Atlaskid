@@ -36,7 +36,7 @@ public final class DeviceControl {
     .put("deviceAdmin",dpm(c).isAdminActive(admin(c))?"DEVICE_ADMIN_ACTIVE":"PERMISSION_REQUIRED")
     .put("usage",TabletTelemetry.hasUsageAccess(c)?"USAGE_ACCESS_ACTIVE":"PERMISSION_REQUIRED")
     .put("inventory","APP_INVENTORY_AVAILABLE").put("appBlocking",owner(c)?"APP_BLOCKING_AVAILABLE":"DEVICE_OWNER_REQUIRED")
-    .put("kiosk",owner(c)?"KIOSK_AVAILABLE":"DEVICE_OWNER_REQUIRED").put("webBlocking",Build.VERSION.SDK_INT<29?"UNSUPPORTED":android.net.VpnService.prepare(c)!=null?"PERMISSION_REQUIRED":DomainControlService.operational()?"DNS_ONLY_ACTIVE":"DNS_ONLY_UNAVAILABLE")
+    .put("kiosk",owner(c)?"KIOSK_AVAILABLE":"DEVICE_OWNER_REQUIRED").put("webBlocking",Build.VERSION.SDK_INT<29?"UNSUPPORTED":android.net.VpnService.prepare(c)!=null?"PERMISSION_REQUIRED":DomainControlService.operational()&&"filter".equals(DomainControlService.mode)?"DNS_ONLY_ACTIVE":DomainControlService.operational()?"VPN_AUTHORIZED_IDLE":"DNS_ONLY_UNAVAILABLE")
     .put("background",ScreenTimeService.running?"BACKGROUND_MONITORING_AVAILABLE":"ERROR")
     .put("internetProtection",PolicyRuntime.protectionStatus(c)));
  }

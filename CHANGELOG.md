@@ -1,3 +1,9 @@
+## 2026-11-30 — Separate VPN authorization from filtering (not deployed)
+
+- Add an independently revocable parent VPN authorization preference; preserve it across partial profile edits. The Child VPN can establish an idle mode without routes or DNS interception when filtering is disabled. Explicit revocation clears the owned always-on configuration; lockdown remains disabled. Legacy parent settings remain compatible.
+- Mandatory DNS-only filtering remains unavailable for normal session approval: encrypted DNS, direct IP and cached connections are not reliably enforced. This change does not claim complete filtering.
+- Targeted parent tests, Android build and unit tests, and the Windows frontend build passed. Idle-mode networking and policy changes were not deployed or validated on the physical tablet. The browser launch for the requested real website test was rejected by the automatic policy review; the previous filtering preference and managed state were restored.
+
 ## 2026-11-30 — Physical always-on VPN permission test
 
 - On Samsung SM-X230, with parent-authorized web filtering temporarily enabled, Device Policy Manager recorded AtlasKid as always-on VPN with lockdown disabled. The DNS-only service ran while managed kiosk was locked, in maintenance, after reboot and after reinstalling the same signed APK over existing data. Local family synchronization continued.

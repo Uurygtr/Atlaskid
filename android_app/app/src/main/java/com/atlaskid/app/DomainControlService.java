@@ -11,26 +11,33 @@ import org.json.JSONObject;
  * Cannot filter browser DoH, direct IPs or cached connections; not a full web firewall. */
 public final class DomainControlService extends VpnService {
  public static volatile boolean active;
+ public static volatile String mode="";
  private ParcelFileDescriptor tunnel;private Thread reader;
  private final ExecutorService callbacks=Executors.newSingleThreadExecutor();
  private void status(String value){getSharedPreferences("policy",0).edit().putString("web_status",value).apply();}
  @Override public int onStartCommand(Intent intent,int flags,int id){
   NotificationManager nm=getSystemService(NotificationManager.class);
   nm.createNotificationChannel(new NotificationChannel("domain_control","Alan adı denetimi",NotificationManager.IMPORTANCE_LOW));
-  startForeground(4202,new Notification.Builder(this,"domain_control").setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("AtlasKid alan adı denetimi").setContentText("Sistem DNS sorgularına ebeveyn kuralları uygulanıyor.").setOngoing(true).build());
+  startForeground(4202,new Notification.Builder(this,"domain_control").setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("AtlasKid VPN").setContentText(PolicyRuntime.webConfigured(this)?"Sistem DNS sorgularına ebeveyn kuralları uygulanıyor.":"Yetki açık; internet filtrelenmiyor.").setOngoing(true).build());
   // Android always starts this single entry point after a restart. Honor the durable parent policy.
   if(getSharedPreferences("child_session",0).getBoolean("internet_block_requested",false)){
+   if(!PolicyRuntime.vpnAuthorized(this,true)){stopSelf();return START_NOT_STICKY;}
    try{startForegroundService(new Intent(this,InternetControlService.class));}catch(Exception e){DeviceControl.error(this,e);PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_START_FAILED");}
    stopSelf();return START_NOT_STICKY;
   }
-  if(!PolicyRuntime.webConfigured(this)){stopSelf();return START_NOT_STICKY;}
+  boolean filtering=PolicyRuntime.webConfigured(this);
+  if(!PolicyRuntime.vpnAuthorized(this,false)){stopSelf();return START_NOT_STICKY;}
   if(tunnel!=null)return START_STICKY;
   try{
    if(Build.VERSION.SDK_INT<29)throw new UnsupportedOperationException("DNS denetimi Android 10 gerektirir");
    if(prepare(this)!=null)throw new SecurityException("VPN izni gerekli");
-   tunnel=new Builder().setSession("AtlasKid DNS denetimi").setMtu(1500).addAddress("10.88.0.1",32).addRoute("10.88.0.2",32).addDnsServer("10.88.0.2").addDisallowedApplication(getPackageName()).setBlocking(true).establish();
+   Builder builder=new Builder().setSession(filtering?"AtlasKid DNS denetimi":"AtlasKid VPN yetkisi").setMtu(1500).addAddress("10.88.0.1",32).addDisallowedApplication(getPackageName()).setBlocking(true);
+   if(filtering)builder.addRoute("10.88.0.2",32).addDnsServer("10.88.0.2");
+   else {builder.allowFamily(android.system.OsConstants.AF_INET);builder.allowFamily(android.system.OsConstants.AF_INET6);}
+   tunnel=builder.establish();
    if(tunnel==null)throw new IOException("VPN kurulamadı");
-   ParcelFileDescriptor fd=tunnel;active=true;status("DNS_ONLY_ACTIVE");
+   ParcelFileDescriptor fd=tunnel;active=true;mode=filtering?"filter":"idle";status(filtering?"DNS_ONLY_ACTIVE":"VPN_AUTHORIZED_IDLE");
+   if(!filtering){instanceReaderAlive=true;return START_STICKY;}
    reader=new Thread(()->{instanceReaderAlive=true;try{read(fd);}finally{instanceReaderAlive=false;active=false;PolicyRuntime.internetProtectionLost(this,"VPN_READER_STOPPED");}},"AtlasKidDns");reader.start();
   }catch(Exception e){status("ERROR: "+e.getMessage());DeviceControl.error(this,e);stopSelf();}
   return START_STICKY;
@@ -70,5 +77,5 @@ public final class DomainControlService extends VpnService {
   }catch(Exception e){if(tunnel==fd){status("ERROR: "+e.getMessage());stopSelf();}}
  }
  @Override public void onRevoke(){status("PERMISSION_REQUIRED");stopSelf();}
- @Override public void onDestroy(){active=false;instanceReaderAlive=false;PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){active=false;instanceReaderAlive=false;mode="";PolicyRuntime.internetProtectionLost(this,"VPN_SERVICE_STOPPED");ParcelFileDescriptor old=tunnel;tunnel=null;if(reader!=null)reader.interrupt();try{if(old!=null)old.close();}catch(IOException ignored){}callbacks.shutdownNow();stopForeground(true);super.onDestroy();}
 }
