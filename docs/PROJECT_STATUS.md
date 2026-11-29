@@ -1,5 +1,12 @@
 # Project status
 
+Updated: 2026-11-29. Android Child 0.5.10-alpha (versionCode 16) is installed on the SM-X230 using the matching debug signing certificate. Java 21 debug and instrumentation builds and 14 JVM tests passed. Physical recovery smoke testing passed with no active restrictions: a pending recovery blocked a new kiosk entry and reconciliation cleared the marker; Device Owner remained active, lock task NONE.
+
+- Recovery and maintenance now persist a pending marker before cleanup and retain it after a failure, so later Activity reconciliation retries; new kiosk entry refuses to proceed while the marker exists. This is not evidence that Android actually reverses active lock task, user restrictions or app suspensions.
+- BLOCKED: active-policy recovery has not been verified. The master directive requires a controlled, verified recovery path before restrictive policies are enabled. No restrictive kiosk, Device Owner removal, reset or account deletion was performed.
+
+## Earlier baseline (0.5.9-alpha)
+
 Updated: 2026-11-29. Android Child 0.5.9-alpha (versionCode 15) installed on the SM-X230, with matching debug signing certificate. Java 21 debug and instrumentation builds and 14 JVM tests passed. Device Owner remains present; lock task is NONE.
 
 - PASSED with no restrictive policy enabled on the physical tablet: the recovery API completed and an artificial interrupted-entry marker was detected and cleared on reconciliation. This does not verify restoration of actual restrictions or suspended packages.

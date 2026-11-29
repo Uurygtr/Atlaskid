@@ -79,9 +79,10 @@ public final class DeviceControl {
  }
  public static synchronized JSONObject enter(Activity a){
   if(!owner(a))return result("DEVICE_OWNER_REQUIRED","Cihaz Device Owner olarak kurulmalı; ekran sabitleme kiosk yerine kullanılmaz.");
+  SharedPreferences control=a.getSharedPreferences("control",0);
+  if(control.getBoolean("entry_in_progress",false))return result("ERROR","Önce bekleyen kurtarma tamamlanmalı.");
   if("CHILD_ACTIVE".equals(SessionGate.state(a)))return result("PERMISSION_REQUIRED","Yönetilen modu etkinleştirmeden önce oturumu durdurun.");
   if(a.getSystemService(KeyguardManager.class).isKeyguardLocked())return result("PERMISSION_REQUIRED","Önce Android ekran kilidini açın.");
-  SharedPreferences control=a.getSharedPreferences("control",0);
   if(!control.edit().putBoolean("entry_in_progress",true).commit())return result("ERROR","Kurtarma kaydı yazılamadı; yönetilen mod başlatılmadı.");
   try{policies(a);a.startLockTask();if(!locked(a))throw new IllegalStateException("Android kilitli görev durumunu henüz doğrulamadı.");
    if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
@@ -166,8 +167,11 @@ public final class DeviceControl {
  }
  /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
  public static synchronized JSONObject beginMaintenance(Activity a){
-  try{appliedPolicy="";SessionGate.pause(a);a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+300000).commit();
+  SharedPreferences control=a.getSharedPreferences("control",0);
+  try{boolean recorded=control.edit().putBoolean("entry_in_progress",true).commit();
+   appliedPolicy="";SessionGate.pause(a);a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+300000).commit();
    synchronized(PolicyRuntime.class){releasePolicies(a);}
+   if(!recorded || !control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
    ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
    return result("SUCCESS","Ebeveyn bakım modu 5 dakika açık; yeniden başlatmada iptal edilir.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
@@ -175,9 +179,11 @@ public final class DeviceControl {
  /** Called only from the password-verified parent settings screen. */
  public static synchronized JSONObject disableManaged(Activity a){
   try{
-   a.getSharedPreferences("control",0).edit().putBoolean("enabled",false).commit();
+   SharedPreferences control=a.getSharedPreferences("control",0);
+   boolean recorded=control.edit().putBoolean("entry_in_progress",true).putBoolean("enabled",false).commit();
    a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).commit();
    SessionGate.pause(a);appliedPolicy="";synchronized(PolicyRuntime.class){releasePolicies(a);}
+   if(!recorded || !control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
    return result("SUCCESS","Yönetilen mod kapatıldı; Device Owner korunuyor.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
  }

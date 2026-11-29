@@ -41,6 +41,7 @@ public final class RecoverySmokeTest extends Instrumentation {
    if(!DeviceControl.owner(activity)||DeviceControl.managed(activity)||DeviceControl.locked(activity))throw new AssertionError("Recovery state mismatch");
    FutureTask<Boolean> restartRecovery=new FutureTask<>(()->{
     activity.getSharedPreferences("control",0).edit().putBoolean("entry_in_progress",true).commit();
+    if(!"ERROR".equals(DeviceControl.enter(activity).optString("status")))throw new AssertionError("Entry was not blocked while recovery was pending");
     DeviceControl.reconcile(activity);
     return !activity.getSharedPreferences("control",0).getBoolean("entry_in_progress",false);
    });

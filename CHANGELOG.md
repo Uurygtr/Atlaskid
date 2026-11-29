@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Preserve interrupted recovery operations for retry and prevent new kiosk entry while recovery remains pending.
 - Persist an in-progress kiosk entry marker before applying policy and retry rollback after an interrupted entry; report rollback failures rather than hiding them.
 - Continue a previously approved session's monotonic countdown when the parent PC is temporarily unavailable; starting a new session still requires parent connectivity.
 - Allow normal Back navigation in standard mode, move the child app behind the system launcher after approval, and route Home presses to the launcher during approved standard-mode sessions.

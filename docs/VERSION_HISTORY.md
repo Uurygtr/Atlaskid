@@ -2,6 +2,7 @@
 
 This file records observed development versions, not published releases.
 
+- Android Child 0.5.10-alpha, versionCode 16: pending recovery blocks kiosk entry and is retained for retry; verified on the physical tablet without active policy. Active-policy recovery remains unverified.
 - Android Child 0.5.9-alpha, versionCode 15: interrupted kiosk-entry recovery marker implemented and tested without active policy on the development tablet. Managed lock-task recovery remains unverified.
 - Android Child 0.5.8-alpha, versionCode 14: an approved standard-mode session was tested for approximately 39 seconds without a network; the countdown continued and the tablet synchronized again after Wi-Fi restoration. Longer outages and expiry remain unverified.
 - Android Child 0.5.7-alpha, versionCode 13: verified approved-session transition to the Samsung launcher, Home handling and background countdown in standard mode on 2026-11-29. Session expiry and managed-mode recovery remain open.
