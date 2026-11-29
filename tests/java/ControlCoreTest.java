@@ -9,7 +9,8 @@ public class ControlCoreTest {
   check(ChildStateMachine.next(BOOTING,BOOT,true)==WAITING_FOR_PARENT);
   check(ChildStateMachine.next(WAITING_FOR_PARENT,APPROVE,true)==APPROVED);
   check(ChildStateMachine.next(APPROVED,ACTIVATE,true)==CHILD_ACTIVE);
-  check(ChildStateMachine.next(CHILD_ACTIVE,OFFLINE,true)==OFFLINE_LOCKED);
+  check(ChildStateMachine.next(CHILD_ACTIVE,OFFLINE,true)==CHILD_ACTIVE);
+  check(ChildStateMachine.next(WAITING_FOR_PARENT,OFFLINE,true)==OFFLINE_LOCKED);
   check(ChildStateMachine.next(OFFLINE_LOCKED,CONNECT,true)==WAITING_FOR_PARENT);
   check(ChildStateMachine.next(CHILD_ACTIVE,EXPIRE,false)==TIME_EXPIRED);
   check(ChildStateMachine.next(TIME_EXPIRED,TASK,false)==TASK_MODE);

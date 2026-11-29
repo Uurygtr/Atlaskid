@@ -9,7 +9,9 @@ public final class ChildStateMachine {
    case BOOT:return State.WAITING_FOR_PARENT;
    case PAUSE:return State.PAUSED_BY_PARENT;
    case LOCK:return State.LOCKED_BY_PARENT;
-   case OFFLINE:return State.OFFLINE_LOCKED;
+   // A previously approved session keeps its existing time budget offline.
+   // A new session still requires a parent connection and authorization.
+   case OFFLINE:return s==State.CHILD_ACTIVE?State.CHILD_ACTIVE:State.OFFLINE_LOCKED;
    case FAILURE:return State.ERROR;
    case EXPIRE:return State.TIME_EXPIRED;
    case REQUEST:return s==State.CHILD_ACTIVE?s:State.APPROVAL_PENDING;

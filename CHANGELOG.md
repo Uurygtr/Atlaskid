@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Continue a previously approved session's monotonic countdown when the parent PC is temporarily unavailable; starting a new session still requires parent connectivity.
 - Allow normal Back navigation in standard mode, move the child app behind the system launcher after approval, and route Home presses to the launcher during approved standard-mode sessions.
 - Generate approval timestamps and expiry from the same clock reading so a request cannot exceed the protocol's five-minute limit by a few milliseconds.
 - Keep pending approval and offline notices visible in the parent panel when an older command result exists.

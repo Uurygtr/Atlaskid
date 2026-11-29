@@ -79,17 +79,16 @@ public final class SessionGate {
  public static synchronized void connected(Context c){prefs(c).edit().putLong("last_sync_elapsed",SystemClock.elapsedRealtime()).remove("network_error").commit();eventIfOffline(c);}
  public static synchronized void disconnected(Context c,Exception e){
   prefs(c).edit().putString("network_error",e.toString()).apply();
-  if(SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000 && !state(c).equals("OFFLINE_LOCKED"))event(c,ChildStateMachine.Event.OFFLINE);
+  String current=state(c);
+  if(SystemClock.elapsedRealtime()-prefs(c).getLong("last_sync_elapsed",0)>30000 && !current.equals("OFFLINE_LOCKED") && !current.equals("CHILD_ACTIVE"))event(c,ChildStateMachine.Event.OFFLINE);
  }
  private static void eventIfOffline(Context c){if(state(c).equals("OFFLINE_LOCKED"))event(c,ChildStateMachine.Event.CONNECT);}
  public static synchronized long tick(Context c){
   ensureBoot(c);SharedPreferences p=prefs(c);long now=SystemClock.elapsedRealtime(),remaining=p.getLong("remaining_ms",3600000);
   if(state(c).equals("CHILD_ACTIVE")){
-   long effectiveNow=Math.min(now,p.getLong("last_sync_elapsed",0)+30000);
-   long delta=Math.max(0,effectiveNow-p.getLong("tick_elapsed",now));remaining=Math.max(0,remaining-delta);
+   long delta=Math.max(0,now-p.getLong("tick_elapsed",now));remaining=Math.max(0,remaining-delta);
    p.edit().putLong("remaining_ms",remaining).commit();
    if(remaining==0)event(c,ChildStateMachine.Event.EXPIRE);
-   else if(now-p.getLong("last_sync_elapsed",0)>30000)event(c,ChildStateMachine.Event.OFFLINE);
   }
   p.edit().putLong("tick_elapsed",now).commit();return remaining;
  }

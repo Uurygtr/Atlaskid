@@ -5,6 +5,12 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void approvedSessionRemainsActiveWhenConnectionDrops(){
+  assertEquals(CHILD_ACTIVE,ChildStateMachine.next(CHILD_ACTIVE,OFFLINE,true));
+  assertEquals(OFFLINE_LOCKED,ChildStateMachine.next(WAITING_FOR_PARENT,OFFLINE,true));
+  assertEquals(TIME_EXPIRED,ChildStateMachine.next(CHILD_ACTIVE,EXPIRE,false));
+  assertEquals(WAITING_FOR_PARENT,ChildStateMachine.next(CHILD_ACTIVE,BOOT,true));
+ }
  @Test public void recoveryAttemptsRemainingActionsAndReportsAllFailures(){
   RecoverySteps steps=new RecoverySteps();List<String> calls=new ArrayList<>();
   steps.attempt("first",()->{calls.add("first");throw new SecurityException();});
