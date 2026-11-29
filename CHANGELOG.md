@@ -1,3 +1,9 @@
+## 2026-11-30 — VPN idle-to-filter transition
+
+- Fix mode changes while Android keeps the always-on VPN service bound: reconfigure the tunnel within the running service, and prevent an old DNS reader from overwriting the new service state.
+- On the physical Samsung tablet, parent-authorized idle VPN and local family Wi-Fi synchronization worked with filtering off. Re-enabling filtering switched to DNS-only mode without another Android VPN permission prompt. Lockdown remained off.
+- After the updated APK was installed with data preserved, maintenance survived reboot and offline recovery restored Lock Task and the isolated test fixture. Device Owner and ADB remained available. Full web filtering remains unverified and the mandatory protection guard remains active.
+
 ## 2026-11-30 — Separate VPN authorization from filtering (not deployed)
 
 - Add an independently revocable parent VPN authorization preference; preserve it across partial profile edits. The Child VPN can establish an idle mode without routes or DNS interception when filtering is disabled. Explicit revocation clears the owned always-on configuration; lockdown remains disabled. Legacy parent settings remain compatible.

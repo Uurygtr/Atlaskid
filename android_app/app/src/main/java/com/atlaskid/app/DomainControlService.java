@@ -27,7 +27,13 @@ public final class DomainControlService extends VpnService {
   }
   boolean filtering=PolicyRuntime.webConfigured(this);
   if(!PolicyRuntime.vpnAuthorized(this,false)){stopSelf();return START_NOT_STICKY;}
-  if(tunnel!=null)return START_STICKY;
+  String wanted=filtering?"filter":"idle";
+  if(tunnel!=null&&wanted.equals(mode))return START_STICKY;
+  if(tunnel!=null){
+   ParcelFileDescriptor previous=tunnel;tunnel=null;active=false;instanceReaderAlive=false;mode="";
+   if(reader!=null)reader.interrupt();reader=null;
+   try{previous.close();}catch(IOException ignored){}
+  }
   try{
    if(Build.VERSION.SDK_INT<29)throw new UnsupportedOperationException("DNS denetimi Android 10 gerektirir");
    if(prepare(this)!=null)throw new SecurityException("VPN izni gerekli");
@@ -38,7 +44,7 @@ public final class DomainControlService extends VpnService {
    if(tunnel==null)throw new IOException("VPN kurulamadı");
    ParcelFileDescriptor fd=tunnel;active=true;mode=filtering?"filter":"idle";status(filtering?"DNS_ONLY_ACTIVE":"VPN_AUTHORIZED_IDLE");
    if(!filtering){instanceReaderAlive=true;return START_STICKY;}
-   reader=new Thread(()->{instanceReaderAlive=true;try{read(fd);}finally{instanceReaderAlive=false;active=false;PolicyRuntime.internetProtectionLost(this,"VPN_READER_STOPPED");}},"AtlasKidDns");reader.start();
+   reader=new Thread(()->{if(tunnel!=fd)return;instanceReaderAlive=true;try{read(fd);}finally{if(tunnel==fd){instanceReaderAlive=false;active=false;PolicyRuntime.internetProtectionLost(this,"VPN_READER_STOPPED");}}},"AtlasKidDns");reader.start();
   }catch(Exception e){status("ERROR: "+e.getMessage());DeviceControl.error(this,e);stopSelf();}
   return START_STICKY;
  }
