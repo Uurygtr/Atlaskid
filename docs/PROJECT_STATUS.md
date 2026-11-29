@@ -1,3 +1,9 @@
+## 2026-11-30 — Physical VPN transition and manual web test
+
+- Installed the updated signed Child APK with existing data preserved. On the Samsung tablet, explicit VPN authorization remained active with web filtering disabled and the family panel synchronized over Wi-Fi; re-enabling filtering changed the running tunnel to DNS-only mode without another Android VPN permission prompt. Lockdown stayed off.
+- The final installed build passed maintenance reboot and offline Lock Task / isolated fixture recovery; Device Owner and ADB remained available. The temporary fixture rule was restored.
+- During the owner's manual browser test, the tablet recorded denied DNS queries for www.youtube.com and s.youtube.com, while the owner reported that the site opened. DNS-only enforcement is therefore not accepted as a successful website block; the exact bypass path is unconfirmed and mandatory session approval remains guarded. The test ended with authorized filtering and maintenance active for continued manual inspection.
+
 ## 2026-11-30 — VPN idle-to-filter transition
 
 - Fix mode changes while Android keeps the always-on VPN service bound: reconfigure the tunnel within the running service, and prevent an old DNS reader from overwriting the new service state.
