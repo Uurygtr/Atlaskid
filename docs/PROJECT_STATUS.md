@@ -1,3 +1,8 @@
+## 2026-11-30 — Physical browser distinction
+
+- The owner opened youtube.com directly in Samsung Internet on the physical tablet. The browser showed a site-unreachable page while tablet event records showed denied www.youtube.com DNS queries. This verifies that single browser attempt, not universal website enforcement.
+- An earlier attempt opened the installed YouTube app, which is separately controlled by parent application rules. No personal application rule was changed. Encrypted DNS, direct IP, cached connections, and other browsers or apps remain unverified; the mandatory protection guard is unchanged.
+
 ## 2026-11-30 — Physical VPN transition and manual web test
 
 - Installed the updated signed Child APK with existing data preserved. On the Samsung tablet, explicit VPN authorization remained active with web filtering disabled and the family panel synchronized over Wi-Fi; re-enabling filtering changed the running tunnel to DNS-only mode without another Android VPN permission prompt. Lockdown stayed off.
