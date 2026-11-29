@@ -39,7 +39,14 @@ public final class RecoverySmokeTest extends Instrumentation {
    JSONObject output=action.get(20,TimeUnit.SECONDS);
    if(!"SUCCESS".equals(output.optString("status")))throw new AssertionError(output.optString("message"));
    if(!DeviceControl.owner(activity)||DeviceControl.managed(activity)||DeviceControl.locked(activity))throw new AssertionError("Recovery state mismatch");
-   result.putString("stream","PASS: unrestricted recovery API; owner retained; managed and lock task off. Active-kiosk and offline recovery were not tested.\n");
+   FutureTask<Boolean> restartRecovery=new FutureTask<>(()->{
+    activity.getSharedPreferences("control",0).edit().putBoolean("entry_in_progress",true).commit();
+    DeviceControl.reconcile(activity);
+    return !activity.getSharedPreferences("control",0).getBoolean("entry_in_progress",false);
+   });
+   new Handler(Looper.getMainLooper()).post(restartRecovery);
+   if(!restartRecovery.get(20,TimeUnit.SECONDS))throw new AssertionError("Interrupted entry marker was not recovered");
+   result.putString("stream","PASS: unrestricted recovery and interrupted-entry marker; owner retained. Active-kiosk and offline recovery were not tested.\n");
    finish(-1,result);
   }catch(Throwable t){result.putString("stream","FAIL: "+t.getClass().getSimpleName()+": "+t.getMessage()+"\n");finish(0,result);}
  }

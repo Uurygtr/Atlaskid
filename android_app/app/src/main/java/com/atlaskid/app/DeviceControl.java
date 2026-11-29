@@ -81,17 +81,29 @@ public final class DeviceControl {
   if(!owner(a))return result("DEVICE_OWNER_REQUIRED","Cihaz Device Owner olarak kurulmalı; ekran sabitleme kiosk yerine kullanılmaz.");
   if("CHILD_ACTIVE".equals(SessionGate.state(a)))return result("PERMISSION_REQUIRED","Yönetilen modu etkinleştirmeden önce oturumu durdurun.");
   if(a.getSystemService(KeyguardManager.class).isKeyguardLocked())return result("PERMISSION_REQUIRED","Önce Android ekran kilidini açın.");
+  SharedPreferences control=a.getSharedPreferences("control",0);
+  if(!control.edit().putBoolean("entry_in_progress",true).commit())return result("ERROR","Kurtarma kaydı yazılamadı; yönetilen mod başlatılmadı.");
   try{policies(a);a.startLockTask();if(!locked(a))throw new IllegalStateException("Android kilitli görev durumunu henüz doğrulamadı.");
-   a.getSharedPreferences("control",0).edit().putBoolean("enabled",true).remove("error").commit();return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");
+   if(!control.edit().putBoolean("enabled",true).remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Yönetilen mod durumu kaydedilemedi.");
+   return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");
   }catch(Exception e){
    // A failed entry may already have applied some restrictions. Stop automatic
    // reapplication and make a best-effort rollback before returning the error.
-   a.getSharedPreferences("control",0).edit().putBoolean("enabled",false).commit();
-   try{releasePolicies(a);}catch(Exception cleanup){e.addSuppressed(cleanup);}
+   control.edit().putBoolean("enabled",false).commit();
+   try{releasePolicies(a);if(!control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Recovery marker could not be cleared");}
+   catch(Exception cleanup){e.addSuppressed(cleanup);error(a,cleanup);return result("ERROR","Yönetilen mod başlatılamadı; kurtarma tamamlanamadı: "+cleanup.getClass().getSimpleName());}
    error(a,e);return result("ERROR",e.toString());
   }
  }
- public static void reconcile(Activity a){presentedState="";if(managed(a)&&!maintenance(a))present(a);}
+ public static synchronized void reconcile(Activity a){
+  SharedPreferences control=a.getSharedPreferences("control",0);
+  if(control.getBoolean("entry_in_progress",false)){
+   control.edit().putBoolean("enabled",false).commit();
+   try{synchronized(PolicyRuntime.class){releasePolicies(a);}if(!control.edit().remove("entry_in_progress").commit())throw new IllegalStateException("Recovery marker could not be cleared");}
+   catch(Exception e){error(a,e);return;}
+  }
+  presentedState="";if(managed(a)&&!maintenance(a))present(a);
+ }
  public static synchronized void enforce(Context c){
   if(!managed(c)||maintenance(c))return;
   String state=SessionGate.state(c);

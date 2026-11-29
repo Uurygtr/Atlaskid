@@ -1,5 +1,13 @@
 # Project status
 
+Updated: 2026-11-29. Android Child 0.5.9-alpha (versionCode 15) installed on the SM-X230, with matching debug signing certificate. Java 21 debug and instrumentation builds and 14 JVM tests passed. Device Owner remains present; lock task is NONE.
+
+- PASSED with no restrictive policy enabled on the physical tablet: the recovery API completed and an artificial interrupted-entry marker was detected and cleared on reconciliation. This does not verify restoration of actual restrictions or suspended packages.
+- IMPLEMENTED: kiosk entry records an in-progress marker before policy mutation; on a later Activity reconciliation an unfinished entry triggers best-effort rollback. If rollback fails, the marker remains for a future retry and the error is recorded. A failed entry reports rollback failure instead of silently suppressing it.
+- BLOCKED: managed lock task remains off. The recovery path has not been verified with the actual active restrictions or suspended packages, as required before applying restrictive policies. No Device Owner removal, reset or account deletion was performed.
+
+## Earlier baseline (0.5.8-alpha)
+
 Updated: 2026-11-29. Android Child 0.5.8-alpha (versionCode 14) is installed on the SM-X230. The Java 21 debug build and 14 JVM tests passed; 85 Python tests passed. Device Owner remains active and lock task NONE.
 
 - PARTIAL on the separate AtlasTablet emulator: an isolated `com.atlaskid.expiryfixture` build, with no Device Owner and no real parent paired, tested service-driven expiry. The first run failed after state returned to WAITING_FOR_PARENT; the cause is not established. Four subsequent runs passed, reaching TIME_EXPIRED with zero remaining time. This does not establish actual offline network isolation, background navigation, reboot behavior or production-device expiry. The existing emulator Child app and its data were not modified by the fixture.
