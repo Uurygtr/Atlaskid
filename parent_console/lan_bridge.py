@@ -415,7 +415,7 @@ class Bridge:
                         'learning':self.rewards.analytics(device), 'source':'recorded'}
             if route=='/parent/tasks':
                 return {'tasks':self.rewards.catalog(device,True),'progress':self.rewards.progress(device),
-                        'pending':self.rewards.pending(device),'timezone':self.rewards.reward_timezone(device)}
+                        'pending':self.rewards.pending(device),'history':self.rewards.history(device),'timezone':self.rewards.reward_timezone(device)}
             if route=='/parent/task/review':
                 attempt=body.get('attemptId');approved=body.get('approve')
                 if not isinstance(attempt,str) or not 1<=len(attempt)<=100 or type(approved) is not bool:raise ValueError('Valid review required')

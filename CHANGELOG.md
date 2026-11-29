@@ -1,3 +1,9 @@
+## 2026-11-30 — UAT correction: question navigation and recorded answers (partial)
+
+- Child assigned quizzes show numbered navigation, completion progress, previous/next controls and review marks; unanswered questions can be submitted and are graded incorrect. Submitted results include the actual answer and correct answer after submission.
+- Authenticated Parent task responses and Windows management expose recorded question-level history; each family is restricted to its own device. Both Parent interfaces display stored responses. Physical-book declarations remain separate and never claim comprehension.
+- Targeted Python tests, Windows frontend build and Java 21 Android Kotlin compilation passed. Physical installation and end-to-end UAT remain outstanding, as do assessment modes, full task content, location, web filtering and approved visual acceptance. The 0.6.0-alpha release remains unaccepted.
+
 ## 2026-11-30 — UAT correction: distinguish reading activities (partial)
 
 - The Windows and Android Parent task editors distinguish a tablet comprehension activity from physical-book reading. Physical books require parent review; a comprehension task can use parent or automatic evaluation. Existing reading tasks without a content type retain their prior behavior.

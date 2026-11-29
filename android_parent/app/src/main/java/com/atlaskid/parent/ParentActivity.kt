@@ -59,7 +59,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
  fun tr(t:String,e:String)=if(english)e else t
  val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var pairPayload by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
  var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var sessionMinutes by remember{mutableStateOf("2")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember(device){mutableStateOf(JSONArray())}
- var pending by remember(device){mutableStateOf(JSONArray())};var rewardZone by remember(device){mutableStateOf("Europe/Istanbul")}
+ var pending by remember(device){mutableStateOf(JSONArray())};var learningHistory by remember(device){mutableStateOf(JSONArray())};var rewardZone by remember(device){mutableStateOf("Europe/Istanbul")}
  var editing by remember(device){mutableStateOf<JSONObject?>(null)};var selectedCategory by remember(device){mutableStateOf("okuma")};var automatic by remember(device){mutableStateOf(false)};var readingKind by remember(device){mutableStateOf("physical_book")}
  var mathSkills by remember(device){mutableStateOf(setOf("addition"))}
  var difficulty by remember(device){mutableStateOf("1")};var questionCount by remember(device){mutableStateOf("5")};var minimumCorrect by remember(device){mutableStateOf("4")}
@@ -194,7 +194,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
    if(device.isEmpty())Text(tr("Önce Aile sekmesinden bir tablet seç.","Select a tablet on the Family tab first.")) else {
     Panel {
      Section(tr("Görevler ve ödüller","Activities and rewards"),tr("Değişiklikler yalnızca seçili tablete uygulanır.","Changes apply only to the selected tablet."))
-     OutlinedButton(enabled=!busy,onClick={launch{val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks");pending=result.optJSONArray("pending")?:JSONArray();rewardZone=result.optString("timezone","Europe/Istanbul")}},modifier=Modifier.fillMaxWidth()){Text(tr("Görevleri ve sonuçları yükle","Load activities and results"))}
+     OutlinedButton(enabled=!busy,onClick={launch{val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks");pending=result.optJSONArray("pending")?:JSONArray();learningHistory=result.optJSONArray("history")?:JSONArray();rewardZone=result.optString("timezone","Europe/Istanbul")}},modifier=Modifier.fillMaxWidth()){Text(tr("Görevleri ve sonuçları yükle","Load activities and results"))}
      for(i in 0 until tasks.length()){
       val t=tasks.getJSONObject(i)
       Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surfaceVariant,modifier=Modifier.fillMaxWidth()){
@@ -229,11 +229,26 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
       task.put("title",title.trim()).put("category",selectedCategory).put("minutes",reward.toInt()).put("maxRewardsPerDay",daily.toInt()).put("difficulty",difficulty.toInt()).put("validation",if(automatic)"automatic" else "parent").put("minimumCorrect",minimumCorrect.toInt())
       if(selectedCategory=="matematik"){task.remove("contentKind");task.put("questionCount",questionCount.toInt());task.put("mathSkills",JSONArray(mathSkills.sorted()))}else if(selectedCategory=="İngilizce"){task.remove("mathSkills");task.put("questionCount",questionCount.toInt());task.put("contentKind","english_vocabulary")}else{task.remove("mathSkills");task.remove("questionCount");if(selectedCategory=="okuma")task.put("contentKind",readingKind) else task.remove("contentKind")}
       withContext(Dispatchers.IO){client.request("/parent/task/save",JSONObject().put("deviceId",device).put("task",task))}
-      val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks");pending=result.optJSONArray("pending")?:JSONArray();editing=null;title="";message=tr("Görev kaydedildi.","Activity saved.")
+      val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};tasks=result.getJSONArray("tasks");pending=result.optJSONArray("pending")?:JSONArray();learningHistory=result.optJSONArray("history")?:JSONArray();editing=null;title="";message=tr("Görev kaydedildi.","Activity saved.")
      }},modifier=Modifier.fillMaxWidth()){Text(tr("Görevi kaydet","Save activity"))}
      if(editing!=null)TextButton(onClick={editing=null;title=""}){Text(tr("Yeni görev oluştur","Create new activity"))}
      OutlinedTextField(rewardZone,{rewardZone=it.take(100)},label={Text(tr("Ödül saat dilimi (IANA)","Reward time zone (IANA)"))},modifier=Modifier.fillMaxWidth())
      OutlinedButton(enabled=!busy&&rewardZone.isNotBlank(),onClick={launch{withContext(Dispatchers.IO){client.request("/parent/reward/timezone",JSONObject().put("deviceId",device).put("timezone",rewardZone))};message=tr("Saat dilimi kaydedildi.","Time zone saved.")}},modifier=Modifier.fillMaxWidth()){Text(tr("Saat dilimini kaydet","Save time zone"))}
+    }
+    Panel {
+     Section(tr("Öğrenme geçmişi","Learning history"),tr("Kaydedilen sorular ve yanıtlar.","Recorded questions and answers."))
+     if(learningHistory.length()==0)Text(tr("Henüz sonuç yok.","No results yet."))
+     for(i in 0 until learningHistory.length()){
+      val result=learningHistory.getJSONObject(i);val questions=result.optJSONArray("questions")?:JSONArray()
+      var expanded by remember(result.optString("id")){mutableStateOf(false)}
+      TextButton(onClick={expanded=!expanded}){Text(result.optString("title")+" · "+result.optString("status")+" · "+result.optString("score")+"/"+questions.length())}
+      if(expanded){Text("Görev: "+result.optString("taskId")+" · Çalışma: "+result.optString("id"),style=MaterialTheme.typography.bodySmall)
+       if(questions.length()==0)Text(result.optString("declaration"))
+       for(j in 0 until questions.length()){val q=questions.getJSONObject(j);val choices=q.optJSONArray("choices")?:JSONArray();fun answerText(id:String):String{for(k in 0 until choices.length()){val choice=choices.getJSONObject(k);if(choice.optString("id")==id)return choice.optString("text")};return id.ifBlank{"Yanıtlanmadı"}}
+        Text("${j+1}. ${q.optString("prompt")}\nYanıt: ${answerText(q.optString("answer"))} · Doğru yanıt: ${answerText(q.optString("expected"))} · ${if(q.optBoolean("correct")) "Doğru" else "Yanlış veya boş"}",style=MaterialTheme.typography.bodySmall)
+       }
+      }
+     }
     }
     Panel {
      Section(tr("İnceleme bekleyen çalışmalar","Work awaiting review"),tr("Yanıtları inceleyip karar verin.","Review the answers before deciding."))
@@ -244,7 +259,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
       if(questions.length()==0)Text(answers.optString("declaration",tr("Beyan yok","No declaration")))
       for(j in 0 until questions.length()){val question=questions.getJSONObject(j);Text(question.optString("prompt")+"\n"+tr("Yanıt: ","Answer: ")+answers.optString(question.optString("id"))+" · "+tr("Doğru: ","Expected: ")+question.optString("expected"),style=MaterialTheme.typography.bodySmall)}
       Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-       listOf(true to tr("Onayla","Approve"),false to tr("Reddet","Reject")).forEach{(approved,label)->OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/task/review",JSONObject().put("deviceId",device).put("attemptId",attempt.getString("id")).put("approve",approved))};val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};pending=result.optJSONArray("pending")?:JSONArray();message=tr("İnceleme kaydedildi.","Review saved.")}}){Text(label)}}
+       listOf(true to tr("Onayla","Approve"),false to tr("Reddet","Reject")).forEach{(approved,label)->OutlinedButton(enabled=!busy,onClick={launch{withContext(Dispatchers.IO){client.request("/parent/task/review",JSONObject().put("deviceId",device).put("attemptId",attempt.getString("id")).put("approve",approved))};val result=withContext(Dispatchers.IO){client.request("/parent/tasks",JSONObject().put("deviceId",device))};pending=result.optJSONArray("pending")?:JSONArray();learningHistory=result.optJSONArray("history")?:JSONArray();message=tr("İnceleme kaydedildi.","Review saved.")}}){Text(label)}}
       }
      }
     }

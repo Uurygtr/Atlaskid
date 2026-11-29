@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -157,15 +158,24 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   val answers=remember(current.optString("attemptId")){mutableStateListOf<String>().apply{repeat(questions.length()){add("")}}}
   var declared by remember(current.optString("attemptId")){mutableStateOf(false)}
   var showHints by rememberSaveable(current.optString("attemptId")){mutableStateOf(false)}
+  var questionIndex by rememberSaveable(current.optString("attemptId")){mutableIntStateOf(0)}
+  val flagged=remember(current.optString("attemptId")){mutableStateListOf<Int>()}
   AlertDialog(onDismissRequest={status=""},title={Text(current.getString("title"))},text={
    Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
     if(!current.isNull("passage")){
      Text("Okuma zamanı",fontWeight=FontWeight.Bold,fontSize=18.sp)
      Text(current.getString("passage"),modifier=Modifier.padding(vertical=12.dp),fontSize=16.sp,lineHeight=24.sp)
     }
-    if(questions.length()>0)TextButton(onClick={showHints=!showHints}){Text(if(showHints)"İpuçlarını gizle" else "İpuçlarını göster")}
-    for(i in 0 until questions.length()){
+    if(questions.length()>0){
+     Text("${answers.count{it.isNotBlank()}} / ${questions.length()} yanıtlandı",style=MaterialTheme.typography.labelLarge)
+     LinearProgressIndicator(progress={answers.count{it.isNotBlank()}.toFloat()/questions.length()},modifier=Modifier.fillMaxWidth().padding(vertical=8.dp))
+     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+      for(n in 0 until questions.length())FilterChip(selected=n==questionIndex,onClick={questionIndex=n},label={Text("${n+1}${if(n in flagged) " ⚑" else if(answers[n].isBlank()) " ·" else " ✓"}")})
+     }
+     val i=questionIndex
      val question=questions.getJSONObject(i)
+     Text("Soru ${i+1} / ${questions.length()}",style=MaterialTheme.typography.titleMedium)
+     Row{TextButton(onClick={showHints=!showHints}){Text(if(showHints)"İpucunu gizle" else "İpucu")};TextButton(onClick={if(i in flagged)flagged.remove(i) else flagged.add(i)}){Text(if(i in flagged)"İşareti kaldır" else "Tekrar bak")}}
      val choices=question.optJSONArray("choices")
      if(showHints&&!question.isNull("hint"))Text("İpucu: ${question.getString("hint")}",fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
      if(choices==null)OutlinedTextField(answers[i],{answers[i]=it.take(100)},label={Text(question.getString("prompt"))})
@@ -179,11 +189,12 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
        }
       }
      }
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){TextButton(enabled=i>0,onClick={questionIndex--}){Text("Önceki")};TextButton(enabled=i<questions.length()-1,onClick={questionIndex++}){Text("Sonraki")}}
     }
     if(questions.length()==0)Row{Checkbox(declared,{declared=it});Text("Görevimi tamamladım.")}
     if(message.isNotEmpty())Text(message)
    }
-  },confirmButton={Button(enabled=!busy&&(if(questions.length()==0)declared else answers.all{it.isNotBlank()}),onClick={scope.launch{
+  },confirmButton={Button(enabled=!busy&&(if(questions.length()==0)declared else true),onClick={scope.launch{
    busy=true
    try{val data=JSONObject();if(questions.length()==0)data.put("declaration","Tamamladım") else for(i in answers.indices)data.put(questions.getJSONObject(i).getString("id"),answers[i])
     val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts/submit",JSONObject().put("attemptId",current.getString("attemptId")).put("answers",data))}
@@ -197,7 +208,8 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
     } else ""
     explanations=if(results!=null)(0 until results.length()).mapNotNull{i->
      val result=results.getJSONObject(i);val explanation=result.optString("explanation")
-     if(explanation.isBlank())null else "${i+1}. $explanation"
+     val options=result.optJSONArray("choices");fun display(id:String):String{if(options!=null)for(j in 0 until options.length()){val option=options.getJSONObject(j);if(option.optString("id")==id)return option.optString("text")};return id.ifBlank{"Yanıtlanmadı"}}
+     "${i+1}. ${result.optString("prompt")}\nYanıtın: ${display(result.optString("answer"))} · Doğru: ${display(result.optString("expected"))}${if(explanation.isBlank()) "" else "\n$explanation"}"
     }.joinToString("\n") else ""
     if(!preview&&status=="PENDING_PARENT")SessionGate.event(c,ChildStateMachine.Event.SUBMIT)
     message=""

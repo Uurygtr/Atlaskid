@@ -182,7 +182,7 @@ class RewardEngine:
         if row[0]!='STARTED':return {'attemptId':key,'status':row[0]}
         if time.time()-row[3]>3600:raise ValueError('Attempt expired')
         qs=json.loads(row[1]);expected={q['id'] for q in qs} or {'declaration'}
-        if not isinstance(answers,dict) or set(answers)!=expected or any(not isinstance(v,str) or not 1<=len(v)<=500 for v in answers.values()):raise ValueError('Invalid answers')
+        if not isinstance(answers,dict) or set(answers)!=expected or any(not isinstance(v,str) or len(v)>500 or (not qs and not v.strip()) for v in answers.values()):raise ValueError('Invalid answers')
         score=sum(answers[q['id']].strip()==q['expected'] for q in qs)
         task=self.definition(key,row[4]);minimum=task.get('minimumCorrect',4)
         status='PENDING_PARENT' if not qs or score>=minimum else 'RETRY_REQUIRED'
@@ -192,10 +192,21 @@ class RewardEngine:
             if status=='APPROVED':
                 self._check_daily_limit(device,task)
                 self.db.execute('INSERT INTO rewards(id,attempt,device,minutes,issued) VALUES(?,?,?,?,?)',(secrets.token_hex(16),key,device,task['minutes'],time.time()))
-        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None,'results':[{'id':q['id'],'correct':answers[q['id']].strip()==q['expected'],'explanation':q.get('explanation','')} for q in qs]}
+        return {'attemptId':key,'status':status,'score':score,'minimumCorrect':minimum if qs else None,'results':[{'id':q['id'],'prompt':q['prompt'],'answer':answers[q['id']],'expected':q['expected'],'choices':q.get('choices',[]),'correct':answers[q['id']].strip()==q['expected'],'explanation':q.get('explanation','')} for q in qs]}
     def pending(self,device):
         rows=self.db.execute("SELECT id,task,questions,answers,score FROM attempts WHERE device=? AND status='PENDING_PARENT' ORDER BY created",(device,)).fetchall()
         return [{'id':r[0],'title':self.definition(r[0],r[1])['title'],'questions':json.loads(r[2]),'answers':json.loads(r[3]),'score':r[4]} for r in rows]
+    def history(self,device):
+        rows=self.db.execute("SELECT id,task,status,questions,answers,score,created,submitted FROM attempts WHERE device=? AND submitted IS NOT NULL ORDER BY submitted DESC LIMIT 50",(device,)).fetchall()
+        history=[]
+        for key,task_id,status,raw_questions,raw_answers,score,created,submitted in rows:
+            task=self.definition(key,task_id); answers=json.loads(raw_answers or '{}')
+            questions=[]
+            for q in json.loads(raw_questions):
+                value=answers.get(q['id'],'')
+                questions.append({'id':q['id'],'prompt':q['prompt'],'answer':value,'expected':q['expected'],'correct':bool(value.strip()) and value.strip()==q['expected'],'choices':q.get('choices',[])})
+            history.append({'id':key,'taskId':task_id,'title':task['title'],'category':task.get('category'),'difficulty':task.get('difficulty'), 'status':status,'score':score,'created':created,'submitted':submitted,'questions':questions,'declaration':answers.get('declaration')})
+        return history
     def decide(self,device,key,approved):
         with self.db:
             row=self.db.execute('SELECT task,status FROM attempts WHERE id=? AND device=?',(key,device)).fetchone()

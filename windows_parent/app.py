@@ -123,7 +123,7 @@ class Api:
                         'usage': analytics, 'version': snapshot['version'],
                         'device': {key: self.bridge.devices[device].get(key) for key in ('state','last_seen','capabilities','policy_result','new_apps','last_result','internet_state','vpn_ready')},
                         'templates': self.bridge.rewards.templates(), 'tasks': self.bridge.rewards.catalog(device, True),
-                        'pendingLearning': self.bridge.rewards.pending(device), 'rewardTimezone': self.bridge.rewards.reward_timezone(device)}
+                        'pendingLearning': self.bridge.rewards.pending(device), 'learningHistory': self.bridge.rewards.history(device), 'rewardTimezone': self.bridge.rewards.reward_timezone(device)}
         except (KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 

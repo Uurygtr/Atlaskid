@@ -109,3 +109,19 @@ def test_reading_types_keep_comprehension_and_physical_book_separate(tmp_path):
     with pytest.raises(ValueError,match='reading threshold'):
         engine.configure('tablet',{**base,'contentKind':'reading_comprehension','minimumCorrect':6})
     engine.db.close()
+
+
+def test_learning_history_records_actual_answers_and_unanswered(tmp_path):
+    engine=RewardEngine(tmp_path/'academy.db')
+    attempt=engine.begin('tablet','boot','child','reading-story')
+    private=json.loads(engine.db.execute('SELECT questions FROM attempts WHERE id=?',(attempt['attemptId'],)).fetchone()[0])
+    answers={q['id']:q['expected'] for q in private};answers['0']='';answers['1']='not-the-answer'
+    result=engine.submit('tablet','boot',attempt['attemptId'],answers)
+    assert result['score']==3 and result['status']=='RETRY_REQUIRED'
+    row=engine.history('tablet')[0]
+    assert row['taskId']=='reading-story' and len(row['questions'])==5
+    assert row['questions'][0]['answer']=='' and not row['questions'][0]['correct']
+    assert row['questions'][1]['answer']=='not-the-answer' and not row['questions'][1]['correct']
+    assert row['questions'][2]['correct'] and row['questions'][2]['expected']==answers['2']
+    assert engine.history('other')==[] and engine.grant('tablet') is None
+    engine.db.close()
