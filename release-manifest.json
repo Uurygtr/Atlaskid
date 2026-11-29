@@ -271,5 +271,21 @@
       "Earlier Android lock-task authorization error remains unexplained.",
       "iOS source has not been built or run in Xcode."
     ]
+  },
+  "android_parent_safety_187cb9b": {
+    "product_target": "0.6.0-alpha",
+    "status": "not_accepted",
+    "component": "android_parent",
+    "version": "0.1.1-design.1",
+    "versionCode": 2,
+    "source_commit": "187cb9b444f4b382d9d899c178e807c3d4f8f7fb",
+    "built_with": "Java 21; Android debug APK",
+    "apk_sha256": "05dc61d44a5ce644aa92e0def326819d326b7bcaac54359018a82bcea548f8c6",
+    "emulator_update": "installed over existing app preserving pairing data",
+    "limitations": [
+      "Uses API from post-integration Windows build 5b07177 for session history; earlier running panel does not provide it.",
+      "No new Android Parent JVM tests; runtime screenshots show UI only.",
+      "Location and calls unavailable."
+    ]
   }
 }
