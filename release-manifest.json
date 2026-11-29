@@ -533,5 +533,41 @@
       "Maintenance slider behavior is awaiting owner clarification",
       "0.6.0-alpha remains unaccepted"
     ]
+  },
+  "quick_maintenance_a26360e": {
+    "status": "not_accepted",
+    "source_commit": "a26360e",
+    "child_apk": "AtlasKid-Child-a26360e-debug.apk",
+    "sha256": "b90a2c1f814de13560b7cf50a383171bbfbd4c3f6e7589bab1a3d2cdc2a048d9",
+    "installation": "installed in place on SM-X230, Device Owner and ADB retained; parent enabled quick maintenance",
+    "tests": "Java 21 Child build and JVM tests; isolated emulator verified parent opt-in persists and unauthenticated slider starts maintenance",
+    "risk": "When enabled, anyone with tablet access can enter maintenance. Parent authentication is required to change the switch.",
+    "maintenance_reboot": "verified",
+    "offline_fixture_recovery": "pending",
+    "daily_limit": "120 minutes; 5424688 ms recorded prior use; reported 1775312 ms remaining",
+    "limitations": [
+      "Central approval remains blocked pending installation-specific offline recovery",
+      "0.6.0-alpha remains unaccepted"
+    ]
+  },
+  "quick_controls_3ea304e": {
+    "status": "not_accepted",
+    "source_commit": "3ea304e",
+    "android_child": {
+      "version": "0.5.15-dev.1",
+      "sha256": "c60716a8f2d4b83cfb8f89b58aa2cea7aa496d069fc428d9a195f1bb97844861",
+      "installation": "SM-X230 updated in place; signing compatible; Device Owner and ADB retained",
+      "parent_setting": "enabled by the parent; visible passwordless managed-mode entry and maintenance; warning displayed",
+      "maintenance_reboot": "verified for this installation",
+      "offline_fixture_recovery": "verified for this installation using only the isolated fixture, now disabled"
+    },
+    "daily_limit": "120 minutes with 5424688 ms historical sessions retained; 1775312 ms reported available",
+    "approval_guard": "no blocking conditions reported; no approval command sent",
+    "tests": "Java 21 Child build and JVM tests; isolated emulator UI opt-in and maintenance, physical quick managed entry and offline quick recovery",
+    "limitations": [
+      "Quick controls allow anyone with tablet access to enter maintenance or managed mode while enabled",
+      "Physical live call and return-to-previous-app still unverified",
+      "0.6.0-alpha not accepted"
+    ]
   }
 }
