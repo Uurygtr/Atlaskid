@@ -1,3 +1,8 @@
+## 2026-11-29 — physical recovery for 5b07177
+
+- Updated the Samsung in place with matching signing key and preserved Device Owner and app data. Parent started maintenance, rebooted successfully with maintenance preserved, then enabled managed mode with only the dedicated fixture rule active. With no default network, parent-authenticated maintenance changed Lock Task from LOCKED to NONE and unsuspended the fixture. Both installation-scoped recovery evidence flags were recorded. The temporary fixture rule was disabled and its removal confirmed on the tablet; Wi-Fi was restored. No real-family approval or screen-time command was automated.
+- Parent-authorized managed-mode activation and fresh shared-guard readiness remain necessary for manual approval. The owner-reported historical learning/session lifecycle remains distinct from this recovery test.
+
 ## 2026-11-29 — lifecycle observability work in progress
 
 - Added a private SQLite event outbox with legacy migration, idempotent IDs, 100-event upload pages, and deletion only after acknowledgement. The server stores optional device-reported version/protocol metadata separately and presents recent lifecycle events without payloads. Old events remain readable with verification unavailable.

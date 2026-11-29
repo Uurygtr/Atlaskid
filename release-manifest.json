@@ -296,7 +296,19 @@
     "windows_parent": "New package launched with existing family data; tablet synchronized.",
     "android_parent": "Build 187cb9b installed on parent emulator preserving app data.",
     "maintenance": "Active at verification; install-scoped offline fixture and reboot recovery evidence false.",
-    "approval_safety": "Not bypassed; fresh recovery evidence required for managed approval.",
-    "status": "not_accepted"
+    "approval_safety": "Pending parent-authorized managed-mode activation; guard retained",
+    "status": "not_accepted",
+    "recovery_verification": {
+      "completed_utc": "2026-11-29T10:48:40.786067+00:00",
+      "maintenance_reboot": true,
+      "offline_fixture_recovery": true,
+      "lock_task_after_recovery": "NONE",
+      "fixture_after_recovery": "not suspended",
+      "device_owner": "preserved",
+      "adb": "available",
+      "fixture_rule": "disabled and delivered",
+      "wifi": "restored",
+      "manual_approval": "not automatically exercised"
+    }
   }
 }
