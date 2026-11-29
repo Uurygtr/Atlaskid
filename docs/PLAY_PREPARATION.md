@@ -2,6 +2,8 @@
 
 Status: assessment incomplete; no compliance or release readiness claim. No Play account is required for this preparatory work.
 
+See [RELEASE_COMPLIANCE_MATRIX.md](RELEASE_COMPLIANCE_MATRIX.md) for the dated, cross-platform evidence and gaps.
+
 - Recheck official Play policies at submission time, including monitoring disclosure, target audience, Families, data safety, sensitive permissions, package visibility, foreground services, and account deletion.
 - Verify commercial consumer provisioning separately from the development-only Device Owner setup.
 - Prepare a signed release AAB, verify dependencies and 16 KB compatibility, and document artifact SHA-256 and signing custody. Never commit signing keys.
