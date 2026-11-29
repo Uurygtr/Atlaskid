@@ -1,0 +1,1 @@
+{"name":"atlaskid-brand-assets","private":true,"version":"1.0.0","scripts":{"generate":"node generate.cjs"},"dependencies":{"sharp":"0.35.5"}}

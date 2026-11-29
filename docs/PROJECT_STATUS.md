@@ -1,3 +1,9 @@
+## 2026-11-29 — unified application icon
+
+- The owner-reference-based A-and-star mark in `design/brand/atlas-icon.svg` is now the common application icon source. Android Child and Parent launcher assets, Windows executable/tray/frontend assets, and the iOS icon catalog are generated from it. Keep future copies synchronized using the documented generator.
+- Java 21 debug builds succeeded, with 29 Child JVM tests and 176 Python tests passing. Both Android APKs were installed in place with matching signatures on the physical Samsung and existing Parent emulator. The physical Child's new installation passed maintenance reboot and offline isolated-fixture recovery; the temporary fixture restriction was disabled, Device Owner and ADB remained available, and the shared approval check returned no blockers after restoring managed mode. The new Windows application was packaged and opened on the existing family. iOS compilation remains unverified without macOS/Xcode.
+- This milestone does not accept 0.6.0-alpha.
+
 ## 2026-11-29 — call return navigation
 
 - On an approved session, calls use a separate temporary task so finishing a call returns Android to the previously foreground app. If the approved session expires, the controlled Child screen is restored instead. Isolated emulator testing resumed Android Settings after ending the call; real Samsung behavior and recovery evidence for this new installation remain unverified.

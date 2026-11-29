@@ -1,3 +1,10 @@
+## 2026-11-29 — unified application icon
+
+- Establish one owner-reference-based A-and-star vector as the canonical source for Android Child and Parent adaptive launchers, Windows executable, tray and frontend, and the iOS asset catalog. A documented generator produces the platform copies; icon artwork can be kept consistent without separate redesigns. Android Parent now declares its application icon explicitly.
+- Java 21 Child and Parent debug builds passed; 29 Child JVM tests and 176 Python tests passed. The Windows frontend and packaged application built successfully, and the Windows executable contains the icon. iOS icon assets are prepared but cannot be compiled or verified without Xcode.
+- Child and Parent debug APKs were installed in place with matching signing certificates on the Samsung and the existing Parent emulator. On the Child's new installation, maintenance persisted after reboot and an offline, fixture-only restriction was released successfully. The temporary fixture policy was disabled, Wi-Fi restored, Device Owner and ADB retained, and the shared approval check returned no blockers after managed mode was restored. No family approval or time command was sent.
+- This is an icon milestone, not acceptance of 0.6.0-alpha.
+
 ## 2026-11-29 — opt-in quick maintenance
 
 - Add an explicitly parent-enabled, disabled-by-default quick-maintenance switch in tablet parent settings. When enabled, the settings dialog offers a visible slider, 5/15/30-minute choices, and managed-mode entry without another password; a warning explains that anyone using the tablet can switch modes. Authentication remains required to change the setting.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="backgroundGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#223778"/><stop offset="1" stop-color="#111b4d"/></linearGradient>
+    <linearGradient id="left" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#00d7e8"/><stop offset=".55" stop-color="#28c3f2"/><stop offset="1" stop-color="#86caff"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68c6ff"/><stop offset=".52" stop-color="#797cff"/><stop offset="1" stop-color="#ed5dc8"/></linearGradient>
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#23e2ef"/><stop offset=".6" stop-color="#6f9dff"/><stop offset="1" stop-color="#bf6ee8"/></linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff083"/><stop offset="1" stop-color="#ffb91d"/></linearGradient>
+  </defs>
+  <rect id="background" x="4" y="4" width="100" height="100" rx="23" fill="url(#backgroundGradient)"/>
+  <path d="M18 73 43 24Q48 14 54 15Q60 15 61 23L41 66Q37 75 27 79Q17 82 18 73Z" fill="url(#left)"/>
+  <path d="M51 18Q57 12 63 21L88 70Q92 78 86 81Q80 84 75 76L52 34Q48 26 51 18Z" fill="url(#right)"/>
+  <path d="M25 67Q48 70 81 48L85 54Q61 78 27 80Q19 80 19 75Q19 70 25 67Z" fill="url(#orbit)"/>
+  <path d="M87 26 90 34 99 35 92 41 94 49 87 44 79 49 81 41 75 35 84 34Z" fill="url(#star)"/>
+  <path d="M27 58 43 27" fill="none" stroke="#f1ffff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M55 19Q58 17 61 23L68 36" fill="none" stroke="#f4f1ff" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>
+</svg>

@@ -4,10 +4,13 @@ import queue
 class ParentTray:
     def __init__(self,panel):
         import pystray
-        from PIL import Image,ImageDraw
+        from PIL import Image
+        from pathlib import Path
+        import sys
         self.panel=panel;self.queue=queue.Queue();self.request=None
-        picture=Image.new('RGB',(64,64),'#EDE5FF');draw=ImageDraw.Draw(picture)
-        draw.ellipse((8,8,56,56),fill='#9FD9DE');draw.ellipse((20,24,25,29),fill='#242344');draw.ellipse((39,24,44,29),fill='#242344');draw.arc((20,25,44,46),0,180,fill='#242344',width=3)
+        base = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent.parent))
+        image = base / 'assets' / 'atlas-icon.png' if getattr(sys, 'frozen', False) else base / 'windows_parent' / 'assets' / 'atlas-icon.png'
+        picture = Image.open(image).convert('RGBA')
         self.api=pystray
         self.icon=pystray.Icon('AtlasKid',picture,'AtlasKid — Ebeveyn Paneli',self.menu())
         self.icon.run_detached()
