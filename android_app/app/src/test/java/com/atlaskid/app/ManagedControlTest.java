@@ -5,6 +5,12 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void systemAndRecoveryAppsAreNeverSuspensionTargets(){
+  assertFalse(PolicyDecisions.maySuspend(true,false,true));
+  assertFalse(PolicyDecisions.maySuspend(false,true,true));
+  assertFalse(PolicyDecisions.maySuspend(false,false,false));
+  assertTrue(PolicyDecisions.maySuspend(false,false,true));
+ }
  @Test public void appAllowBlockAndDailyLimit(){
   assertFalse(PolicyDecisions.denies("APP_ALLOW",0,0,false,true));
   assertTrue(PolicyDecisions.denies("APP_BLOCK",0,0,true,true));

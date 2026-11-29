@@ -31,7 +31,7 @@ public final class PolicyRuntime {
   for(ApplicationInfo a:pm.getInstalledApplications(0)){
    PackageInfo p;try{p=pm.getPackageInfo(a.packageName,0);}catch(PackageManager.NameNotFoundException e){continue;}
    rows.put(new JSONObject().put("package",a.packageName).put("label",pm.getApplicationLabel(a).toString()).put("version",p.versionName==null?"":p.versionName)
-    .put("system",(a.flags&ApplicationInfo.FLAG_SYSTEM)!=0).put("category",a.category).put("firstInstallTime",p.firstInstallTime).put("lastUpdateTime",p.lastUpdateTime)
+    .put("system",(a.flags&(ApplicationInfo.FLAG_SYSTEM|ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0).put("category",a.category).put("firstInstallTime",p.firstInstallTime).put("lastUpdateTime",p.lastUpdateTime)
     .put("suspended",android.os.Build.VERSION.SDK_INT>=29?pm.isPackageSuspended(a.packageName):JSONObject.NULL)
     .put("usageToday",usage.containsKey(a.packageName)?usage.get(a.packageName).getTotalTimeInForeground():JSONObject.NULL)
     .put("lastUsed",usage.containsKey(a.packageName)?usage.get(a.packageName).getLastTimeUsed():JSONObject.NULL));
@@ -100,14 +100,21 @@ public final class PolicyRuntime {
    ComponentName home=DeviceControl.launcher(c);if(home!=null)exempt.add(home.getPackageName());
    List<String> failed=new ArrayList<>();JSONArray apps=inventory(c);
    Set<String> controlled=new HashSet<>(c.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet()));
-   for(int i=0;i<apps.length();i++){String pkg=apps.getJSONObject(i).getString("package");if(exempt.contains(pkg))continue;
-    // Suspend launchable apps; Android's required system components are never guessed or disabled.
-    if(c.getPackageManager().getLaunchIntentForPackage(pkg)==null)continue;
+   for(int i=0;i<apps.length();i++){JSONObject app=apps.getJSONObject(i);String pkg=app.getString("package");
+    // Do not suspend preinstalled system or safety components. Kiosk controls
+    // navigation separately; only user-installed launchable apps are eligible.
+    if(!PolicyDecisions.maySuspend(app.optBoolean("system",true),exempt.contains(pkg),c.getPackageManager().getLaunchIntentForPackage(pkg)!=null))continue;
     long used=usage.containsKey(pkg)?usage.get(pkg).getTotalTimeInForeground():0;
     boolean deny=blocked(c,pkg,false,used)||!"CHILD_ACTIVE".equals(SessionGate.state(c));
     if(d.isPackageSuspended(admin,pkg)!=deny){
+     // Record intended suspensions before touching device policy, so recovery
+     // can retry even if the process dies immediately after Android applies it.
+     if(deny){controlled.add(pkg);c.getSharedPreferences("policy",0).edit().putStringSet("suspended_by_atlaskid",new HashSet<>(controlled)).commit();}
      String[] rejected=d.setPackagesSuspended(admin,new String[]{pkg},deny);failed.addAll(Arrays.asList(rejected));
-     if(rejected.length==0){if(deny)controlled.add(pkg);else controlled.remove(pkg);}
+     if(rejected.length==0){
+      if(deny)controlled.add(pkg);else controlled.remove(pkg);
+      c.getSharedPreferences("policy",0).edit().putStringSet("suspended_by_atlaskid",new HashSet<>(controlled)).commit();
+     }
     }
    }
    JSONObject result=DeviceControl.result(failed.isEmpty()?"SUCCESS":"ERROR",failed.isEmpty()?"Uygulama politikası uygulandı.":"Askıya alınamayan paketler: "+failed);

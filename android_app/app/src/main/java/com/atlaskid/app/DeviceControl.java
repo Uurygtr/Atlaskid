@@ -62,7 +62,7 @@ public final class DeviceControl {
    if(!r.activityInfo.packageName.equals(c.getPackageName())&&(r.activityInfo.applicationInfo.flags&(android.content.pm.ApplicationInfo.FLAG_SYSTEM|android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0)return new ComponentName(r.activityInfo.packageName,r.activityInfo.name);
   return null;
  }
- public static void present(Activity a){
+ public static synchronized void present(Activity a){
   String state=SessionGate.state(a);if(!managed(a)||maintenance(a)||state.equals(presentedState))return;
   try{
    if("CHILD_ACTIVE".equals(state)){
@@ -75,16 +75,22 @@ public final class DeviceControl {
    presentedState=state;
   }catch(Exception e){error(a,e);SessionGate.event(a,ChildStateMachine.Event.FAILURE);}
  }
- public static JSONObject enter(Activity a){
+ public static synchronized JSONObject enter(Activity a){
   if(!owner(a))return result("DEVICE_OWNER_REQUIRED","Cihaz Device Owner olarak kurulmalı; ekran sabitleme kiosk yerine kullanılmaz.");
   if("CHILD_ACTIVE".equals(SessionGate.state(a)))return result("PERMISSION_REQUIRED","Yönetilen modu etkinleştirmeden önce oturumu durdurun.");
   if(a.getSystemService(KeyguardManager.class).isKeyguardLocked())return result("PERMISSION_REQUIRED","Önce Android ekran kilidini açın.");
-  try{policies(a);a.startLockTask();if(!locked(a))return result("ERROR","Android kilitli görev durumunu henüz doğrulamadı.");
+  try{policies(a);a.startLockTask();if(!locked(a))throw new IllegalStateException("Android kilitli görev durumunu henüz doğrulamadı.");
    a.getSharedPreferences("control",0).edit().putBoolean("enabled",true).remove("error").commit();return result("SUCCESS","AtlasKid dışına çıkış kısıtlandı.");
-  }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
+  }catch(Exception e){
+   // A failed entry may already have applied some restrictions. Stop automatic
+   // reapplication and make a best-effort rollback before returning the error.
+   a.getSharedPreferences("control",0).edit().putBoolean("enabled",false).commit();
+   try{releasePolicies(a);}catch(Exception cleanup){e.addSuppressed(cleanup);}
+   error(a,e);return result("ERROR",e.toString());
+  }
  }
  public static void reconcile(Activity a){presentedState="";if(managed(a)&&!maintenance(a))present(a);}
- public static void enforce(Context c){
+ public static synchronized void enforce(Context c){
   if(!managed(c)||maintenance(c))return;
   String state=SessionGate.state(c);
   try{
@@ -102,7 +108,7 @@ public final class DeviceControl {
    }
   }catch(Exception e){error(c,e);SessionGate.event(c,ChildStateMachine.Event.FAILURE);}
  }
- public static JSONObject restrict(Context c){
+ public static synchronized JSONObject restrict(Context c){
   SessionGate.pause(c);
   c.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).commit();
   if(!owner(c))return result("DEVICE_OWNER_REQUIRED","Sayaç durdu; Android gezinmesini engellemek için Device Owner gerekli.");
@@ -122,20 +128,43 @@ public final class DeviceControl {
    return result("UNSUPPORTED","Desteklenmeyen cihaz işlemi.");
   }catch(SecurityException e){return result("PERMISSION_REQUIRED",e.toString());}catch(Exception e){error(c,e);return result("ERROR",e.toString());}
  }
+ /** Remove AtlasKid's own restrictions without removing device ownership. */
+ private static void releasePolicies(Activity a){
+  DevicePolicyManager d=dpm(a);ComponentName admin=admin(a);List<String> failures=new ArrayList<>();
+  java.util.function.BiConsumer<String,Runnable> attempt=(name,action)->{try{action.run();}catch(Exception e){failures.add(name+": "+e.getClass().getSimpleName());}};
+  if(locked(a))attempt.accept("stopLockTask",()->a.stopLockTask());
+  if(owner(a)){
+   attempt.accept("statusBar",()->d.setStatusBarDisabled(admin,false));
+   for(String restriction:new String[]{UserManager.DISALLOW_SAFE_BOOT,UserManager.DISALLOW_FACTORY_RESET,UserManager.DISALLOW_ADD_USER,UserManager.DISALLOW_APPS_CONTROL,UserManager.DISALLOW_CREATE_WINDOWS,UserManager.DISALLOW_CONFIG_DATE_TIME,UserManager.DISALLOW_CONFIG_VPN,UserManager.DISALLOW_MODIFY_ACCOUNTS,UserManager.DISALLOW_INSTALL_APPS})
+    attempt.accept(restriction,()->d.clearUserRestriction(admin,restriction));
+   attempt.accept("uninstall",()->d.setUninstallBlocked(admin,a.getPackageName(),false));
+   attempt.accept("home",()->d.clearPackagePersistentPreferredActivities(admin,a.getPackageName()));
+   attempt.accept("lockTaskPackages",()->d.setLockTaskPackages(admin,new String[0]));
+   if(Build.VERSION.SDK_INT>=28)attempt.accept("lockTaskFeatures",()->d.setLockTaskFeatures(admin,DevicePolicyManager.LOCK_TASK_FEATURE_NONE));
+   Set<String> suspended=a.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet());
+   if(!suspended.isEmpty())attempt.accept("suspendedPackages",()->{
+    String[] rejected=d.setPackagesSuspended(admin,suspended.toArray(new String[0]),false);
+    a.getSharedPreferences("policy",0).edit().putStringSet("suspended_by_atlaskid",new HashSet<>(Arrays.asList(rejected))).commit();
+    if(rejected.length>0)throw new IllegalStateException("Some packages remain suspended");
+   });
+  }
+  if(!failures.isEmpty())throw new IllegalStateException("Kurtarma tamamlanamadı: "+String.join(", ",failures));
+ }
  /** Called only after ParentAuth verifies a password; authority is in-memory and expires. */
- public static JSONObject beginMaintenance(Activity a){
+ public static synchronized JSONObject beginMaintenance(Activity a){
   try{appliedPolicy="";SessionGate.pause(a);a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",SystemClock.elapsedRealtime()+300000).commit();
-   if(locked(a))a.stopLockTask();if(owner(a)){
-    dpm(a).setStatusBarDisabled(admin(a),false);dpm(a).clearUserRestriction(admin(a),UserManager.DISALLOW_INSTALL_APPS);dpm(a).clearUserRestriction(admin(a),UserManager.DISALLOW_CONFIG_VPN);
-    Set<String> suspended=a.getSharedPreferences("policy",0).getStringSet("suspended_by_atlaskid",Collections.emptySet());
-    if(!suspended.isEmpty()){
-     String[] rejected=dpm(a).setPackagesSuspended(admin(a),suspended.toArray(new String[0]),false);
-     a.getSharedPreferences("policy",0).edit().putStringSet("suspended_by_atlaskid",new HashSet<>(Arrays.asList(rejected))).commit();
-     if(rejected.length>0)throw new IllegalStateException("Bakım için açılamayan uygulamalar: "+Arrays.toString(rejected));
-    }
-    ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-   }
+   synchronized(PolicyRuntime.class){releasePolicies(a);}
+   ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
    return result("SUCCESS","Ebeveyn bakım modu 5 dakika açık; yeniden başlatmada iptal edilir.");
+  }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
+ }
+ /** Called only from the password-verified parent settings screen. */
+ public static synchronized JSONObject disableManaged(Activity a){
+  try{
+   a.getSharedPreferences("control",0).edit().putBoolean("enabled",false).commit();
+   a.getSharedPreferences("child_session",0).edit().putLong("maintenance_until",0).commit();
+   SessionGate.pause(a);appliedPolicy="";synchronized(PolicyRuntime.class){releasePolicies(a);}
+   return result("SUCCESS","Yönetilen mod kapatıldı; Device Owner korunuyor.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
  }
  public static JSONObject launch(Activity a,String pkg){
