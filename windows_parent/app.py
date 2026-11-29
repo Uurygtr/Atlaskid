@@ -290,6 +290,60 @@ class Api:
         except (OSError, KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
+    def call_start(self, suffix, media):
+        try:
+            with self.bridge.lock:
+                device=self._device(suffix);state=self.bridge.devices[device]
+                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet çevrimdışı.')
+                return {'ok':True,'call':self.bridge.calls.create(device,'local-window',media)}
+        except (KeyError,ValueError,PermissionError) as error:return {'ok':False,'message':str(error)}
+
+    def location_request(self, suffix):
+        try:
+            with self.bridge.lock:
+                device=self._device(suffix);state=self.bridge.devices[device]
+                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet çevrimdışı.')
+                return {'ok':True,'request':self.bridge.locations.request(device)}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
+    def location_status(self, suffix):
+        try:
+            with self.bridge.lock:return {'ok':True,**self.bridge.locations.status(self._device(suffix))}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
+    def location_delete(self, suffix):
+        try:
+            with self.bridge.lock:return {'ok':True,**self.bridge.locations.delete(self._device(suffix))}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
+    def location_map(self, suffix):
+        try:
+            with self.bridge.lock:fix=self.bridge.locations.status(self._device(suffix))['location']
+            if not fix:raise ValueError('Gösterilecek konum yok.')
+            import webbrowser
+            lat,lon=fix['latitude'],fix['longitude']
+            if not webbrowser.open(f'https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}'):
+                raise ValueError('Harita açılamadı.')
+            return {'ok':True}
+        except (KeyError,ValueError) as error:return {'ok':False,'message':str(error)}
+
+    def call_status(self, suffix, call_id, after):
+        try:
+            with self.bridge.lock:return {'ok':True,'call':self.bridge.calls.status(call_id,self._device(suffix),'local-window',after)}
+        except (KeyError,ValueError,PermissionError) as error:return {'ok':False,'message':str(error)}
+
+    def call_signal(self, suffix, call_id, kind, payload):
+        try:
+            with self.bridge.lock:self.bridge.calls.signal(call_id,self._device(suffix),'local-window',kind,payload)
+            return {'ok':True}
+        except (KeyError,ValueError,PermissionError) as error:return {'ok':False,'message':str(error)}
+
+    def call_end(self, suffix, call_id):
+        try:
+            with self.bridge.lock:self.bridge.calls.end(call_id,self._device(suffix),'local-window')
+            return {'ok':True}
+        except (KeyError,ValueError,PermissionError) as error:return {'ok':False,'message':str(error)}
+
     def device_command(self, suffix, action):
         if action not in ('open_device','screen_lock','reboot','open_child_app','cut_internet','restore_internet','limit_apps','parent_request'):
             return {'ok':False,'message':'Bu işlem desteklenmiyor.'}

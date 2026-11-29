@@ -3,6 +3,8 @@ from parent_console.approval_safety import approval_block_reasons
 from parent_console.device_status import validate_device_status
 from parent_console.paths import application_root
 from parent_console.parent_api import ParentCredentials
+from parent_console.call_registry import CallRegistry
+from parent_console.location_registry import LocationRegistry
 from parent_console.certificates import ensure_certificate
 from parent_console.tablet_data import validate_telemetry, validate_education
 import hashlib
@@ -33,6 +35,8 @@ class Bridge:
         if os.environ.get("ATLASKID_TEST_MODE") == "1" and folder.resolve() == DATA.resolve():
             raise RuntimeError("Production store forbidden in test mode")
         self._parents = None
+        self.calls = CallRegistry()
+        self.locations = LocationRegistry()
         self._recovery = None
         self._recovery_last_issue = {}
         self._rewards = None
@@ -232,6 +236,9 @@ class Bridge:
                 snapshot.update(bootId=device['boot_id'],issuedAt=int(time.time()*1000))
                 signed=sign_command(snapshot,token)
                 reply.update(policy_payload=signed['command_payload'],policy_mac=signed['command_mac'],event_ack=[e['id'] for e in body.get('events',[])])
+            if protocol==3:
+                reply['incoming_call']=self.calls.incoming(device_id)
+                reply['incoming_location']=self.locations.incoming(device_id)
             return reply
 
     def require_safe_approval(self, device):
@@ -303,6 +310,20 @@ class Bridge:
             if route=='/parent/revoke':self.parents.revoke(parent);return {'status':'revoked'}
             device=body.get('deviceId')
             if not isinstance(device,str) or device not in self.devices:raise ValueError('Unknown device')
+            if route=='/parent/location/request':
+                state=self.devices[device]
+                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet offline')
+                return {'request':self.locations.request(device)}
+            if route=='/parent/location/status':return self.locations.status(device)
+            if route=='/parent/location/retention':return self.locations.set_retention(device,body.get('seconds'))
+            if route=='/parent/location/delete':return self.locations.delete(device)
+            if route=='/parent/call/start':
+                state=self.devices[device]
+                if state.get('protocol')!=3 or not 0<=time.time()-state.get('last_seen',0)<=20:raise ValueError('Tablet offline')
+                return {'call':self.calls.create(device,parent,body.get('media'))}
+            if route=='/parent/call/status':return {'call':self.calls.status(body.get('callId'),device,parent,body.get('after',0))}
+            if route=='/parent/call/signal':return self.calls.signal(body.get('callId'),device,parent,body.get('kind'),body.get('payload'))
+            if route=='/parent/call/end':return {'call':self.calls.end(body.get('callId'),device,parent)}
             if route=='/parent/decision':
                 if type(body.get('approve')) is not bool:raise ValueError('Decision required')
                 self.decide(device,body['approve']);return {'status':'queued'}
@@ -387,6 +408,33 @@ class Bridge:
         return {**extra,'id':key,'nonce':extra.get('nonce') or secrets.token_hex(16),'requestId':extra.get('requestId') or key,'profileId':extra.get('profileId') or device.get('profile_id',''),'action':action,'deviceId':device_id,'bootId':device['boot_id'],
                 'sequence':device['sequence'],'issuedAt':now,'expiresAt':now+60000}
 
+    def child_location_api(self,token,route,body):
+        with self.lock:
+            if not isinstance(token,str) or len(token)>256:raise PermissionError('Pairing required')
+            digest=hashlib.sha256(token.encode()).hexdigest()
+            device=next((key for key,d in self.devices.items() if secrets.compare_digest(d['hash'],digest)),None)
+            if device is None:raise PermissionError('Pairing required')
+            if self.devices[device].get('protocol')!=3 or self.devices[device].get('boot_id')!=body.get('bootId'):raise ValueError('Boot handshake required')
+            if route=='/child/location/incoming':return {'request':self.locations.incoming(device)}
+            if route=='/child/location/decide':return self.locations.decide(device,body.get('requestId'),body.get('accept'))
+            if route=='/child/location/submit':return self.locations.submit(device,body.get('requestId'),body.get('fix'))
+            if route=='/child/location/fail':return self.locations.fail(device,body.get('requestId'),body.get('reason'))
+            raise ValueError('Unknown location route')
+
+    def child_call_api(self,token,route,body):
+        with self.lock:
+            if not isinstance(token,str) or len(token)>256:raise PermissionError('Pairing required')
+            digest=hashlib.sha256(token.encode()).hexdigest()
+            device=next((key for key,d in self.devices.items() if secrets.compare_digest(d['hash'],digest)),None)
+            if device is None:raise PermissionError('Pairing required')
+            if self.devices[device].get('protocol')!=3 or self.devices[device].get('boot_id')!=body.get('bootId'):raise ValueError('Boot handshake required')
+            if route=='/child/call/incoming':return {'call':self.calls.incoming(device)}
+            if route=='/child/call/decide':return {'call':self.calls.decide(body.get('callId'),device,body.get('accept'))}
+            if route=='/child/call/status':return {'call':self.calls.status(body.get('callId'),device,None,body.get('after',0))}
+            if route=='/child/call/signal':return self.calls.signal(body.get('callId'),device,None,body.get('kind'),body.get('payload'))
+            if route=='/child/call/end':return {'call':self.calls.end(body.get('callId'),device)}
+            raise ValueError('Unknown child call route')
+
     def task_api(self,token,route,body):
         with self.lock:
             digest=hashlib.sha256(token.encode()).hexdigest()
@@ -437,6 +485,10 @@ def handler_for(bridge):
                     raise ValueError('JSON object required.')
                 if self.path == '/tablet/parent-recovery':
                     reply=bridge.issue_parent_recovery(self.headers.get('Authorization','').removeprefix('Bearer '))
+                elif self.path.startswith('/child/location/'):
+                    reply=bridge.child_location_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
+                elif self.path.startswith('/child/call/'):
+                    reply=bridge.child_call_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
                 elif self.path.startswith('/parent/'):
                     reply=bridge.parent_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
                 elif self.path == '/pair':

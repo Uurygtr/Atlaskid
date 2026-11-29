@@ -46,6 +46,18 @@ public final class LanClient {
   Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,store.getKey("atlaskid-pair",null),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),2)));
   return new String(cipher.doFinal(Base64.decode(p.getString("token",""),2)),StandardCharsets.UTF_8);
  }
+ public static JSONObject call(Context c,String route,JSONObject body)throws Exception{
+  if(!java.util.Arrays.asList("/child/call/incoming","/child/call/decide","/child/call/status","/child/call/signal","/child/call/end").contains(route))throw new SecurityException("Invalid call route");
+  SharedPreferences pair=c.getSharedPreferences("pair",0),session=c.getSharedPreferences("child_session",0);
+  body.put("bootId",session.getString("boot_id",""));
+  return post(pair.getString("server",""),pair.getString("pin",""),route,token(c),body);
+ }
+ public static JSONObject location(Context c,String route,JSONObject body)throws Exception{
+  if(!java.util.Arrays.asList("/child/location/incoming","/child/location/decide","/child/location/submit","/child/location/fail").contains(route))throw new SecurityException("Invalid location route");
+  SharedPreferences pair=c.getSharedPreferences("pair",0),session=c.getSharedPreferences("child_session",0);
+  body.put("bootId",session.getString("boot_id",""));
+  return post(pair.getString("server",""),pair.getString("pin",""),route,token(c),body);
+ }
  public static JSONObject requestParentRecovery(Context c)throws Exception{
   SharedPreferences p=c.getSharedPreferences("pair",0);
   if(!p.contains("pin"))throw new IllegalStateException("Önce PC ile tablet eşleştirilmeli.");
@@ -70,6 +82,8 @@ public final class LanClient {
   try{reply=post(pair.getString("server",""),pin,"/sync",token(c),body);}
   catch(Exception first){String address=discoverServer(pin);if(address==null)throw first;reply=post(address,pin,"/sync",token(c),body);pair.edit().putString("server",address).commit();}
   SessionGate.connected(c);
+  CallNotifier.update(c,reply.optJSONObject("incoming_call"));
+  LocationNotifier.update(c,reply.optJSONObject("incoming_location"));
   if(reply.has("policy_payload")){
    String policy=reply.getString("policy_payload");
    if(!CommandVerifier.authentic(policy,reply.optString("policy_mac"),token(c)))throw new SecurityException("Policy signature invalid");

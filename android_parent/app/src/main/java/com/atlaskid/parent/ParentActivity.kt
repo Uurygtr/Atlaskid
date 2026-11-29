@@ -1,6 +1,8 @@
 package com.atlaskid.parent
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
@@ -61,6 +63,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
  var mathSkills by remember(device){mutableStateOf(setOf("addition"))}
  var difficulty by remember(device){mutableStateOf("1")};var questionCount by remember(device){mutableStateOf("5")};var minimumCorrect by remember(device){mutableStateOf("4")}
  var analysis by remember(device){mutableStateOf<JSONObject?>(null)}
+ var location by remember(device){mutableStateOf<JSONObject?>(null)};var mapConfirm by remember{mutableStateOf(false)}
  var manualPairing by remember{mutableStateOf(false)}
  var timeline by remember(device){mutableStateOf<JSONArray?>(null)}
  fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
@@ -83,6 +86,7 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
   if(device.isEmpty()||sorted.none{it.optString("id")==device})device=sorted.firstOrNull()?.optString("id").orEmpty()
  }
  LaunchedEffect(paired){while(paired){try{refresh()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")};delay(10000)}}
+ LaunchedEffect(paired,device,page){while(paired&&device.isNotEmpty()&&page==Page.HOME){try{location=withContext(Dispatchers.IO){client.request("/parent/location/status",JSONObject().put("deviceId",device))}}catch(_:Exception){location=null};delay(5000)}}
  val selected=(0 until devices.length()).map{devices.getJSONObject(it)}.firstOrNull{it.optString("id")==device}
  val selectedSeen=selected?.optDouble("last_seen",0.0)?:0.0
  val selectedOnline=selectedSeen>0&&System.currentTimeMillis()/1000.0-selectedSeen in 0.0..20.0
@@ -141,8 +145,23 @@ private enum class Page { HOME, TIME, LEARN, ANALYTICS, SETTINGS }
     Text(tr("Ağ: ","Network: ")+network,style=MaterialTheme.typography.bodyMedium)
     val received=selected.optDouble("device_status_received_at",0.0)
     Text(if(received>0)tr("Ölçüm: ","Reported: ")+java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date((received*1000).toLong())) else tr("Ölçüm zamanı yok","Report time unavailable"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(tr("Konum ve aile içi sesli/görüntülü görüşme bu sürümde kullanılamıyor.","Location and family audio/video calls are unavailable in this build."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
+   if(device.isNotEmpty())Panel {
+    Section(tr("Konum paylaşımı","Location sharing"),tr("Her ölçüm tablette ayrıca kabul edilir; sürekli takip yapılmaz. Konum yalnızca bellekte tutulur ve sunucu kapanınca silinir.","Each measurement requires acceptance on the tablet; there is no continuous tracking. Location is held only in memory and deleted when the server stops."))
+    Text(tr("En fazla saklama: ","Maximum retention: ")+((location?.optInt("retentionSeconds",3600)?:3600)/60)+tr(" dk"," min"),style=MaterialTheme.typography.bodySmall)
+    val fix=location?.optJSONObject("location")
+    Text(if(location?.optString("request") in listOf("pending","accepted"))tr("Tablet yanıtı bekleniyor.","Waiting for the tablet.") else if(fix==null)tr("Paylaşılmış konum yok.","No shared location.") else if(location?.optString("status")=="current")tr("Güncel ölçüm","Current measurement") else tr("Son bilinen; güncel olmayabilir.","Last known; may be outdated."))
+    if(fix!=null){
+     Text("${fix.optDouble("latitude")}, ${fix.optDouble("longitude")} · ±${fix.optDouble("accuracy").toInt()} m")
+     Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(fix.optLong("timestamp")))+" · "+if(fix.optString("permission")=="fine")tr("Hassas izin","Precise permission") else tr("Yaklaşık izin","Approximate permission"),style=MaterialTheme.typography.bodySmall)
+     OutlinedButton(onClick={mapConfirm=true},modifier=Modifier.fillMaxWidth()){Text(tr("Haritada aç","Open map"))}
+    }
+    Button(enabled=!busy&&selectedOnline&&location?.optString("request") !in listOf("pending","accepted"),onClick={launch{withContext(Dispatchers.IO){client.request("/parent/location/request",JSONObject().put("deviceId",device))};location=withContext(Dispatchers.IO){client.request("/parent/location/status",JSONObject().put("deviceId",device))}}},modifier=Modifier.fillMaxWidth()){Text(tr("Konum iste","Request location"))}
+    OutlinedButton(enabled=!busy&&(fix!=null||location?.optString("request") in listOf("pending","accepted")),onClick={launch{location=withContext(Dispatchers.IO){client.request("/parent/location/delete",JSONObject().put("deviceId",device))}}},modifier=Modifier.fillMaxWidth()){Text(tr("Konumu sil / isteği iptal et","Delete location / cancel request"))}
+    location?.optString("outcome")?.takeIf{it.isNotEmpty()&&it!="null"&&it!="received"}?.let{Text(tr("Son sonuç: ","Last result: ")+it)}
+    if(mapConfirm&&fix!=null)AlertDialog(onDismissRequest={mapConfirm=false},title={Text(tr("Haritada aç","Open map"))},text={Text(tr("Konum, açacağınız harita uygulamasıyla paylaşılır.","The location will be shared with the map application you open."))},confirmButton={TextButton(onClick={mapConfirm=false;try{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("geo:${fix.optDouble("latitude")},${fix.optDouble("longitude")}?q=${fix.optDouble("latitude")},${fix.optDouble("longitude")}")))}catch(_:Exception){message=tr("Harita uygulaması bulunamadı.","No map application found.")}}){Text(tr("Devam","Continue"))}},dismissButton={TextButton(onClick={mapConfirm=false}){Text(tr("Vazgeç","Cancel"))}})
+   }
+   if(device.isNotEmpty())OutlinedButton(enabled=selectedOnline,onClick={context.startActivity(Intent(context,FamilyParentCallActivity::class.java).putExtra("deviceId",device))},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Aile görüşmesi","Family call"))}
    if(device.isNotEmpty())FilledTonalButton(onClick={page=Page.TIME},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Oturumu yönet","Manage session"))}
   }
   Page.TIME->{

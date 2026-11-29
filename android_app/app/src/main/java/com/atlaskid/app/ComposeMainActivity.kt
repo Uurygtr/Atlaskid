@@ -146,6 +146,8 @@ fun ChildHomeScreen() {
     var setupDone by remember { mutableStateOf(prefs.getBoolean("setup_complete", existingParentSetup)) }
     var educationPreview by remember { mutableStateOf(false) }
     var academyOpen by rememberSaveable { mutableStateOf(false) }
+    var incomingCall by remember { mutableStateOf(false) }
+    var incomingLocation by remember { mutableStateOf(false) }
     val expired = remainingMs <= 0L
     androidx.activity.compose.BackHandler(enabled = DeviceControl.managed(context) && !DeviceControl.maintenance(context) && !approved) { }
     LaunchedEffect(context) {
@@ -159,6 +161,8 @@ fun ChildHomeScreen() {
 
     LaunchedEffect(Unit) {
         while (true) {
+            incomingCall = context.getSharedPreferences("family_call", 0).getString("incoming_id", "")?.isNotEmpty() == true
+            incomingLocation = context.getSharedPreferences("family_location", 0).getString("incoming_id", "")?.isNotEmpty() == true
             educationPreview = prefs.getBoolean("education_preview", false)
             val latest = prefs.getLong("remaining_ms", remainingMs)
             val latestApproved = prefs.getBoolean("parent_approved", false)
@@ -198,6 +202,14 @@ fun ChildHomeScreen() {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
+            if (incomingLocation) {
+                Button(onClick = { context.startActivity(Intent(context, FamilyLocationActivity::class.java)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("Konum paylaşma isteğini gör") }
+            }
+            if (incomingCall) {
+                Button(onClick = { context.startActivity(Intent(context, FamilyCallActivity::class.java)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text("Gelen aile görüşmesi isteğini gör")
+                }
+            }
             if (approved || expired) MascotHeader() else WaitingHeader()
             when {
                 expired || educationPreview || academyOpen -> EducationMode(educationPreview, fromWaiting=academyOpen) {

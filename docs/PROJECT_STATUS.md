@@ -204,3 +204,9 @@ Owner-approved reference images are in design/approved. See design/ASSET_ORIGINS
 ## Windows Parent visual integration
 
 The illustrated WebView dashboard now uses the existing secure bridge and supports explicitly requested approval, rejection, setting time and adding 15 minutes. It blocks approval while managed recovery has not been verified. Other management screens retain the existing panel through an on-demand transition; the full approved design remains incomplete. Targeted tests use an isolated bridge; no real-device control was executed by these tests. Do not claim the full physical lifecycle or visual acceptance.
+## 2026-11-29 — Safety Center development candidate (incomplete)
+
+- Implemented explicit-consent call signaling and WebRTC clients, one-shot child-consented location collection, and parent interfaces. Camera and microphone do not start on an incoming request. Coordinates are held in memory only; external map opening is separately disclosed. Server and peers require the existing paired-device and pinned HTTPS path; media uses WebRTC encryption.
+- 171 Python tests plus five subtests passed. Java 21 Child and Android Parent debug builds passed; isolated Android Child WebView secure-context smoke passed and an isolated two-browser test transported fake audio and video. No physical audio/video or location result is claimed.
+- Child 0.5.15-dev.1 (21) was installed over the existing Samsung installation during parent maintenance. Device Owner and ADB survived; installation-specific offline and reboot recovery evidence must be re-established. Android Parent 0.1.3-dev.1 (5) was installed over its existing emulator data.
+- The parent-defined total daily recreational limit is not safely enforced across all grants and offline sessions. Windows native media permissions, Android Parent runtime call, physical device call/location, map provider behavior, and full product acceptance remain unverified. 0.6.0-alpha remains unaccepted.

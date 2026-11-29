@@ -5,4 +5,5 @@
     <instrumentation android:name="com.atlaskid.app.KioskEntrySmokeTest" android:targetPackage="com.atlaskid.app" />
     <instrumentation android:name="com.atlaskid.app.ExpiryFixtureTest" android:targetPackage="${applicationId}" />
     <instrumentation android:name="com.atlaskid.app.EventOutboxSmokeTest" android:targetPackage="com.atlaskid.app" />
+    <instrumentation android:name="com.atlaskid.app.CallWebViewSmokeTest" android:targetPackage="com.atlaskid.app" />
 </manifest>

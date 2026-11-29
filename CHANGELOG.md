@@ -163,3 +163,10 @@
 
 ### Security
 - Document the recovery gate before restrictive managed-device tests.
+## 2026-11-29 — Safety Center development candidate (not accepted)
+
+- Add parent-initiated, tablet-accepted WebRTC call signaling scoped to paired devices and authenticated parents; the tablet and Android Parent call screens request operating-system media permission only after explicit tablet acceptance. Calls are foreground-only and are not recorded. Windows provides microphone and optional camera controls. The local network path has no TURN relay.
+- Add one-shot, foreground-only child-consented location requests. Measurements include accuracy, timestamp, precision permission, and current/last-known source. Results stay in server memory and expire; deleting also cancels an in-flight request. Opening a map requires a separate disclosure because coordinates leave AtlasKid for the chosen external map provider.
+- Isolated tests covered signaling authorization, explicit acceptance, per-device scope, deletion, expiration, and actual WebRTC audio/video transport between test browser instances with simulated media. An isolated Android emulator verified the Child WebView secure media APIs without activating sensors. These do not establish real hardware call or location success. Android debug builds and 171 Python tests plus five subtests passed.
+- The Child development APK was installed in place on the physical SM-X230 during authorized maintenance; signing matched and Device Owner and ADB remained available. New installation recovery verification is pending. Android Parent 0.1.3-dev.1 was updated on the existing emulator without clearing data.
+- Total daily recreational limit enforcement across grants and offline sessions remains incomplete. No real-device call or location test, final product delivery, or acceptance of 0.6.0-alpha is claimed.
