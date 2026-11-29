@@ -211,5 +211,65 @@
       "iOS compilation requires macOS/Xcode",
       "Development recovery evidence relies on a dedicated fixture and is not final production provisioning"
     ]
+  },
+  "post_integration_5b07177": {
+    "product_target": "0.6.0-alpha",
+    "status": "not_accepted",
+    "created_utc": "2026-11-29T10:29:56.264825+00:00",
+    "source_commit": "5b071776bf69239ad8def9af6b6ba62e872e2011",
+    "api_protocol": 3,
+    "components": {
+      "windows_parent": {
+        "version": "0.1.0-design.1",
+        "build": "unsigned onedir preview; not started"
+      },
+      "android_child": {
+        "version": "0.5.14-design.1",
+        "versionCode": 20,
+        "build": "debug testOnly",
+        "physical_installed": false
+      },
+      "android_parent": {
+        "version": "0.1.1-design.1",
+        "versionCode": 2,
+        "build": "debug",
+        "emulator_installed": true
+      },
+      "ios_parent": {
+        "build": "source only; no Xcode build or runtime test"
+      }
+    },
+    "artifacts": {
+      "AtlasKid-Windows-Parent.zip": {
+        "filename": "AtlasKid-Windows-Parent.zip",
+        "sha256": "5001ff495acd1f0071edbcd895e57a74c2966b7293f419e1c973d98668d13446"
+      },
+      "AtlasKid-Child-debug.apk": {
+        "filename": "AtlasKid-Child-debug.apk",
+        "sha256": "b4133138ac85eaadd52d6ab141c2f69b1e9c1fb44f5a75302c237f727a0c6b0d"
+      },
+      "AtlasKid-Android-Parent-debug.apk": {
+        "filename": "AtlasKid-Android-Parent-debug.apk",
+        "sha256": "6ebc2db768dd478b39409fd2d194f778465ac9cf66ac8c46eb147ea3f63aae4f"
+      }
+    },
+    "tests": {
+      "python": "138 passed; full run completed with packaging environment",
+      "child_jvm": "17 passed",
+      "child_emulator": "PASS: legacy migration, pagination, deduplication, acknowledged deletion, lifecycle and maintenance expiry in isolated preferences",
+      "android_builds": "Child and Parent debug builds succeeded using Java 21",
+      "frontend": "Vite build passed",
+      "physical_lifecycle": "owner reports completed before this build; matching session start and expiry event evidence not located",
+      "new_physical_install": "not performed",
+      "ios": "not compiled"
+    },
+    "limitations": [
+      "New Child build not installed on physical tablet; installation resets install-scoped recovery evidence.",
+      "The new Windows package has not been started against the real family; the earlier running panel does not expose the new mobile analytics endpoint.",
+      "State changes and event outbox insertion are separate operations; a crash between them can lose an event.",
+      "No complete visual acceptance, full academy, analytics or safety center delivery is claimed.",
+      "Earlier Android lock-task authorization error remains unexplained.",
+      "iOS source has not been built or run in Xcode."
+    ]
   }
 }
