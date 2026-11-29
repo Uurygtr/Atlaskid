@@ -195,8 +195,12 @@ public final class DeviceControl {
    RecoveryEvidence.maintenanceStarted(a);
    synchronized(PolicyRuntime.class){releasePolicies(a);}
    if(!recorded || !control.edit().remove("entry_in_progress").remove("error").commit())throw new IllegalStateException("Kurtarma durumu kaydedilemedi.");
-   if(lockedBefore&&noNetwork&&fixtureWasSuspended&&recoveryCleared(a)&&!dpm(a).isPackageSuspended(admin(a),fixture))RecoveryEvidence.offlineFixtureRecovery(a);
-   ComponentName home=launcher(a);if(home!=null)a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+   boolean verifiedRecovery=lockedBefore&&noNetwork&&fixtureWasSuspended&&recoveryCleared(a)&&!dpm(a).isPackageSuspended(admin(a),fixture);
+   ComponentName home=launcher(a);
+   if(home!=null){
+    a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    if(verifiedRecovery)RecoveryEvidence.offlineFixtureRecovery(a);
+   }
    return result("SUCCESS","Ebeveyn bakım modu "+minutes+" dakika açık; yeniden başlatmada korunur.");
   }catch(Exception e){error(a,e);return result("ERROR",e.toString());}
  }
