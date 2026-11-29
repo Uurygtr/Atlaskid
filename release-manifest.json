@@ -474,5 +474,45 @@
       "no store publication or alpha acceptance",
       "adversarial wall-clock changes across repeated offline reboots lack independently trusted time verification; do not claim tamper-proof quota"
     ]
+  },
+  "visible_family_call_b89ccda": {
+    "status": "not_accepted",
+    "source_commit": "b89ccda",
+    "feature_commits": [
+      "0b74b6a",
+      "b89ccda"
+    ],
+    "windows": {
+      "artifact": "AtlasKid-Windows-b89ccda.zip",
+      "sha256": "3a07ddb5d93ef9365ba91b33844c3fa6d4e3e7c49bae7d41b6124fde605fd5ad",
+      "running": "updated package launched at existing permitted executable path using existing family data"
+    },
+    "android_child": {
+      "version": "0.5.15-dev.1",
+      "versionCode": 21,
+      "sha256": "d1415710d841082c4122d6f7d827fa5b9c45e39284c16cc796538b9ac6d3a6ed",
+      "installed": "in place on SM-X230; Device Owner and ADB preserved",
+      "recovery": "installation-specific maintenance reboot and offline Lock Task plus isolated fixture recovery verified; fixture rule disabled"
+    },
+    "android_parent": {
+      "version": "0.1.3-dev.1",
+      "versionCode": 5,
+      "sha256": "1f09bc5c1f4a52332758d7dd0fdcdb3b731f9a3adbfd171e31ec94d39e0e71ac",
+      "installed": "in place on existing emulator"
+    },
+    "tests": [
+      "Python regression suite passed",
+      "Child Java 21 debug build and 28 JVM tests passed",
+      "Android Parent debug and Windows frontend builds passed",
+      "isolated browser WebRTC transmitted simulated audio and video RTP",
+      "Android emulator test restored the previous Settings task after an approved-session call screen"
+    ],
+    "limitations": [
+      "Real physical direct call and return to the preceding app remain unverified",
+      "Direct call is opt-in, visible, subject to Android background launch restrictions and requires granted operating-system permissions",
+      "Current tablet daily budget reported zero; centralized approval guard remains active",
+      "Daily accounting cannot claim tamper-proof time across repeated offline reboots without trusted time",
+      "0.6.0-alpha not accepted"
+    ]
   }
 }
