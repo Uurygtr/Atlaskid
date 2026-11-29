@@ -6,8 +6,21 @@ import Combine
     @Published var address=UserDefaults.standard.string(forKey:"parentAddress") ?? ""
     @Published var fingerprint=UserDefaults.standard.string(forKey:"parentFingerprint") ?? ""
     @Published var code=""; @Published var minutes="30"
+    @Published var pairingDetails=""
     @Published var taskTitle=""; @Published var taskMinutes="10"; @Published var taskLimit="1"; @Published var tasks:[ParentLearningTask]=[]
     var paired:Bool { ParentKeychain.load() != nil && UserDefaults.standard.double(forKey:"parentExpires") > Date().timeIntervalSince1970 }
+    func usePairingDetails() {
+        struct PairingDetails:Decodable { let v:Int; let kind:String; let url:String; let pin:String; let code:String }
+        do {
+            guard pairingDetails.utf8.count <= 4096, let data=pairingDetails.data(using:.utf8) else { throw ParentAPIError(errorDescription:"Eşleştirme bilgisi geçersiz.") }
+            let item=try JSONDecoder().decode(PairingDetails.self,from:data)
+            guard item.v==1, item.kind=="atlaskid-parent", item.code.count==8,
+                  item.code.allSatisfy({ $0.isASCII && ($0.isNumber || ("A"..."F").contains(String($0))) }) else { throw ParentAPIError(errorDescription:"Eşleştirme bilgisi geçersiz.") }
+            _ = try ParentAPI(address:item.url,fingerprint:item.pin)
+            address=item.url;fingerprint=item.pin;code=item.code;pairingDetails=""
+            message="Bilgiler okundu; güvenli bağlantıyı doğrulayın."
+        } catch { message="Eşleştirme bilgisi geçersiz." }
+    }
     func pair() async {
         busy=true;defer{busy=false};do{let api=try ParentAPI(address:address,fingerprint:fingerprint);let reply=try await api.send("parent/pair",body:["code":code.uppercased()],as:PairReply.self);try ParentKeychain.save(reply.token);UserDefaults.standard.set(address,forKey:"parentAddress");UserDefaults.standard.set(fingerprint,forKey:"parentFingerprint");UserDefaults.standard.set(reply.expiresAt,forKey:"parentExpires");code="";await refresh()}catch{message=error.localizedDescription}
     }

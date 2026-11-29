@@ -39,6 +39,7 @@ android_app/app/src/main/res/font/comic_sans*.ttf
 
 # Local test artifacts
 work/
+/releases/
 
 # Private local family settings
 data/

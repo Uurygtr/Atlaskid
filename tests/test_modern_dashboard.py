@@ -134,3 +134,48 @@ def test_modern_commands_respect_explicit_tablet_selection(tmp_path):
     assert bridge.devices[second['device_id']].get('command') is None
     assert not api.command('set_time', 20, 'bad')['ok']
     bridge.close()
+
+
+def test_modern_parent_pairing_requires_password_and_uses_pinned_one_time_code(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    from parent_console.family import FamilyStore
+    from parent_console.certificates import ensure_certificate
+    root = tmp_path
+    lan = root / 'data' / 'lan'
+    lan.mkdir(parents=True)
+    ensure_certificate(lan / 'cert.pem', lan / 'key.pem')
+    family = FamilyStore(root / 'data' / 'family.json')
+    family.set_password('correct horse battery')
+    bridge = Bridge(lan)
+    api = module.Api(bridge, root)
+    api.pairing_addresses = lambda: {'ok': True, 'addresses': ['192.168.1.99'], 'emulatorAddress': '10.0.2.2'}
+    assert not api.parent_pairing('wrong password', '192.168.1.99')['ok']
+    assert bridge.parents.code is None
+    assert not api.parent_pairing('correct horse battery', '203.0.113.4')['ok']
+    reply = api.parent_pairing('correct horse battery', '192.168.1.99')
+    assert reply['ok'] and reply['qr'].startswith('data:image/png;base64,')
+    payload = json.loads(reply['payload'])
+    assert payload['kind'] == 'atlaskid-parent' and len(payload['pin']) == 64
+    assert payload['url'] == 'https://192.168.1.99:8765'
+    token = bridge.parent_api('', '/parent/pair', {'code': payload['code']})
+    assert token['token']
+    import pytest
+    with pytest.raises(PermissionError):
+        bridge.parent_api('', '/parent/pair', {'code': payload['code']})
+    bridge.close()
+
+
+def test_modern_parent_pairing_rate_limits_failed_passwords(tmp_path):
+    from parent_console.lan_bridge import Bridge
+    from parent_console.family import FamilyStore
+    root = tmp_path
+    family = FamilyStore(root / 'data' / 'family.json')
+    family.set_password('correct horse battery')
+    bridge = Bridge(root / 'data' / 'lan')
+    api = module.Api(bridge, root)
+    api.pairing_addresses = lambda: {'ok': True, 'addresses': ['192.168.1.99'], 'emulatorAddress': '10.0.2.2'}
+    for _ in range(5):
+        assert not api.parent_pairing('wrong password', '192.168.1.99')['ok']
+    assert 'bir dakika' in api.parent_pairing('correct horse battery', '192.168.1.99')['message']
+    assert bridge.parents.code is None
+    bridge.close()

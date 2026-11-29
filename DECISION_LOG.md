@@ -1,5 +1,9 @@
 # Decision log
 
+## Integration candidate — parent pairing and physical verification
+- A parent QR carries the HTTPS address, pinned certificate digest and short-lived one-time code; it is generated only after the existing PC parent password is verified. The QR is an in-person trust transfer, not a replacement for TLS authentication.
+- Treat the owner's report of a completed lifecycle as user-reported until the session-start and expiry events or equivalent device evidence are available. Do not weaken recovery evidence or claim acceptance to fill that gap.
+
 ## Integrated preview work
 - Keep the 0.6.0-alpha integrated release unassigned until all acceptance criteria are met; component debug builds do not imply release approval.
 - Offline practice is informational and never issues rewards; approved Learn-to-Earn grants remain validated by the existing parent server.

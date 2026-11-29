@@ -4,9 +4,15 @@ The current production bridge retains exclusive ownership of family writes.
 """
 from parent_console.approval_safety import approval_block_reasons
 from pathlib import Path
+import base64
+import hashlib
+import io
 import json
 import os
+import socket
+import ssl
 import sys
+import threading
 import time
 
 
@@ -48,6 +54,9 @@ class Api:
         self.bridge = bridge
         self.root = root
         self.legacy_requested = False
+        self.pair_failures = 0
+        self.pair_locked_until = 0.0
+        self.pairing_lock = threading.Lock()
 
     def snapshot(self, suffix=None):
         result = family_snapshot(self.root)
@@ -149,6 +158,54 @@ class Api:
                 self.bridge.update_policy(device, {**rule, 'enabled': False})
             return {'ok': True, 'message': 'Kural kapatıldı; tabletin uygulama sonucu bekleniyor.'}
         except (KeyError, ValueError, RuntimeError) as error:
+            return {'ok': False, 'message': str(error)}
+
+    def pairing_addresses(self):
+        try:
+            addresses = sorted({item[4][0] for item in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)
+                                if not item[4][0].startswith('127.')})
+            # Android emulator host alias; presented as a choice, never advertised as a LAN address.
+            return {'ok': True, 'addresses': addresses, 'emulatorAddress': '10.0.2.2'}
+        except OSError:
+            return {'ok': False, 'message': 'Ağ adresi bulunamadı.', 'addresses': []}
+
+    def parent_pairing(self, password, address):
+        with self.pairing_lock:
+            return self._parent_pairing(password, address)
+
+    def _parent_pairing(self, password, address):
+        from parent_console.family import FamilyStore
+        if time.monotonic() < self.pair_locked_until:
+            return {'ok': False, 'message': 'Çok fazla deneme yapıldı; bir dakika sonra tekrar deneyin.'}
+        if not isinstance(password, str) or not 1 <= len(password) <= 1024:
+            return {'ok': False, 'message': 'Ebeveyn şifresi gerekli.'}
+        try:
+            allowed = self.pairing_addresses()
+            if not allowed.get('ok') or address not in [*allowed['addresses'], allowed['emulatorAddress']]:
+                raise ValueError('Geçerli bir yerel ağ adresi seçin.')
+            path = self.root / 'data' / 'family.json'
+            if not path.is_file():
+                raise ValueError('PC ebeveyn şifresi bulunamadı; hesap kurtarmayı kullanın.')
+            store = FamilyStore(path)
+            if not store.verify(password):
+                self.pair_failures += 1
+                if self.pair_failures >= 5:
+                    self.pair_locked_until = time.monotonic() + 60
+                    self.pair_failures = 0
+                return {'ok': False, 'message': 'Ebeveyn şifresi doğru değil.'}
+            self.pair_failures = 0
+            cert = self.root / 'data' / 'lan' / 'cert.pem'
+            pin = hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert.read_text(encoding='utf-8'))).hexdigest()
+            import qrcode
+            with self.bridge.lock:
+                code = self.bridge.parents.begin()
+            payload = json.dumps({'v': 1, 'kind': 'atlaskid-parent', 'url': f'https://{address}:8765',
+                                  'pin': pin, 'code': code}, separators=(',', ':'))
+            buffer = io.BytesIO()
+            qrcode.make(payload).save(buffer, format='PNG')
+            return {'ok': True, 'message': 'Kod tek kullanımlıktır ve beş dakika geçerlidir.',
+                    'code': code, 'payload': payload, 'qr': 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')}
+        except (OSError, KeyError, ValueError, RuntimeError) as error:
             return {'ok': False, 'message': str(error)}
 
     def open_advanced(self):

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Parent pairing from the new Windows interface
+- Generate a five-minute, single-use parent pairing QR and copyable payload only after local PC parent-password verification. Keep certificate pinning and existing parent token validation; rate-limit incorrect password attempts.
+- Android Parent can scan or paste this payload and then explicitly connect; iOS source can paste it. The Android scanner depends on Google Play services and has not been camera-tested in this environment; iOS remains uncompiled.
+
 ### Kiosk confirmation and mobile parent integration
 - Replace the immediate Lock Task confirmation check with a bounded asynchronous confirmation. Keep the durable interrupted-entry marker until Android confirms the lock; roll back on failure or timeout, and do not treat a pending lock as a successful approval condition. Repeated entry while already locked is idempotent.
 - A physical Samsung reported a premature `NONE` confirmation followed by rollback during a real session transition. The proposed correction passed Android JVM tests and a targeted Device Owner emulator lock/cleanup test; physical recovery and lifecycle revalidation are required for the updated installation. A separate earlier `Can't lock due to auth` report remains unexplained.

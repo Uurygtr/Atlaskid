@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +35,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.barcode.common.Barcode
 
 private object Atlas {
  val light=lightColorScheme(primary=Color(0xFF635BFF),onPrimary=Color.White,primaryContainer=Color(0xFFE8E4FF),onPrimaryContainer=Color(0xFF271D68),background=Color(0xFFF3F5FB),onBackground=Color(0xFF10142C),surface=Color.White,onSurface=Color(0xFF10142C),surfaceVariant=Color(0xFFEFEDF5),onSurfaceVariant=Color(0xFF514E60),outline=Color(0xFF797586))
@@ -48,10 +52,23 @@ class ParentActivity:ComponentActivity(){override fun onCreate(savedInstanceStat
 private enum class Page { HOME, TIME, LEARN, SETTINGS }
 @Composable private fun ParentScreen(client:ParentClient){
  val english=LocalConfiguration.current.locales[0].language!="tr"
+ val context=LocalContext.current
  fun tr(t:String,e:String)=if(english)e else t
- val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
+ val scope=rememberCoroutineScope();var paired by remember{mutableStateOf(client.paired())};var address by remember{mutableStateOf("")};var pin by remember{mutableStateOf("")};var code by remember{mutableStateOf("")};var pairPayload by remember{mutableStateOf("")};var message by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
  var page by remember{mutableStateOf(Page.HOME)};var devices by remember{mutableStateOf(JSONArray())};var device by remember{mutableStateOf("")};var minutes by remember{mutableStateOf("30")};var title by remember{mutableStateOf("")};var reward by remember{mutableStateOf("10")};var daily by remember{mutableStateOf("1")};var tasks by remember{mutableStateOf(JSONArray())}
+ var manualPairing by remember{mutableStateOf(false)}
  fun launch(action:suspend ()->Unit){scope.launch{busy=true;message="";try{action()}catch(e:Exception){message=e.message?:tr("Bağlantı kurulamadı","Could not connect")}finally{busy=false}}}
+ fun acceptPairing(raw:String){
+  try{
+   require(raw.length in 1..4096)
+   val value=JSONObject(raw);require(value.getInt("v")==1&&value.getString("kind")=="atlaskid-parent")
+   val url=value.getString("url");val uri=java.net.URI(url)
+   require(uri.scheme=="https"&&uri.host!=null&&uri.userInfo==null&&uri.rawQuery==null&&uri.rawFragment==null&&uri.path.isNullOrEmpty())
+   val fingerprint=value.getString("pin");val token=value.getString("code")
+   require(fingerprint.matches(Regex("[0-9a-f]{64}"))&&token.matches(Regex("[A-F0-9]{8}")))
+   address=url;pin=fingerprint;code=token;pairPayload="";message=tr("Bilgiler okundu; bağlantıyı doğrulayın.","Details read; confirm the connection.")
+  }catch(_:Exception){message=tr("Eşleştirme bilgisi geçersiz.","Invalid pairing information.")}
+ }
  suspend fun refresh(){
   val result=withContext(Dispatchers.IO){client.request("/parent/devices")}
   val received=result.getJSONArray("devices")
@@ -75,9 +92,19 @@ private enum class Page { HOME, TIME, LEARN, SETTINGS }
  if(!paired){
   Text(tr("Ailenin alanını güvenli bir şekilde bağla.","Securely connect your family space."),style=MaterialTheme.typography.bodyLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
   Panel { Section(tr("Güvenli eşleştirme","Secure pairing"),tr("Windows panelinde oluşturulan bilgileri kullan.","Use the details from the Windows panel."))
-   OutlinedTextField(address,{address=it},label={Text(tr("HTTPS adresi","HTTPS address"))},singleLine=true,modifier=Modifier.fillMaxWidth())
-   OutlinedTextField(pin,{pin=it},label={Text(tr("Sertifika SHA-256","Certificate SHA-256"))},modifier=Modifier.fillMaxWidth())
-   OutlinedTextField(code,{code=it},label={Text(tr("Tek kullanımlık ebeveyn kodu","One-time parent code"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+   OutlinedButton(enabled=!busy,onClick={
+    val options=GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+    GmsBarcodeScanning.getClient(context,options).startScan().addOnSuccessListener{result->acceptPairing(result.rawValue.orEmpty())}
+     .addOnFailureListener{message=tr("QR okunamadı; bilgiyi yapıştırabilirsiniz.","Could not scan; you can paste the pairing details.")}
+   },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("QR kodu okut","Scan QR code"))}
+   OutlinedTextField(pairPayload,{pairPayload=it.take(4096)},label={Text(tr("Eşleştirme bilgisini yapıştır","Paste pairing details"))},modifier=Modifier.fillMaxWidth())
+   OutlinedButton(enabled=pairPayload.isNotBlank(),onClick={acceptPairing(pairPayload)},modifier=Modifier.fillMaxWidth()){Text(tr("Bilgiyi kullan","Use details"))}
+   TextButton(onClick={manualPairing=!manualPairing}){Text(if(manualPairing)tr("Elle girişi gizle","Hide manual entry") else tr("Gelişmiş elle giriş","Advanced manual entry"))}
+   if(manualPairing){
+    OutlinedTextField(address,{address=it},label={Text(tr("HTTPS adresi","HTTPS address"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(pin,{pin=it},label={Text(tr("Sertifika SHA-256","Certificate SHA-256"))},modifier=Modifier.fillMaxWidth())
+    OutlinedTextField(code,{code=it},label={Text(tr("Tek kullanımlık ebeveyn kodu","One-time parent code"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+   }
    Button(enabled=!busy&&address.isNotBlank()&&pin.isNotBlank()&&code.isNotBlank(),onClick={launch{withContext(Dispatchers.IO){client.pair(address,pin,code)};paired=true}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(tr("Güvenle bağlan","Connect securely"))}
   }
  } else when(page){

@@ -15,6 +15,8 @@ struct FamilyDashboardView: View {
                     if !model.paired {
                         AtlasPanel {
                             Text("Güvenli eşleştirme").font(.title3.bold())
+                            TextField("Eşleştirme bilgisini yapıştır", text: $model.pairingDetails).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                            Button("Bilgiyi kullan") { model.usePairingDetails() }.buttonStyle(.bordered).disabled(model.pairingDetails.isEmpty)
                             TextField("HTTPS adresi", text: $model.address).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
                             TextField("Sertifika SHA-256", text: $model.fingerprint).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
                             TextField("Ebeveyn kodu", text: $model.code).textInputAutocapitalization(.characters).textFieldStyle(.roundedBorder)

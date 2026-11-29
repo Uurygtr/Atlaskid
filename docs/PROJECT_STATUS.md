@@ -1,5 +1,11 @@
 # Project status
 
+## Integration delivery progress — 2026-11-29
+
+- The current physical Child installation revalidated both maintenance across reboot and offline parent recovery with the isolated fixture; the fixture rule was removed and Device Owner/ADB retained. The installed APK hash is `fe6954c3a8c098497473d348565759ab89d60d1600c8981d9d964cbe2245e976`. The parent later reported completing the lifecycle, but recorded session-start and expiration events for this installation were not found; this report is not independent verification of the full cycle.
+- Windows adds password-authorized, expiring parent pairing QR and copyable payload; Android Parent accepts scanning or paste without typing the fingerprint. Certificate pinning remains in place. QR creation, password rejection and one-time redemption were tested against isolated local data; scanning on a camera and end-to-end new pairing have not been tested. The existing real-family pairing is preserved.
+- iOS source accepts the same copyable pairing payload, but no native compile or runtime is claimed. Owner visual approval and complete 0.6.0-alpha acceptance remain outstanding.
+
 ## Current integration update — 2026-11-29
 
 - The physical tablet later reported `IllegalStateException: Android kilitli görev durumunu henüz doğrulamadı` and rolled back managed mode; Android logs show Lock Task startup during the transition. Source now waits up to five seconds for OS confirmation, retains a restart-safe entry marker, and rolls back if confirmation fails. The earlier distinct authorization error has not been diagnosed as resolved.
