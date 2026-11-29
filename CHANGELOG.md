@@ -1,6 +1,6 @@
 ## 2026-11-29 — opt-in quick maintenance
 
-- Add an explicitly parent-enabled, disabled-by-default quick-maintenance switch in tablet parent settings. When enabled, the settings dialog offers a visible slider and 5/15/30-minute choices without another password; a warning explains that anyone using the tablet can enter maintenance. Authentication remains required to change the setting.
+- Add an explicitly parent-enabled, disabled-by-default quick-maintenance switch in tablet parent settings. When enabled, the settings dialog offers a visible slider, 5/15/30-minute choices, and managed-mode entry without another password; a warning explains that anyone using the tablet can switch modes. Authentication remains required to change the setting.
 - An isolated emulator verified the switch persists and the unauthenticated control enters maintenance. The physical tablet and fresh installation-specific recovery verification remain pending.
 
 ## 2026-11-29 — reconcile unknown daily usage

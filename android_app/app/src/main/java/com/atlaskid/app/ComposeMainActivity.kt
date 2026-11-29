@@ -386,6 +386,7 @@ private fun ParentSettingsDialog(
     val controlPrefs = remember(context) { context.getSharedPreferences("control", Context.MODE_PRIVATE) }
     var quickMaintenance by remember { mutableStateOf(controlPrefs.getBoolean("quick_maintenance", false)) }
     var maintenanceSlide by remember { mutableFloatStateOf(0f) }
+    var quickStatus by remember { mutableStateOf("") }
     val recoveryScope = rememberCoroutineScope()
     var recoveryCode by remember { mutableStateOf("") }
     var recoveryBusy by remember { mutableStateOf(false) }
@@ -425,7 +426,11 @@ private fun ParentSettingsDialog(
                 error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 13.sp) }
                 if (!verified && quickMaintenance && configured) {
                     Text("Hızlı bakım", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Bu seçenek açıkken tableti kullanan herkes bakım moduna geçebilir.", style = MaterialTheme.typography.bodySmall)
+                    Text("Bu seçenek açıkken tableti kullanan herkes bakım ve yönetilen mod arasında geçebilir.", style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = {
+                        quickStatus = context.hostActivity()?.let { DeviceControl.enter(it).optString("message") } ?: "Ekran bulunamadı."
+                    }) { Text("Yönetilen çocuk modunu etkinleştir") }
+                    if (quickStatus.isNotEmpty()) Text(quickStatus, style = MaterialTheme.typography.bodySmall)
                     Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
                     Text("$maintenanceMinutes dakika bakım için sağa kaydırın", style = MaterialTheme.typography.labelLarge)
                     Slider(modifier = Modifier.semantics { contentDescription = "Bakım moduna geçmek için kaydırın" }, value = maintenanceSlide, onValueChange = { maintenanceSlide = it }, onValueChangeFinished = {
@@ -445,8 +450,8 @@ private fun ParentSettingsDialog(
                     Text(if (DeviceControl.maintenance(context)) "Ebeveyn bakım modu etkin." else "Bakım modu kapalı.")
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
-                            Text("Şifresiz hızlı bakım")
-                            Text("Açıkken tableti kullanan herkes bakım moduna geçebilir.", style = MaterialTheme.typography.bodySmall)
+                            Text("Şifresiz hızlı bakım ve yönetilen mod")
+                            Text("Açıkken tableti kullanan herkes bakım ve yönetilen mod arasında geçebilir.", style = MaterialTheme.typography.bodySmall)
                         }
                         Switch(checked = quickMaintenance, onCheckedChange = { enabled ->
                             if (controlPrefs.edit().putBoolean("quick_maintenance", enabled).commit()) quickMaintenance = enabled
