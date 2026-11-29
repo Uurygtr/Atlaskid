@@ -206,7 +206,7 @@ fun ChildHomeScreen() {
                 Button(onClick = { context.startActivity(Intent(context, FamilyLocationActivity::class.java)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("Konum paylaşma isteğini gör") }
             }
             if (incomingCall) {
-                Button(onClick = { context.startActivity(Intent(context, FamilyCallActivity::class.java)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                Button(onClick = { context.startActivity(CallNotifier.callIntent(context)) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                     Text("Gelen aile görüşmesi isteğini gör")
                 }
             }

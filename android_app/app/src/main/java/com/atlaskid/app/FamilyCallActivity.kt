@@ -67,7 +67,7 @@ class FamilyCallActivity : Activity() {
             if(ended.isNotEmpty())Thread{try{LanClient.call(this,"/child/call/end",JSONObject().put("callId",ended))}catch(_:Exception){}}.start()
             browser.evaluateJavascript("window.atlasEnd(false)",null)
             browser.onPause()
-            finish()
+            if(intent.getBooleanExtra(CallNotifier.EXTRA_CALL_TASK,false)) finishAndRemoveTask() else finish()
         }
     }
     override fun onDestroy(){
@@ -76,6 +76,19 @@ class FamilyCallActivity : Activity() {
         super.onDestroy()
     }
     inner class Bridge {
+        @JavascriptInterface fun closeScreen() {
+            runOnUiThread {
+                if(isFinishing || isDestroyed) return@runOnUiThread
+                val temporary=intent.getBooleanExtra(CallNotifier.EXTRA_CALL_TASK,false)
+                // If the approved session ended during the call, restore the
+                // controlled Child screen instead of returning to another app.
+                if(temporary && (SessionGate.state(this@FamilyCallActivity)!="CHILD_ACTIVE" || DeviceControl.locked(this@FamilyCallActivity))) {
+                    startActivity(android.content.Intent(this@FamilyCallActivity,ComposeMainActivity::class.java)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                }
+                if(temporary) finishAndRemoveTask() else finish()
+            }
+        }
         @JavascriptInterface fun post(route:String, json:String):String {
             return try {
                 require(route in allowed && json.length<=65536)

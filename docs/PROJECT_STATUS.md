@@ -1,3 +1,7 @@
+## 2026-11-29 — call return navigation
+
+- On an approved session, calls use a separate temporary task so finishing a call returns Android to the previously foreground app. If the approved session expires, the controlled Child screen is restored instead. Isolated emulator testing resumed Android Settings after ending the call; real Samsung behavior and recovery evidence for this new installation remain unverified.
+
 ## 2026-11-29 — optional visible direct call candidate
 
 - Add disabled-by-default parent-controlled direct family calls while preserving the normal explicit-acceptance path, secure signaling, system permissions, visible call screen and end control. The call screen announces capture before opening the camera or microphone. A locked or sleeping device, parent maintenance or missing runtime grant prevents automatic start; system activity-launch restrictions may still require opening the notification.

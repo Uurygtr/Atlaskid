@@ -1,3 +1,8 @@
+## 2026-11-29 — return from family call
+
+- During an approved Android session, open the family call in a separate temporary task and close it on call completion, allowing Android to resume the previously visible app. If the session ended or Lock Task is active, return to the controlled Child screen. Call errors remain visible until dismissed.
+- An isolated emulator opened Android Settings, entered and closed the call task, and resumed Settings. Child and Parent debug APKs were installed in place on their respective physical tablet and existing parent emulator; installation-specific recovery evidence and physical call behavior remain pending.
+
 ## 2026-11-29 — optional visible direct family call (development candidate)
 
 - Add a family-controlled, disabled-by-default direct-call switch alongside the normal child-accepted call flow. When enabled, the authenticated tablet can automatically start a call only when the call screen is visible and the device is interactive and unlocked, the system media permissions already exist, and parent maintenance is inactive. The tablet shows a start notice before capture, media indicators and an end-call control; stopping or backgrounding ends capture. Android may block automatic activity launch; the visible notification remains the fallback.
