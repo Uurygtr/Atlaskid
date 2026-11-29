@@ -5,6 +5,12 @@ import static org.junit.Assert.*;
 import static com.atlaskid.app.ChildStateMachine.State.*;
 import static com.atlaskid.app.ChildStateMachine.Event.*;
 public class ManagedControlTest {
+ @Test public void internetFilteringRequiresExplicitBooleanFalseToDisable(){
+  assertTrue(PolicyDecisions.webFilteringEnabled(null));
+  assertTrue(PolicyDecisions.webFilteringEnabled("false"));
+  assertTrue(PolicyDecisions.webFilteringEnabled(Boolean.TRUE));
+  assertFalse(PolicyDecisions.webFilteringEnabled(Boolean.FALSE));
+ }
  @Test public void protectionFailureDoesNotMasqueradeAsParentPauseOrCancelPendingRequest(){
   assertEquals(APPROVAL_PENDING,ChildStateMachine.next(APPROVAL_PENDING,PROTECTION_FAILURE,true));
   assertEquals(WAITING_FOR_PARENT,ChildStateMachine.next(WAITING_FOR_PARENT,PROTECTION_FAILURE,true));

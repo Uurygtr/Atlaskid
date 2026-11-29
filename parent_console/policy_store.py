@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timezone
 
 TYPES={'APP_ALLOW','APP_BLOCK','APP_DAILY_LIMIT','APP_TIME_WINDOW','WEB_ALLOW','WEB_BLOCK','DEVICE_LOCK','BEDTIME','SCHOOL_MODE'}
-DEFAULTS={'name':'','birthYear':None,'dailyMinutes':60,'newAppPolicy':'DEFAULT_BLOCK','allowedFrom':'07:00','allowedUntil':'21:00'}
+DEFAULTS={'name':'','birthYear':None,'dailyMinutes':60,'newAppPolicy':'DEFAULT_BLOCK','allowedFrom':'07:00','allowedUntil':'21:00','webFilteringEnabled':True}
 
 def normalize_domain(value):
     value=value.strip().lower().rstrip('.')
@@ -67,6 +67,7 @@ class PolicyStore:
         p={**DEFAULTS,**body}
         if not isinstance(p['name'],str) or len(p['name'])>100 or (p['birthYear'] is not None and (type(p['birthYear']) is not int or not 2000<=p['birthYear']<=datetime.now().year)):raise ValueError('Invalid child profile')
         if type(p['dailyMinutes']) is not int or not 1<=p['dailyMinutes']<=1440:raise ValueError('Invalid daily allowance')
+        if type(p['webFilteringEnabled']) is not bool:raise ValueError('Invalid web filtering setting')
         correction=p.get('dailyReconciliation')
         if correction is not None:
             if not isinstance(correction,dict) or set(correction)!={'id','day','usedMs','expiresAt'}:raise ValueError('Invalid daily reconciliation')

@@ -55,6 +55,11 @@
 
 # Project status
 
+## 2026-11-29 — internet filtering deferral
+
+- Parent profile can explicitly disable web filtering without deleting rules; older profiles retain filtering by default. Shared approval and automatic reward resumption remain fail-closed until the tablet acknowledges the setting. When filtering is enabled, VPN protection is still required and the existing Android VPN conflict is not resolved.
+- The signed Child update is installed without clearing data on the Samsung and reported the disabled-filter status. Device Owner, ADB and reboot-persistent maintenance were verified. Offline recovery evidence for this installation is still missing: the kiosk entered briefly then returned to maintenance before the isolated fixture could be confirmed suspended. The fixture rule was returned to disabled. Do not bypass the approval guard or claim physical UAT-11–14 passed. Windows and Android Parent were opened for the existing family; 0.6.0-alpha remains unaccepted.
+
 ## Integration delivery progress — 2026-11-29
 
 - The current physical Child installation revalidated both maintenance across reboot and offline parent recovery with the isolated fixture; the fixture rule was removed and Device Owner/ADB retained. The installed APK hash is `fe6954c3a8c098497473d348565759ab89d60d1600c8981d9d964cbe2245e976`. The parent later reported completing the lifecycle, but recorded session-start and expiration events for this installation were not found; this report is not independent verification of the full cycle.

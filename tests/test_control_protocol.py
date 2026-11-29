@@ -49,6 +49,28 @@ def test_configured_web_rule_requires_confirmed_protection_for_older_clients(ses
     assert b.devices[p['device_id']]['pending'] is True
     assert b.devices[p['device_id']]['command'] is None
 
+def test_parent_filter_toggle_preserves_rules_and_requires_tablet_sync(session):
+    b,p,body=session; device=p['device_id']
+    b.policies.put(device,{'type':'WEB_BLOCK','target':'example.test'})
+    original=b.policies.snapshot(device)['policies']
+    # An old profile remains protected by default.
+    with pytest.raises(ValueError,match='REQUIRED_INTERNET_PROTECTION_UNAVAILABLE'):b.decide(device,True)
+    b.update_profile(device,{'webFilteringEnabled':False})
+    snapshot=b.policies.snapshot(device)
+    assert snapshot['policies']==original
+    with pytest.raises(ValueError,match='FILTER_SETTING_NOT_SYNCED'):b.decide(device,True)
+    body.update(policy_client=True,profile_id='child1',daily_budget_ms=60000,policy_result={'version':snapshot['version']},
+                capabilities={'managed_enabled':False,'engine':{'internetProtection':'NOT_REQUIRED'}})
+    b.sync(p['token'],body)
+    b.decide(device,True)
+    b.update_profile(device,{'webFilteringEnabled':True})
+    assert b.policies.snapshot(device)['policies']==original
+
+def test_filter_setting_rejects_non_boolean(session):
+    b,p,_=session
+    for value in ('false',0,None):
+        with pytest.raises(ValueError,match='web filtering'):b.update_profile(p['device_id'],{'webFilteringEnabled':value})
+
 def test_approval_expiry_boundary_matches_five_minute_challenge(session):
     b,p,body=session
     request=body['approval_request']

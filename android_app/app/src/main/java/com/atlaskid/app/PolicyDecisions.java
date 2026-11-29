@@ -2,6 +2,7 @@ package com.atlaskid.app;
 import java.util.Set;
 /** Deterministic rules; no Android APIs, network, or mutable clock dependencies. */
 public final class PolicyDecisions {
+ public static boolean webFilteringEnabled(Object value){return !Boolean.FALSE.equals(value);}
  public static boolean maySuspend(boolean system,boolean exempt,boolean launchable){return !system&&!exempt&&launchable;}
  public static boolean changeSuspension(boolean deny,boolean owned,boolean suspended){return (deny||owned)&&suspended!=deny;}
  public static boolean domainMatches(String host,String rule){return host.equals(rule)||host.endsWith("."+rule);}

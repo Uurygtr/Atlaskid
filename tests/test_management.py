@@ -172,6 +172,18 @@ def test_reward_resume_is_bound_to_same_boot_and_task_state(tmp_path):
         assert next_command['grantId']==command['grantId'] and next_command['resumeSession'] is False
     finally:b.close()
 
+def test_reward_does_not_resume_before_required_filter_is_ready(tmp_path):
+    b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
+    try:
+        b.policies.put(d,{'type':'WEB_BLOCK','target':'example.test'})
+        body={'protocol':3,'boot_id':'b1','remaining_ms':0,'approved':False,'state':'REWARD_PENDING',
+              'capabilities':{'managed_enabled':False,'engine':{'internetProtection':'NOT_REQUIRED'}}}
+        b.sync(p['token'],body)
+        a=b.rewards.begin(d,'b1','child','reading');b.rewards.submit(d,'b1',a['attemptId'],{'declaration':'Done'});b.review_attempt(d,a['attemptId'],True)
+        command=json.loads(b.sync(p['token'],body)['command_payload'])
+        assert command['action']=='reward_grant' and command['resumeSession'] is False
+    finally:b.close()
+
 def test_tablet_profile_initialization_does_not_override_parent(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
     try:

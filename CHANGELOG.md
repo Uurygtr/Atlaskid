@@ -93,6 +93,12 @@
 
 # Changelog
 
+## 2026-11-29 — parent-controlled internet filtering
+
+- Add a parent profile switch that keeps saved web rules while explicitly disabling their enforcement. Existing profiles default to enabled. The tablet reports whether protection is required; the shared approval guard requires the new setting and policy version to be acknowledged. Automatic reward resumption uses the same guard.
+- Java 21 Child debug build and 31 JVM tests passed; Python regression and Windows frontend builds passed. The matching-signature Child update was installed in place on the Samsung; Device Owner and ADB survived and maintenance persisted across reboot. The family explicitly deferred filtering, so its web rules were kept and filtering was switched off.
+- On this installation offline fixture recovery remains unverified: managed lock was observed briefly, but maintenance resumed before the fixture restriction could be verified. The fixture rule was restored to its prior disabled state. The central approval guard remains enabled; UAT-11 through UAT-14 have not been verified on this installation. 0.6.0-alpha remains unaccepted.
+
 ## Unreleased
 
 ### Parent pairing from the new Windows interface

@@ -99,7 +99,10 @@ public final class PolicyRuntime {
   if(android.net.VpnService.prepare(c)!=null){c.getSharedPreferences("policy",0).edit().putString("web_status","PERMISSION_REQUIRED").apply();protectionFailure(c,"VPN_PERMISSION_REQUIRED");return;}
   if(!DomainControlService.active)try{c.startForegroundService(new Intent(c,DomainControlService.class));}catch(Exception e){DeviceControl.error(c,e);protectionFailure(c,"VPN_SERVICE_START_FAILED");}
  }
- public static boolean webConfigured(Context c){JSONArray a=snapshot(c).optJSONArray("policies");if(a!=null)for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optString("type").startsWith("WEB_")&&a.optJSONObject(i).optBoolean("enabled",true))return true;return false;}
+ public static boolean webConfigured(Context c){JSONObject s=snapshot(c),profile=s.optJSONObject("profile");
+  // Missing or malformed values stay enabled; only an explicit parent choice disables filtering.
+  if(profile!=null&&!PolicyDecisions.webFilteringEnabled(profile.opt("webFilteringEnabled")))return false;
+  JSONArray a=s.optJSONArray("policies");if(a!=null)for(int i=0;i<a.length();i++){JSONObject p=a.optJSONObject(i);if(p!=null&&p.optString("type").startsWith("WEB_")&&p.optBoolean("enabled",true))return true;}return false;}
  public static synchronized void enforce(Context c){
   if(!DeviceControl.managed(c)||DeviceControl.maintenance(c)){
    JSONObject result=DeviceControl.result(!DeviceControl.owner(c)?"DEVICE_OWNER_REQUIRED":"PERMISSION_REQUIRED",DeviceControl.maintenance(c)?"Ebeveyn bakım modu açık.":"Yönetilen çocuk modu gerekli.");

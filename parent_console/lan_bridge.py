@@ -237,7 +237,12 @@ class Bridge:
                     grant=self.rewards.grant(device_id)
                     if grant:
                         attempt_boot=self.rewards.db.execute('SELECT boot FROM attempts WHERE id=?',(grant['attemptId'],)).fetchone()
-                        resume=bool(attempt_boot and attempt_boot[0]==device['boot_id'] and device.get('state') in ('TIME_EXPIRED','TASK_MODE','REWARD_PENDING') and not approval_block_reasons(device))
+                        try:
+                            self.require_safe_approval(device, device_id)
+                            safe_to_resume=True
+                        except ValueError:
+                            safe_to_resume=False
+                        resume=bool(attempt_boot and attempt_boot[0]==device['boot_id'] and device.get('state') in ('TIME_EXPIRED','TASK_MODE','REWARD_PENDING') and safe_to_resume)
                         device['command']=self.envelope(device_id,'reward_grant',resumeSession=resume,**grant)
             self.save()
             reply=sign_command(device['command'],token) if protocol==3 else {'command': device['command']}
@@ -255,11 +260,18 @@ class Bridge:
         # Shared fail-closed guard for all clients, including direct open_device.
         reasons = approval_block_reasons(device)
         now = int(time.time() * 1000)
-        policies = self.policies.snapshot(device_id)['policies']
-        required = any(p.get('enabled', True) and p.get('type', '').startswith('WEB_')
+        snapshot = self.policies.snapshot(device_id)
+        policies = snapshot['policies']
+        configured = any(p.get('enabled', True) and p.get('type', '').startswith('WEB_')
                        and (not p.get('expiresAt') or p['expiresAt'] >= now) for p in policies)
         engine = (device.get('capabilities') or {}).get('engine') or {}
-        if required and (not isinstance(engine, dict) or engine.get('internetProtection') != 'READY'):
+        disabled = snapshot['profile'].get('webFilteringEnabled') is False
+        if configured and disabled:
+            result = device.get('policy_result') or {}
+            # A stale or old tablet must not claim that the parent's new setting was applied.
+            if not isinstance(engine, dict) or engine.get('internetProtection') != 'NOT_REQUIRED' or not isinstance(result, dict) or result.get('version') != snapshot['version']:
+                reasons.append('FILTER_SETTING_NOT_SYNCED: İnternet filtreleme tercihi tablete henüz uygulanmadı.')
+        elif configured and (not isinstance(engine, dict) or engine.get('internetProtection') != 'READY'):
             reason = 'REQUIRED_INTERNET_PROTECTION_UNAVAILABLE: Gerekli internet koruması doğrulanmadı.'
             if not any('REQUIRED_INTERNET_PROTECTION_UNAVAILABLE' in r for r in reasons): reasons.append(reason)
         if reasons:
