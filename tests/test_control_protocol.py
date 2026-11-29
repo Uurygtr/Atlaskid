@@ -244,6 +244,7 @@ def test_managed_approval_needs_every_current_safety_evidence(session):
     evidence={'schema':1,'offline_fixture_recovery':True,'maintenance_reboot':True}
     caps={'managed_enabled':True,'device_owner':'available','maintenance':False,'lock_task_active':True,'runtime_error':'','engine':{'background':'BACKGROUND_MONITORING_AVAILABLE'},'recovery_evidence':evidence}
     d['capabilities']=caps
+    d['daily_budget_ms']=60000
     for key,value in [('device_owner','requires Device Owner'),('maintenance',True),('lock_task_active',False),('runtime_error','failure')]:
         previous=caps[key];caps[key]=value
         with pytest.raises(ValueError,match='Güvenli onay'):b.decide(p['device_id'],True)

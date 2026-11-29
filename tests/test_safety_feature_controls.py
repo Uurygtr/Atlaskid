@@ -50,3 +50,10 @@ def test_daily_quota_is_checked_before_parent_approval_and_shown_on_both_parents
         parent=b.parent_api('','/parent/pair',{'code':b.parents.begin()})['token']
         assert b.parent_api(parent,'/parent/devices',{})['devices'][0]['remaining_ms']==15*60000
     finally:b.close()
+
+
+def test_device_owner_without_new_quota_evidence_is_fail_closed():
+    import time
+    from parent_console.approval_safety import approval_block_reasons
+    d={'last_seen':time.time(),'protocol':3,'capabilities':{'managed_enabled':False,'device_owner':'available'}}
+    assert any('Günlük toplam süre' in reason for reason in approval_block_reasons(d))
