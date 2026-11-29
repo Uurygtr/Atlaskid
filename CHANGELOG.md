@@ -233,3 +233,8 @@
 - Installed the matching-signed 886a5c0 Child APK over the existing physical installation; Android overlay permission, Device Owner, ADB and family data were preserved. Maintenance persisted over reboot and recorded evidence for this installation.
 - With the tablet offline and only the isolated test application targeted, confirmed Lock Task LOCKED and the fixture suspended; the quick parent maintenance control then returned Lock Task to NONE, restored the fixture and recorded current-installation offline recovery evidence. Wi-Fi was restored and the temporary fixture rule disabled.
 - Managed mode was re-enabled with the fixture unsuspended and no active test policy; the shared approval guard reported no remaining blockers. Real audio/video, foreground presentation and picture-in-picture on the physical tablet remain to be verified by the owner.
+
+## 2026-11-29 — owner-reported physical call
+
+- Restarted the existing Windows panel and recovered the unresponsive Android Parent emulator without clearing its userdata; a copy of the emulator data was retained first. The same paired tablet was shown online in Android Parent, and the physical recovery evidence and Device Owner remained present.
+- The owner reported that an incoming Windows Parent video call appeared in front on the physical tablet and connected. No independent audio/video quality or approved-session picture-in-picture result is claimed; that test is still awaiting the owner.
