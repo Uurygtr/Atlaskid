@@ -4,7 +4,8 @@
 
 ### Physical tablet update — 2026-11-29
 - With parent-authorized five-minute maintenance, installed the matching-signature 26b80d2 debug APK in place on Samsung SM-X230. Pulled installed APK SHA-256 matches the built artifact; version remains 0.5.14-design.1 (20). Device Owner and ADB survived.
-- The pre-existing dedicated suspension fixture changed from suspended to unsuspended during the old version's authenticated maintenance exit; listed Android user restrictions cleared and lock task reported NONE. Updated-build active-kiosk recovery and physical reboot have not been verified.
+- The pre-existing dedicated suspension fixture changed from suspended to unsuspended during the old version's authenticated maintenance exit. On the updated build, the parent-verified settings showed 5, 15 and 30 minute choices; 15-minute maintenance was selected. A further parent-verified test entered LOCKED and returned to NONE and the Samsung launcher, while the fixture remained unsuspended and Device Owner and ADB survived. Relevant observed restrictions cleared.
+- Updated-build recovery of a fixture newly suspended by AtlasKid, full offline isolation, physical reboot persistence and the complete parent-approved session lifecycle remain unverified.
 
 ### Maintenance across restart
 - Persist the parent-authorized maintenance deadline and reconstruct the remaining time after reboot; a backwards wall clock restores at most the originally chosen duration, and expired or malformed deadlines do not restart maintenance. Explicit exit clears the deadline.
