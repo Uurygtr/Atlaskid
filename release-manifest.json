@@ -323,5 +323,34 @@
       "physical_tablet": "connected",
       "release_acceptance": "not granted"
     }
+  },
+  "unified_management_6ee7fd4": {
+    "recorded_utc": "2026-11-29T11:09:49.905058+00:00",
+    "source_commit": "6ee7fd42b023529552bdafbdb2beabb789cf5a77",
+    "status": "not_accepted",
+    "windows_parent": {
+      "build": "unsigned onedir preview",
+      "zip_sha256": "50d924c29256b4b9c5e5a807644ddd7e904be276da048c181eeaaf132dbf68f4",
+      "running": "launched against existing local family data"
+    },
+    "android_child": {
+      "version": "0.5.14-design.1",
+      "versionCode": 20,
+      "apk_sha256": "22a1aa09e463fa674fae7f7dd219ab99d902ea0872e48d2cf167778bd8a4328f",
+      "installed_on": "Samsung SM-X230; existing data and Device Owner preserved",
+      "launcher_alias": "resolved on physical device; visual app-drawer presence unconfirmed",
+      "recovery": "installation-scoped reboot and offline fixture evidence reset and awaiting parent-authenticated verification"
+    },
+    "verification": {
+      "python": "full suite passed",
+      "android_child": "17 JVM tests and debug build passed with Java 21",
+      "isolated_emulator": "updated without removal; launcher and home resolved separately; Device Owner preserved",
+      "physical": "APK installed in maintenance mode; ADB, Device Owner and actual family sync observed"
+    },
+    "limitations": [
+      "Physical icon visibility in Samsung launcher not yet visually confirmed.",
+      "New installation requires maintenance reboot and offline fixture recovery before prior recovery evidence is restored.",
+      "0.6.0-alpha not accepted."
+    ]
   }
 }
