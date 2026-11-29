@@ -32,6 +32,8 @@ class Bridge:
         if os.environ.get("ATLASKID_TEST_MODE") == "1" and folder.resolve() == DATA.resolve():
             raise RuntimeError("Production store forbidden in test mode")
         self._parents = None
+        self._recovery = None
+        self._recovery_last_issue = {}
         self._rewards = None
         self._policies = None
         self.folder = folder
@@ -65,6 +67,36 @@ class Bridge:
             self.expires = 0
             self.save()
             return {'token': token, 'device_id': device}
+
+    def issue_parent_recovery(self, token):
+        # Only an already paired tablet can request a short-lived recovery code.
+        if not isinstance(token, str) or not 1 <= len(token) <= 256:
+            raise PermissionError('Tablet authorization required')
+        with self.lock:
+            digest = hashlib.sha256(token.encode()).hexdigest()
+            device = next((key for key, item in self.devices.items() if secrets.compare_digest(item.get('hash', ''), digest)), None)
+            if device is None:
+                raise PermissionError('Tablet authorization required')
+            now = time.monotonic()
+            if now - self._recovery_last_issue.get(device, -1000) < 30:
+                raise ValueError('Bir sonraki kod için 30 saniye bekleyin.')
+            code = f'{secrets.randbelow(100000000):08d}'
+            self._recovery = {'digest': hashlib.sha256(code.encode()).digest(), 'deadline': now + 180, 'attempts': 0}
+            self._recovery_last_issue[device] = now
+            return {'code': code, 'expiresIn': 180}
+
+    def consume_parent_recovery(self, code):
+        with self.lock:
+            record = self._recovery
+            if record is None or time.monotonic() >= record['deadline'] or record['attempts'] >= 5:
+                self._recovery = None
+                raise PermissionError('Kurtarma kodu geçersiz veya süresi dolmuş.')
+            record['attempts'] += 1
+            valid = isinstance(code, str) and len(code) == 8 and code.isascii() and code.isdigit() and secrets.compare_digest(hashlib.sha256(code.encode()).digest(), record['digest'])
+            if not valid:
+                if record['attempts'] >= 5: self._recovery = None
+                raise PermissionError('Kurtarma kodu geçersiz veya süresi dolmuş.')
+            self._recovery = None
 
     def sync(self, token, body):
         with self.lock:
@@ -385,7 +417,9 @@ def handler_for(bridge):
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError('JSON object required.')
-                if self.path.startswith('/parent/'):
+                if self.path == '/tablet/parent-recovery':
+                    reply=bridge.issue_parent_recovery(self.headers.get('Authorization','').removeprefix('Bearer '))
+                elif self.path.startswith('/parent/'):
                     reply=bridge.parent_api(self.headers.get('Authorization','').removeprefix('Bearer '),self.path,body)
                 elif self.path == '/pair':
                     reply = bridge.pair(str(body.get('code', '')))

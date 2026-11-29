@@ -27,3 +27,29 @@ def test_parent_code_expiry(tmp_path):
     b=Bridge(tmp_path);code=b.parents.begin();b.parents.deadline=time.monotonic()-1
     with pytest.raises(PermissionError):b.parent_api('','/parent/pair',{'code':code})
     b.close()
+
+
+def test_tablet_parent_recovery_requires_paired_token_and_is_single_use(tmp_path):
+    b=Bridge(tmp_path)
+    try:
+        child=b.pair(b.code)
+        with pytest.raises(PermissionError): b.issue_parent_recovery('invalid')
+        code=b.issue_parent_recovery(child['token'])['code']
+        assert len(code)==8 and code.isdigit()
+        with pytest.raises(ValueError): b.issue_parent_recovery(child['token'])
+        with pytest.raises(PermissionError): b.consume_parent_recovery('invalid')
+        b.consume_parent_recovery(code)
+        with pytest.raises(PermissionError): b.consume_parent_recovery(code)
+    finally: b.close()
+
+def test_tablet_parent_recovery_expires_and_limits_guesses(tmp_path):
+    b=Bridge(tmp_path)
+    try:
+        child=b.pair(b.code);code=b.issue_parent_recovery(child['token'])['code']
+        for _ in range(5):
+            with pytest.raises(PermissionError): b.consume_parent_recovery('not-a-code')
+        with pytest.raises(PermissionError): b.consume_parent_recovery(code)
+        b._recovery_last_issue.clear();code=b.issue_parent_recovery(child['token'])['code']
+        b._recovery['deadline']=time.monotonic()-1
+        with pytest.raises(PermissionError): b.consume_parent_recovery(code)
+    finally: b.close()

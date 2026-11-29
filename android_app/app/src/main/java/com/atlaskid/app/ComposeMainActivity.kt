@@ -369,6 +369,10 @@ private fun ParentSettingsDialog(
     var confirm by remember { mutableStateOf("") }
     var verified by remember { mutableStateOf(false) }
     var maintenanceMinutes by remember { mutableIntStateOf(5) }
+    val recoveryScope = rememberCoroutineScope()
+    var recoveryCode by remember { mutableStateOf("") }
+    var recoveryBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(recoveryCode) { if (recoveryCode.isNotEmpty()) { delay(180000); recoveryCode = "" } }
     LaunchedEffect(verified){if(verified){delay(60000);verified=false;password=""}}
     var error by remember { mutableStateOf<String?>(null) }
     val approve = {
@@ -403,6 +407,15 @@ private fun ParentSettingsDialog(
                 )
                 error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 13.sp) }
                 if (verified) {
+                    Button(enabled = !recoveryBusy, onClick = {
+                        recoveryScope.launch {
+                            recoveryBusy = true; recoveryCode = ""; error = null
+                            try { recoveryCode = withContext(Dispatchers.IO) { LanClient.requestParentRecovery(context).getString("code") } }
+                            catch (e: Exception) { error = e.message ?: "PC bağlantısı kurulamadı." }
+                            finally { recoveryBusy = false }
+                        }
+                    }) { Text("PC ebeveyn şifresini kurtar") }
+                    if (recoveryCode.isNotEmpty()) Text("PC kurtarma kodu: $recoveryCode · 3 dakika geçerli", fontWeight = FontWeight.Bold)
                     Text(if (DeviceControl.maintenance(context)) "Ebeveyn bakım modu etkin." else "Bakım modu kapalı.")
                     Text("Bakım süresi: $maintenanceMinutes dakika")
                     Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }

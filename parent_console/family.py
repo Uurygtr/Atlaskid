@@ -116,6 +116,26 @@ class FamilyUI:
         finally:
             self.prompting = False
 
+    def recover_password(self, bridge):
+        code = simpledialog.askstring("PC şifresini kurtar", "Tablette ebeveyn ayarlarından oluşturduğunuz 8 haneli kurtarma kodu:", parent=self.panel.window)
+        if code is None:
+            return False
+        password = simpledialog.askstring("Yeni PC ebeveyn şifresi", "En az 8 karakterlik yeni şifre:", show="*", parent=self.panel.window)
+        if password is None:
+            return False
+        repeat = simpledialog.askstring("Yeni şifreyi doğrula", "Yeni şifreyi tekrar girin:", show="*", parent=self.panel.window)
+        if repeat != password or len(password) < 8:
+            messagebox.showerror("Şifre", "Şifreler eşleşmeli ve en az 8 karakter olmalı.", parent=self.panel.window)
+            return False
+        try:
+            bridge.consume_parent_recovery(code.strip())
+            self.store.set_password(password)
+        except (PermissionError, ValueError, OSError) as error:
+            messagebox.showerror("Kurtarma başarısız", str(error), parent=self.panel.window)
+            return False
+        messagebox.showinfo("Şifre güncellendi", "PC ebeveyn şifreniz güncellendi.", parent=self.panel.window)
+        return True
+
     def open(self):
         if self.window is not None and self.window.winfo_exists():
             self.window.lift()

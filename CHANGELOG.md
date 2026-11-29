@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Tablet-authorized PC password recovery
+- Add a tablet parent-settings action that requests an eight-digit, three-minute, single-use PC password recovery code over the existing certificate-pinned connection using the paired tablet credential. PC recovery requires the code and a new password entered twice; existing family records and pairing credentials are preserved.
+- Codes are held in server memory, limited to five guesses and one issuance per tablet per 30 seconds. The tablet app exposes the action after its parent password is verified; a compromised paired tablet credential remains a security boundary. Physical end-to-end recovery is not yet verified.
+
 ### Physical tablet update — 2026-11-29
 - With parent-authorized five-minute maintenance, installed the matching-signature 26b80d2 debug APK in place on Samsung SM-X230. Pulled installed APK SHA-256 matches the built artifact; version remains 0.5.14-design.1 (20). Device Owner and ADB survived.
 - The pre-existing dedicated suspension fixture changed from suspended to unsuspended during the old version's authenticated maintenance exit. On the updated build, the parent-verified settings showed 5, 15 and 30 minute choices; 15-minute maintenance was selected. A further parent-verified test entered LOCKED and returned to NONE and the Samsung launcher, while the fixture remained unsuspended and Device Owner and ADB survived. Relevant observed restrictions cleared.

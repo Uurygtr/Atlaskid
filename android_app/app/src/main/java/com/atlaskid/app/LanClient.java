@@ -46,6 +46,11 @@ public final class LanClient {
   Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,store.getKey("atlaskid-pair",null),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),2)));
   return new String(cipher.doFinal(Base64.decode(p.getString("token",""),2)),StandardCharsets.UTF_8);
  }
+ public static JSONObject requestParentRecovery(Context c)throws Exception{
+  SharedPreferences p=c.getSharedPreferences("pair",0);
+  if(!p.contains("pin"))throw new IllegalStateException("Önce PC ile tablet eşleştirilmeli.");
+  return post(p.getString("server",""),p.getString("pin",""),"/tablet/parent-recovery",token(c),new JSONObject().put("request",true));
+ }
  public static synchronized void sync(Context c)throws Exception{
   SessionGate.ensureBoot(c);
   SharedPreferences pair=c.getSharedPreferences("pair",0),p=c.getSharedPreferences("child_session",0);if(!pair.contains("pin"))return;

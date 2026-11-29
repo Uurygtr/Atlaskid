@@ -1,5 +1,10 @@
 # Project status
 
+## Tablet-authorized PC password recovery — in progress
+
+- Implemented a short-lived, one-time code issued only to an authenticated paired tablet over pinned HTTPS. The tablet UI exposes issuance after local parent verification; the local PC recovery dialog accepts the code and a new password without clearing family records. The server trusts possession of the paired tablet credential; it cannot independently verify the tablet UI password action.
+- Validated invalid tablet tokens, expiry, rate limit, guess limit, and replay in isolated tests. Android debug build and JVM tests passed. Physical installation succeeded in-place with matching certificate; Windows packaging and physical end-to-end password recovery remain to be verified.
+
 ## Physical delivery in progress — 2026-11-29
 
 - Maintenance now persists bounded wall-clock deadlines across reboot and reconstructs monotonic remaining time. Clock rollback uses at most the originally authorized duration; repeated clock rollback and reboot can extend it, a limitation until a trusted clock is available. Android unit tests and debug build passed; physical reboot behavior has not been verified.
