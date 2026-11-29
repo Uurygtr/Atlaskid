@@ -189,7 +189,7 @@ def test_approval_session_and_expiry_are_signed(tmp_path):
 def test_parent_initiated_unlock_has_new_scoped_session(tmp_path):
     b=Bridge(tmp_path);p=b.pair(b.code);d=p['device_id']
     try:
-        body={'protocol':3,'boot_id':'boot','remaining_ms':60000,'approved':False,'state':'PAUSED_BY_PARENT','policy_client':True,'profile_id':'child'}
+        body={'protocol':3,'boot_id':'boot','remaining_ms':60000,'approved':False,'state':'PAUSED_BY_PARENT','policy_client':True,'profile_id':'child','capabilities':{'managed_enabled':False}}
         b.sync(p['token'],body);b.send_command(d,'open_device')
         with pytest.raises(ValueError):b.sync(p['token'],{**body,'profile_id':'other-child'})
         first=json.loads(b.sync(p['token'],body)['command_payload'])
