@@ -44,6 +44,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import org.json.JSONArray
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalContext
@@ -320,9 +325,8 @@ private fun WaitingHeader() {
 private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onAcademy: () -> Unit, onRequest: () -> Unit) {
     val palette=MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Text("KÜÇÜK ADIMLAR · BÜYÜK KEŞİFLER", color=palette.primary,style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp,fontWeight=FontWeight.Bold)
-        Text("Bugün ne keşfedeceksin?",color=palette.onBackground,style=MaterialTheme.typography.headlineLarge,fontWeight=FontWeight.Bold)
-        Text("Oyun zamanı için ebeveyninden onay isteyebilirsin. Bu sırada Akademi seni bekliyor.",color=palette.onBackground.copy(alpha=.75f),style=MaterialTheme.typography.bodyLarge)
+        DiscoveryCard()
+        Text("Eğlenmek için izin isteyebilir ya da Akademi’de öğrenmeye devam edebilirsin.",color=palette.onBackground.copy(alpha=.75f),style=MaterialTheme.typography.bodyLarge)
         Surface(shape=RoundedCornerShape(32.dp),color=palette.primaryContainer,modifier=Modifier.fillMaxWidth()) {
             Column(Modifier.padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("SENİN ZAMANIN",color=palette.onPrimaryContainer,style=MaterialTheme.typography.labelLarge,letterSpacing=1.5.sp)
@@ -338,6 +342,101 @@ private fun WaitingContent(remainingMs: Long, requestSent: Boolean, onAcademy: (
         }
         Text(if(requestSent)"İsteğin kaydedildi. Ebeveynin yanıt verdiğinde haber alacaksın." else "İstersen beklerken matematik alıştırması yapabilirsin.",color=palette.onBackground.copy(alpha=.72f),style=MaterialTheme.typography.bodyMedium)
         if(!DeviceControl.managed(LocalContext.current)) Text("Cihaz koruması şu anda etkin değil.",color=palette.onBackground.copy(alpha=.72f),style=MaterialTheme.typography.bodySmall)
+    }
+}
+
+private fun discoveryCards(context: Context): List<JSONObject> {
+    fun read(raw: String): List<JSONObject> = try {
+        val array = JSONArray(raw.trimStart('\uFEFF'))
+        (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+            .filter { it.optString("title").isNotBlank() && it.optString("fact").isNotBlank() }
+    } catch (_: Exception) { emptyList() }
+    val builtIn = context.resources.openRawResource(R.raw.discovery_cards).bufferedReader().use { it.readText() }
+    val custom = context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE).getString("cards", "[]") ?: "[]"
+    return read(builtIn) + read(custom)
+}
+
+@Composable
+private fun DiscoveryCard() {
+    val context = LocalContext.current
+    val library = remember(context) { context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE) }
+    var revision by remember { mutableIntStateOf(0) }
+    DisposableEffect(library) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "cards") revision++ }
+        library.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { library.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val cards = remember(revision) { discoveryCards(context) }
+    var index by remember { mutableIntStateOf(if (cards.isEmpty()) 0 else (LocalDate.now().toEpochDay() % cards.size).toInt()) }
+    var showAnswer by remember { mutableStateOf(false) }
+    if (cards.isEmpty()) return
+    val card = cards[index % cards.size]
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(30.dp), color = colors.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val today = remember { LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE", Locale.forLanguageTag("tr-TR"))) }
+            Text(today, style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(card.optString("icon", "✨"), fontSize = 40.sp)
+                Column(Modifier.weight(1f)) {
+                    Text(card.optString("topic", "Keşif"), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+                    Text(card.optString("title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.onSecondaryContainer)
+                }
+            }
+            Text(card.optString("fact"), color = colors.onSecondaryContainer, style = MaterialTheme.typography.bodyLarge)
+            Text(card.optString("question"), color = colors.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+            if (showAnswer) Text(card.optString("answer"), color = colors.primary, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { showAnswer = !showAnswer }) { Text(if (showAnswer) "Yanıtı gizle" else "Yanıtı gör") }
+                TextButton(onClick = { index = (index + 1) % cards.size; showAnswer = false }) { Text("Başka bir bilgi →") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryLibraryEditor(context: Context) {
+    var expanded by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf("") }
+    var fact by remember { mutableStateOf("") }
+    var question by remember { mutableStateOf("") }
+    var answer by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("") }
+    var revision by remember { mutableIntStateOf(0) }
+    var editing by remember { mutableIntStateOf(-1) }
+    val library = remember(context) { context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE) }
+    val customCards = remember(revision) { try { JSONArray(library.getString("cards", "[]")) } catch (_: Exception) { JSONArray() } }
+    OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) { Text(if (expanded) "İçerik düzenleyicisini kapat" else "Keşif kartı ekle") }
+    if (expanded) {
+        Text("Çocuğun ana ekranına kısa bir bilgi ve soru ekleyin.", style = MaterialTheme.typography.bodySmall)
+        for (i in 0 until customCards.length()) {
+            val saved = customCards.optJSONObject(i) ?: continue
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(saved.optString("title"), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { editing = i; title = saved.optString("title"); fact = saved.optString("fact"); question = saved.optString("question"); answer = saved.optString("answer") }) { Text("Düzenle") }
+                TextButton(onClick = {
+                    val remaining = JSONArray()
+                    for (n in 0 until customCards.length()) if (n != i) remaining.put(customCards.get(n))
+                    if (library.edit().putString("cards", remaining.toString()).commit()) { revision++; editing = -1; status = "Kart silindi." }
+                    else status = "Kart silinemedi."
+                }) { Text("Sil") }
+            }
+        }
+        OutlinedTextField(title, { title = it }, label = { Text("Başlık") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(fact, { fact = it }, label = { Text("Bilgi") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(question, { question = it }, label = { Text("Soru") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(answer, { answer = it }, label = { Text("Yanıt") }, modifier = Modifier.fillMaxWidth())
+        Button(enabled = listOf(title, fact, question, answer).all { it.isNotBlank() }, onClick = {
+            try {
+                val cards = JSONArray(library.getString("cards", "[]"))
+                val card = JSONObject().put("topic", "Ailemden keşif").put("icon", "✨").put("title", title.trim()).put("fact", fact.trim()).put("question", question.trim()).put("answer", answer.trim())
+                if (editing >= 0 && editing < cards.length()) cards.put(editing, card) else cards.put(card)
+                if (library.edit().putString("cards", cards.toString()).commit()) {
+                    title = ""; fact = ""; question = ""; answer = ""; editing = -1; revision++; status = "Kart kaydedildi. Ana ekrandaki kartlar arasına eklendi."
+                } else status = "Kart kaydedilemedi."
+            } catch (_: Exception) { status = "Kart kaydedilemedi." }
+        }) { Text("Kartı kaydet") }
+        if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -383,7 +482,11 @@ private fun ParentSettingsDialog(
     val configured = remember { auth.configured() }
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
     var verified by remember { mutableStateOf(false) }
+    var deviceOptions by remember { mutableStateOf(false) }
+    var monitoringOptions by remember { mutableStateOf(false) }
+    var pairingOptions by remember { mutableStateOf(false) }
     var maintenanceMinutes by remember { mutableIntStateOf(5) }
     val controlPrefs = remember(context) { context.getSharedPreferences("control", Context.MODE_PRIVATE) }
     var quickMaintenance by remember { mutableStateOf(controlPrefs.getBoolean("quick_maintenance", false)) }
@@ -413,9 +516,11 @@ private fun ParentSettingsDialog(
                     value = password,
                     onValueChange = { password = it; error = null },
                     label = { Text(if (configured) "Ebeveyn şifresi" else "Yeni ebeveyn şifresi") },
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = { TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) "Gizle" else "Göster") } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    singleLine = true
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 if (!configured) OutlinedTextField(
                     value = confirm,
@@ -462,9 +567,13 @@ private fun ParentSettingsDialog(
                     }
                     Text("Bakım süresi: $maintenanceMinutes dakika")
                     Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
-                    ControlSetup()
-                    MonitoringSetup()
-                    LanPairingForm(context)
+                    DiscoveryLibraryEditor(context)
+                    OutlinedButton(onClick = { deviceOptions = !deviceOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (deviceOptions) "Cihaz ayarlarını gizle" else "Cihaz ve çocuk modu") }
+                    if (deviceOptions) ControlSetup()
+                    OutlinedButton(onClick = { monitoringOptions = !monitoringOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (monitoringOptions) "İzinleri gizle" else "Analiz ve internet izinleri") }
+                    if (monitoringOptions) MonitoringSetup()
+                    OutlinedButton(onClick = { pairingOptions = !pairingOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (pairingOptions) "Bağlantıyı gizle" else "Ebeveyn paneline bağlan") }
+                    if (pairingOptions) LanPairingForm(context)
                     Text("Ebeveyn doğrulandı.", color = Color(0xFF397552), fontWeight = FontWeight.SemiBold)
                     if (requestSent) Text("Açma talebini onaylayarak sayacı başlatabilirsin.", color = Secondary, fontSize = 13.sp)
                 }

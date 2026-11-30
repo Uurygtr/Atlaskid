@@ -1,3 +1,10 @@
+## 2026-11-30 — Child discovery cards and parent settings (not deployed)
+
+- Replace the waiting screen slogan with date-aware discovery cards about time, number groups and everyday habits. Cards include a short explanation, a recall prompt and a revealable answer; emoji provide simple visual cues. Parents can add, edit and remove locally stored custom cards after authentication. Built-in cards remain bundled and are not yet editable through the interface.
+- Add a password visibility control and group existing parent device, monitoring and pairing controls. No device policy or session authorization logic changed. This is an initial tablet UI improvement, not a completed illustrated content platform or a claim of IQ gains.
+- Research: Ophuis-Cox et al., https://doi.org/10.1002/acp.4141; learning recall was studied in an elementary mathematics setting. The research does not establish IQ improvement from these cards.
+- Java 21 Android debug build and unit tests passed. Physical installation and runtime UI verification remain outstanding; no new recovery or kiosk behavior is claimed.
+
 ## 2026-11-30 — Physical YouTube application rule and recovery
 
 - Installed the signed Child APK over the existing installation with application data preserved. Device Owner and ADB remained available.

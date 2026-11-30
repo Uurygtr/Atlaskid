@@ -1,0 +1,10 @@
+[
+ {"topic":"Zamanı keşfet","icon":"🕰️","title":"Bir günde kaç saat var?","fact":"Bir gün 24 saattir. Sabah, öğle, akşam ve gece günün bölümleridir.","question":"Yarım gün kaç saattir?","answer":"12 saat"},
+ {"topic":"Takvim","icon":"📅","title":"Haftayı tanıyalım","fact":"Bir hafta 7 gündür. Pazartesiden sonra salı gelir.","question":"Cumadan sonra hangi gün gelir?","answer":"Cumartesi"},
+ {"topic":"Takvim","icon":"🌍","title":"Yıl ve mevsimler","fact":"Bir yıl 12 aydır. İlkbahar, yaz, sonbahar ve kış dört mevsimdir.","question":"Bir yılda kaç mevsim vardır?","answer":"4 mevsim"},
+ {"topic":"Matematik","icon":"🔟","title":"Deste nedir?","fact":"Aynı türden 10 nesne bir deste oluşturur.","question":"İki deste kalem kaç kalemdir?","answer":"20 kalem"},
+ {"topic":"Matematik","icon":"🥚","title":"Düzine nedir?","fact":"Aynı türden 12 nesne bir düzine oluşturur.","question":"Yarım düzine yumurta kaç yumurtadır?","answer":"6 yumurta"},
+ {"topic":"Yaşam","icon":"🧼","title":"Temiz eller","fact":"Yemekten önce ve tuvaletten sonra ellerimizi sabunla yıkarız.","question":"Ellerini ne zaman yıkayabilirsin?","answer":"Yemekten önce ve tuvaletten sonra."},
+ {"topic":"Yaşam","icon":"🚦","title":"Güvenli karşıya geçiş","fact":"Karşıya geçerken yaya geçidini kullanır, önce durur ve çevremizi kontrol ederiz.","question":"Karşıya geçmek için neresi daha güvenli?","answer":"Yaya geçidi."},
+ {"topic":"Yaşam","icon":"💧","title":"Suyu koruyalım","fact":"Dişlerimizi fırçalarken musluğu kapatmak su tasarrufuna yardımcı olur.","question":"Suyu korumak için ne yapabilirsin?","answer":"İşin yokken musluğu kapatabilirsin."}
+]
