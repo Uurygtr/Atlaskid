@@ -1,115 +1,90 @@
-# Atlaskid
+# AtlasKid
 
-Ebeveyn kontrolü ve öğrenme ödül sistemi — Android çocuk uygulaması, Windows ebeveyn paneli ve panele gömülü yerel bağlantı servisi.
+AtlasKid, çocukların öğrenme etkinliklerini ve ekran süresini ebeveynleriyle birlikte yönetmesi için geliştirilen bir uygulama ailesidir. Android çocuk uygulaması, Windows ve Android ebeveyn arayüzleri ile yerel aile bağlantısı içerir.
 
-## Güncel yönetilen cihaz önizlemesi — 16 Eylül 2026
+> **Geliştirme durumu — 30 Kasım 2026:** Ürün geliştirme ve manuel kabul testi aşamasındadır. **0.6.0-alpha nihai kabulü verilmemiştir.** Bileşen sürümleri birbirinden bağımsızdır; aşağıdaki bilgiler mağazaya yayın veya üretime hazır olma beyanı değildir.
 
-Fiziksel tablet için `Panel.cmd` kullanılır. Bağımlılıklar `requirements.txt`, geliştirme araçları `requirements-dev.txt` içindedir. Aşağıdaki CLI bölümü eski PC simülasyonunu anlatır; fiziksel cihaz kontrolünün yerine geçmez.
+## Projede neler var?
 
-- [Device Owner hazırlık raporu, A–O](docs/play-readiness/device-owner-readiness-report.md)
-- [Manuel kurulum ve 19 adımlı gerçek cihaz kabul listesi](docs/play-readiness/device-owner-acceptance.md)
-- APK: `android_app/app/build/outputs/apk/debug/app-debug.apk`, `0.4.0-managed-preview`, debug.
+| Bileşen | Konum | Durum |
+| --- | --- | --- |
+| Android Child | [`android_app/`](android_app/) | Fiziksel tablette denenmiş çocuk uygulaması; kilitli mod, Akademi ve aile iletişimi geliştirmeleri içerir. Gradle sürümü `0.5.15-dev.1`. |
+| Windows Parent | [`windows_parent/`](windows_parent/) | React arayüzü ve pywebview tabanlı yerel Windows önizlemesi. Ebeveyn yönetimi için gerçek yerel aile bağlantısını kullanır. |
+| Android Parent | [`android_parent/`](android_parent/) | Ebeveyn uygulaması ve emülatör üzerinden yerel aile bağlantısı. Gradle sürümü `0.1.3-dev.1`. |
+| iOS Parent | [`ios_parent/`](ios_parent/) | SwiftUI kaynak çalışması; macOS/Xcode derlemesi ve fiziksel cihaz kabulü doğrulanmamıştır. |
+| Akademi içeriği | [`academy/`](academy/) | Görevler, soru üreticileri ve sürümlenmiş 2. sınıf içerik paketi. |
+| Yerel servis ve alan mantığı | [`parent_console/`](parent_console/) | Cihaz eşleştirme, TLS bağlantısı, ebeveyn yönetimi, öğrenme ve ödül işlemleri. |
 
-83 Python testi, 5 alt test ve 10 Android JVM testi geçti. Derleme başarılı; Android lint 0 hata / 53 uyarı. Device Owner sonrası fiziksel kiosk kabulü yapılmadı. Bu bir Google Play yayın onayı veya production-ready beyanı değildir.
+## Öğrenme ve ekran süresi
 
-## Çalıştırma
+- Çocuk Akademi'de atanmış etkinlikleri açabilir; ebeveynler görevleri ve uygun sonuçları inceleyebilir. Öğrenme ödülleri, ebeveynin tanımladığı günlük kullanım kurallarını aşmak için kullanılmaz.
+- 2. sınıf paketi **600 test ve 6.000 soru** içerir. Mevcut uygulamada biçimi desteklenen **439 test** kullanılabilir; görsel veya süreli gösterim gerektiren **161 test** henüz etkin değildir. İçeriklerin pedagojik ve dil incelemesi tamamlanmış sayılmamalıdır.
+- Bekleme ekranında sınıf düzeyine göre **300 keşif kartı** ve bunlara bağlı **128 farklı paket görseli** bulunur. Kartlar karıştırılmış sırayla gösterilir.
+- Günlük toplam bütçe ile tek oturum süresi ayrı kavramlardır. Kullanım onayı, yönetilen cihaz ve kurtarma koşulları merkezi güvenlik kontrollerine bağlıdır.
+- `5ad0452`, iki dakikalık fiziksel oturum denemesi için korunan `CORE_SESSION_VERIFIED` referansıdır. Bu referans bütün özellikler veya sonraki APK'lar için otomatik kabul anlamına gelmez.
 
-Python 3.10 veya üzeri gerekir. Ek paket gerekmez.
+İçerik ekleme, görev atama ve test akışı için [Akademi geliştirici rehberine](docs/AKADEMI_GELISTIRICI_REHBERI_TR.md) bakın.
 
-Windows'ta `Baslat.cmd` dosyasına çift tıklayın. Alternatif olarak proje klasöründe:
+## Güvenlik ve bilinen sınırlamalar
+
+- Eşleştirilmiş aile iletişimi yerel ağ ve TLS kullanır. Aile verilerini, özel anahtarları, sertifikaları ve eşleştirme bilgilerini Git'e eklemeyin.
+- Device Owner, ADB ve çevrimdışı ebeveyn kurtarması korunmalıdır. APK güncellemesinde mevcut imza uyumluluğu ve ilgili kurtarma kanıtı kontrol edilmeli; güvenlik engelleri atlatılmamalıdır.
+- İnternet filtrelemesi DNS temellidir; şifreli DNS, doğrudan IP ve önbellek gibi yolların tamamında engelleme garanti edilmez. Ebeveynin zorunlu tuttuğu koruma kullanılamıyorsa bu durum sessizce atlanmamalıdır. Web alan adı engeli ile uygulama engeli ayrı özelliklerdir.
+- Görüşme ve konum özellikleri cihaz izni, açık kullanım göstergeleri ve mevcut aile ayarlarıyla çalışır. Tek bir başarılı deneme tüm cihaz ve ağ koşullarının doğrulandığı anlamına gelmez.
+- Üçüncü taraf uygulamaları topluca zorla sonlandırma uygulanmış değildir. Samsung Knox üzerinden olası çözüm için uygun SDK/lisans ve cihaz üstünde doğrulama gerekir.
+- Google Play ve Apple App Store yayın koşulları, uygulamaların gerçek davranışı ve hedef kitlesi üzerinden ayrıca değerlendirilmelidir.
+
+Ayrıntılı doğrulama durumu ve açık işler: [Durum raporu](docs/DURUM_RAPORU_2026-11-30_TR.md) · [Proje durum geçmişi](docs/PROJECT_STATUS.md).
+
+## Geliştirme ortamı
+
+- Windows; Windows Parent için Microsoft Edge WebView2 çalışma ortamı.
+- Python ortamı ve [`requirements.txt`](requirements.txt), [`requirements-dev.txt`](requirements-dev.txt), [`windows_parent/requirements.txt`](windows_parent/requirements.txt) bağımlılıkları.
+- Node.js ve pnpm; Windows arayüzünün bağımlılık kilidi [`windows_parent/frontend/pnpm-lock.yaml`](windows_parent/frontend/pnpm-lock.yaml) içindedir.
+- Android Studio, Android SDK ve **Java 21**. Android projeleri Gradle Wrapper kullanır; Child ve Parent `compileSdk 36` ile yapılandırılmıştır.
+- iOS derlemesi için ayrıca macOS ve uygun Xcode ortamı gerekir; bu ortamda derleme doğrulanmamıştır.
+
+### Windows Parent'ı derleme
+
+Depo kökünden, bağımlılıkları kurulmuş yalıtılmış Python ortamında:
 
 ```powershell
-python -m parent_console
+python -m pip install -r requirements.txt -r windows_parent/requirements.txt -r requirements-build.txt
+Push-Location windows_parent/frontend
+pnpm install --frozen-lockfile
+Pop-Location
+.\scripts\build_modern_windows.ps1
 ```
 
-Cihaz 60 dakika süreyle, kilitli ve simüle internet açık olarak başlar. `unlock` sayacı başlatır. Sayaç gerçek geçen zamana göre, komut beklenirken de çalışır. `status` güncel durumu gösterir; ekran sürekli yenilenmez.
+Komut, frontend'i derler ve `work/modern-windows/AtlasKidModern/` altında imzasız geliştirme paketi oluşturur. Çalıştırılabilir dosya `AtlasKidModern.exe` adını taşır. Bu önizleme mevcut aile verilerini `%LOCALAPPDATA%\AtlasKid\data\lan` altında arar; gerekli aile ve TLS dosyaları yoksa yeni bir aileyi sessizce oluşturmak yerine açılışı durdurur. Aynı yerel servisi kullanan ikinci ebeveyn panelini eş zamanlı başlatmayın.
 
-| Komut | İşlev |
-| --- | --- |
-| status | Kalan süre, kilit ve internet durumu |
-| unlock | Süre varsa cihazı aç ve sayacı başlat |
-| lock | Kilitle ve süre tüketimini durdur |
-| bonus | 15 dakika ekle |
-| bonus 5 | 5 dakika ekle |
-| internet on | Simüle interneti aç |
-| internet off | Simüle interneti kapat |
-| events | Oturum olaylarını göster |
-| help | Komut yardımı |
-| exit | Çıkış (Ctrl+C de kullanılabilir) |
+### Android uygulamalarını derleme
 
-Süre sıfırda otomatik kilitlenir. Bonus eklemek kilidi açmaz; ardından `unlock` gerekir. İnternetin kapanması süre tüketimini durdurmaz.
-
-Hızlı deneme için `python -m parent_console --minutes 0.1` ile başlayıp `unlock` yazın. Altı saniye sonra `status` ile otomatik kilidi kontrol edin.
-
-Olaylar UTC zamanlarıyla `logs/events.log` dosyasına JSON satırları olarak eklenir. Farklı konum için `--log yol` kullanılabilir. Yazma hatası olursa uyarı verilir ve olaylar bellekte korunur. Loglar Git tarafından yok sayılır. Her açılış yeni bir simülasyon başlatır; kalan süre ve cihaz durumu oturumlar arasında kaydedilmez.
-
-## Test
+Java 21 ve Android SDK yollarını ortamınıza göre ayarladıktan sonra:
 
 ```powershell
-python -m unittest discover -s tests -v
+Push-Location android_app
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
+Pop-Location
+
+Push-Location android_parent
+.\gradlew.bat :app:assembleDebug
+Pop-Location
 ```
 
-## Yapı
+Debug APK'lar ilgili projenin `app/build/outputs/apk/debug/` klasöründe oluşur. Bunlar yayın imzalı paket değildir. Fiziksel cihaza kurmadan önce imza uyumluluğunu, etkin test durumunu ve güvenli kurtarma koşullarını doğrulayın; uygulamayı kaldırarak veya veri silerek güncellemeyin.
 
-- `parent_console/`: terminal arayüzü ve arka plan sayacı
-- `mock_device/`: sahte cihaz davranışları
-- `shared/`: ortak olay modeli
-- `tests/`: davranış ve gerçek konsol süreci testleri
-- `docs/`: kapsam ve kabul senaryosu
-- `android_app/`: ilerisi için ayrılmış boş iskelet
+### Python testleri
 
-Bu sürüm bilgisayarın gerçek internetini veya kilidini değiştirmez. Android Studio, ADB ve tablet entegrasyonu içermez.
+```powershell
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
+```
 
-## Düğmeli masaüstü paneli
+Derlemenin veya otomatik testlerin başarılı olması fiziksel cihazda uçtan uca kabul testi yerine geçmez.
 
-`Panel.cmd` dosyasına çift tıklayın veya `python -m parent_console.gui` çalıştırın. Terminal simülasyonundan çıktıktan sonra paneli açın; iki arayüz ayrı simülasyon oturumlarıdır.
+## Repo düzeni ve eski prototip
 
-Panelde kalan süre otomatik güncellenir. Cihazı aç, Kilitle, +15 dakika ve internet düğmeleri ile kontrol edin. Süre dolunca otomatik kilitlenir. Olaylar pencerede ve `logs/panel.log` dosyasında tutulur. Pencere kapatılıp açıldığında yeni bir 60 dakikalık oturum başlar. Hızlı test: `python -m parent_console.gui --minutes 0.1`.
+`shared/` ortak modelleri, `tests/` otomatik testleri, `docs/` proje ve kabul belgelerini içerir. `mock_device/`, `Baslat.cmd`, `Panel.cmd` ve eski Tkinter/terminal akışları tarihsel PC prototipi veya simülasyonuyla ilgilidir; modern Windows Parent ile aynı uygulama olarak değerlendirilmemelidir.
 
-Panel Python ile gelen Tkinter kullanır. Tkinter içermeyen Python kurulumlarında Tcl/Tk bileşeni gerekir. Arayüz testleri pencere oluşturabilen bir masaüstü oturumu gerektirir.
-
-## Örnek kullanım özeti
-
-Panelin üstündeki **Kullanım özeti** düğmesi internet alan adlarını ve YouTube video başlığı/kanal/izlenen süre tablosunu açar. Tüm kayıtlar kurgusal demo verisidir; gerçek geçmiş toplanmaz. Ayrıntılar: `docs/usage-tracking.md`.
-
-## Ebeveyn ve günlük rutinler
-
-Panel ilk açılışta en az 8 karakterli ebeveyn şifresi oluşturmanızı ister. Çocuk uygulaması demo penceresinin X/Alt+F4 veya çıkış düğmesiyle kapatılması, görev yönetimi ve toplu cihaz işlemleri şifre ister. Ebeveyn panelinin kendisi normal kapanır. Windows Görev Yöneticisi, terminali kapatma, dosyaları değiştirme veya bilgisayarı kapatma engellenmez; bu bir işletim sistemi koruması değildir. Terminal sürümü şifreli değildir.
-
-Günlük görevler bölümünde görev adı ve HH:MM saatiyle ekleyin, seçili görevi kaldırın veya bugün tamamlandı işaretleyin. Hatırlatıcılar isteğe bağlıdır; panel açıkken, yerel saatte her görev için günde bir kez gösterilir. Geçmiş saatte bekleyen görevler açılışta hatırlatılır. Onaylamak görevi tamamlamaz. Ebeveyn görev penceresini işiniz bitince kapatın.
-
-Şifre PBKDF2-SHA256 ile tuzlanmış özet olarak, görevlerle birlikte Git dışında tutulan data/family.json dosyasında saklanır. Şifre kurtarma arayüzü henüz yoktur.
-
-Tüm uygulamaları sonlandır kontrolü yalnızca sahte uygulama listesini temizler ve sahte cihazı kilitler. Tableti kapat yalnızca simüle cihazı kapatır; aynı düğmeyle simülasyon tekrar başlatılabilir. Gerçek tablet kapatma veya uygulama sonlandırma entegrasyonu yoktur.
-
-Kullanım özetinde oyunlar için başlangıç/bitiş ve oynama süresi içeren ayrı DEMO sekmesi bulunur. Bu veriler gerçek oyun takibi değildir.
-
-## Çocuk uygulamasından çıkış ve konum
-
-**Çocuk uygulaması · DEMO** ayrı bir çocuk ekranı açar. X, Alt+F4 ve Uygulamadan çık aynı ebeveyn şifresini sorar; yanlış şifre veya iptal pencereyi açık bırakır. Doğru şifre çocuk ekranını kapatıp simülasyonu kilitler. Şifre uygulama içindeki kurulumda belirlenir; kodda ortak sabit şifre yoktur. Ebeveyn panelini kapatmak bütün PC demo sürecini kapatır; gerçek tablette bağımsız koruma henüz yoktur.
-
-**Tablet konumu** ebeveyn şifresinden sonra açılır. Başlangıçta konum yoktur. Örnek konum göster düğmesi sabit, cihaza ait olmayan koordinat, kayıt zamanı ve doğruluk gösterir. Gerçek GPS veya ağ isteği yapılmaz. Gerçek tablet konumu ve tablette şifreli çıkış Android aşamasının gereksinimleridir; cihaz eşleştirme, görünür izinler ve işletim sistemi davranışları o aşamada doğrulanacaktır.
-
-## Güncel panel erişimi ve canlı demo haritası
-
-Ebeveyn paneli açılışı, görevler, konum ve toplu cihaz işlemleri artık şifre sormaz. Şifre yalnızca çocuk ekranının çıkışında doğrulanır. Henüz şifre belirlenmediyse çocuk ekranını ilk açarken bir defalık şifre oluşturulur.
-
-Tablet konumu penceresi açılır açılmaz şematik haritada örnek tablet işaretçisi saniyede bir hareket eder; demo koordinatları ve güncelleme saati yenilenir. Harita gerçek coğrafi altlık değildir; yerler ve rota kurgusaldır. Sinyali kes düğmesi son örnek noktayı sabitler, Demoyu sürdür animasyonu başlatır. Gerçek GPS verisi veya harita servisi kullanılmaz. Bu bölüm önceki şifre/konum davranışı açıklamalarının yerine geçer.
-
-## Google Play hazırlığı
-
-[İzin akışı, veri politikası taslağı ve yayın kontrol listesi](docs/play-readiness/README.md). Durum: dokümantasyon hazır; Android uygulaması ve Google Play onayı henüz yok.
-
-## Kalıcı 24 saatlik hak — güncel panel davranışı
-
-Normal `python -m parent_console.gui` açılışı `data/device.json` kaydını kullanır. İlk başlangıçta 60 dakika verilir; bu başlangıçtan itibaren her 24 saatte hak 60 dakikaya yenilenir ve kilitli başlar. Eski süre/bonus birikmez. Takvim gece yarısı esas alınmaz. Paneli tekrar açmak hak vermez; süre, kilit, güç ve internet durumu saklanır.
-
-Süre + / − düğmesi kalan süreye dakika ekler/çıkarır; eksi sonuç sıfıra indirilip kilitlenir. +15 dk düğmesi kalır. Görev yönetiminde Bugün tamamlandı ebeveyn onayıdır ve ödül dakikasını sorar. Aynı görev kimliği ve yerel gün için ödül bir kez verilir; tekrar açılış bunu sıfırlamaz. Görevin fiziksel olarak tamamlanması ebeveynin doğrulamasına dayanır; otomatik soru doğrulaması henüz yoktur.
-
-Panel açıkken geçen zaman monotonik saatle ölçülür. Kilitliyken zaman tüketilmez. Kilit açıkken süreç kapanırsa tekrar açılışta aradaki zaman da düşülür; bu nedenle çıkmadan önce Kilitle kullanılabilir. Kayıt bozuksa yeni hak yaratılmaz; açılış hata verir. İkinci kalıcı panel aynı kaydı açamaz.
-
-`--minutes 0.1` açıkça geçici deneme oturumudur; kalıcı hakkı değiştirmez. Terminal sürümü de geçici demodur. Üretim koruması değildir: yerel dosyaları silme/değiştirme, bilgisayar saatini ileri alma veya demo komutlarını kullanma PC prototipinde önlenmez. Güvenilir sunucu saati ve Android cihaz koruması henüz uygulanmadı. Önceki her açılışta yeni oturum açıklaması sadece geçici demolara aittir.
-
-## Ebeveyn Analiz ve güçlendirilmiş yerel kayıt
-
-Kullanım özeti artık **Ebeveyn Analiz** düğmesinden açılır; günlük/haftalık/aylık/yıllık grafikler ve DEMO/PC simülasyonu kaynak seçimi sunar. [Güncel güvenlik sınırları, saat davranışı ve analiz açıklaması](docs/security-and-analysis.md). Önceki düz JSON süre kaydı ilk açılışta yedeklenerek korumalı biçime taşınır.
+Kişisel aile verileri ve yerel kurulum artefaktları Git geçmişinin yerine geçmez. Sürümlü kaynakları ve korunmuş `CORE_SESSION_VERIFIED` temelini değiştirmeden çalışma yürütün.
