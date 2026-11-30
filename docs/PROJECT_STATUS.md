@@ -1,3 +1,10 @@
+## 2026-11-30 — Illustrated discovery cards and physical installation
+
+- Add an original generated discovery landscape and separate grade 1, 2 and 3 card sets; a verified parent can select the grade and add, edit or remove personal cards. Bundled cards remain packaged resources. General authorization for safe data-preserving routine APK updates is recorded in AGENTS.md.
+- Java 21 Android debug build and unit tests passed. Installed the updated signed APK over the previous physical Samsung installation with data preserved. Device Owner, ADB and the parent-authorized always-on VPN package remained present.
+- The installed build retained maintenance through reboot; offline recovery exited Lock Task and released the isolated suspension fixture. The fixture policy was restored and managed mode restarted, leaving the separately parent-blocked YouTube package suspended. Card answer reveal and navigation were verified on-device. The parent-authenticated editor and grade selector were not exercised on-device.
+- DNS-only mandatory web protection remains guarded; full web filtering and active-session app blocking are not accepted. The artwork is one shared landscape, not a distinct illustration for each card.
+
 ## 2026-11-30 — Child discovery cards and parent settings (not deployed)
 
 - Replace the waiting screen slogan with date-aware discovery cards about time, number groups and everyday habits. Cards include a short explanation, a recall prompt and a revealable answer; emoji provide simple visual cues. Parents can add, edit and remove locally stored custom cards after authentication. Built-in cards remain bundled and are not yet editable through the interface.

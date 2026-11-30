@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -353,7 +354,11 @@ private fun discoveryCards(context: Context): List<JSONObject> {
     } catch (_: Exception) { emptyList() }
     val builtIn = context.resources.openRawResource(R.raw.discovery_cards).bufferedReader().use { it.readText() }
     val custom = context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE).getString("cards", "[]") ?: "[]"
-    return read(builtIn) + read(custom)
+    val grade = context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE).getInt("grade", 2)
+    return read(builtIn).filter { card ->
+        val grades = card.optJSONArray("grades") ?: return@filter true
+        (0 until grades.length()).any { grades.optInt(it) == grade }
+    } + read(custom)
 }
 
 @Composable
@@ -362,7 +367,7 @@ private fun DiscoveryCard() {
     val library = remember(context) { context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE) }
     var revision by remember { mutableIntStateOf(0) }
     DisposableEffect(library) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "cards") revision++ }
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "cards" || key == "grade") revision++ }
         library.registerOnSharedPreferenceChangeListener(listener)
         onDispose { library.unregisterOnSharedPreferenceChangeListener(listener) }
     }
@@ -376,6 +381,7 @@ private fun DiscoveryCard() {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val today = remember { LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE", Locale.forLanguageTag("tr-TR"))) }
             Text(today, style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
+            Image(painter = painterResource(R.drawable.discovery_landscape), contentDescription = "Kitaplar ve roketle keşif manzarası", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(20.dp)))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(card.optString("icon", "✨"), fontSize = 40.sp)
                 Column(Modifier.weight(1f)) {
@@ -406,8 +412,15 @@ private fun DiscoveryLibraryEditor(context: Context) {
     var editing by remember { mutableIntStateOf(-1) }
     val library = remember(context) { context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE) }
     val customCards = remember(revision) { try { JSONArray(library.getString("cards", "[]")) } catch (_: Exception) { JSONArray() } }
+    var grade by remember { mutableIntStateOf(library.getInt("grade", 2)) }
     OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) { Text(if (expanded) "İçerik düzenleyicisini kapat" else "Keşif kartı ekle") }
     if (expanded) {
+        Text("Keşif kartlarının sınıf düzeyi", fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            (1..3).forEach { level ->
+                FilterChip(selected = grade == level, onClick = { if (library.edit().putInt("grade", level).commit()) grade = level }, label = { Text("$level. sınıf") })
+            }
+        }
         Text("Çocuğun ana ekranına kısa bir bilgi ve soru ekleyin.", style = MaterialTheme.typography.bodySmall)
         for (i in 0 until customCards.length()) {
             val saved = customCards.optJSONObject(i) ?: continue

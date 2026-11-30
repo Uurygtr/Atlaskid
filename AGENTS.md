@@ -4,7 +4,8 @@
 - Treat the OneDrive working tree as potentially newer than the remote. Inspect status, source version and commit before editing.
 - Never commit credentials, private keys, local databases, personal data, IDE state, or build outputs. Verify third-party asset licenses.
 - Do not change the application ID, enable restrictive device policies, remove device ownership, reset a device, or delete accounts without explicit authorization and a verified recovery plan.
-- Do not publish, tag releases, merge, deploy, or incur costs without explicit authorization. For pushes, inspect the exact staged content and summarize security and changes.
+- The owner grants standing authorization for routine, safe APK updates that preserve application data, Device Owner, ADB, authentication and recovery; verify signature compatibility and perform any required installation-specific recovery checks. Do not ask again for routine updates. Destructive, high-risk or security-weakening actions are excluded and require explicit authorization and a verified recovery plan.
+- Do not publish, tag releases, merge, perform other deployments, or incur costs without explicit authorization. For pushes, inspect the exact staged content and summarize security and changes.
 - Preserve existing behavior and run relevant tests. Record failures, limitations, and manual tests truthfully.
 - Maintain CHANGELOG.md and docs/PROJECT_STATUS.md for meaningful milestones. Do not claim release readiness or a verified version without evidence.
 - Communicate with the owner in Turkish; use English for technical identifiers and documentation.
