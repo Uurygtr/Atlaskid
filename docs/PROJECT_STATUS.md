@@ -1,3 +1,10 @@
+## 2026-11-30 — Academy packages and learning dialog
+
+- Integrate 300 discovery cards and 128 packaged illustrations. Grade filtering and shuffled, non-repeating rounds run on the physical tablet. Integrate 439 compatible tests from the 600-test grade-two package; 161 media/timed tests and pedagogical review remain outstanding.
+- Seven package task categories were explicitly added to the real family's local task database and appeared on the tablet; family data is not in Git. The learning dialog no longer reopens on the polling cycle after Back. A physical Back test, installation-scoped reboot and offline isolated-fixture recovery passed; the test rule was restored and managed mode resumed.
+- Android build and unit tests passed with Java 21. Samsung Knox process termination is a potential licensed capability, not implemented or validated. DNS-only filtering is not complete internet protection. The 0.6.0-alpha release remains unaccepted.
+- See `AKADEMI_GELISTIRICI_REHBERI_TR.md` and `DURUM_RAPORU_2026-11-30_TR.md` for details and limits.
+
 ## 2026-11-30 — Collapsible quick maintenance
 
 - Present the already enabled passwordless quick-maintenance controls as the same show/hide section used by other settings. The switch changes section visibility only, retains the passwordless-access warning and leaves maintenance authorization and recovery behavior unchanged.
