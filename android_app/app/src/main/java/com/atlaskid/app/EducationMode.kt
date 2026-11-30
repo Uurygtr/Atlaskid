@@ -90,6 +90,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
  var offlinePractice by remember{mutableStateOf(false)}
  var offlineReading by remember{mutableStateOf(false)}
  var status by remember{mutableStateOf(prefs.getString("attempt_status","") ?: "")}
+ var showAttempt by remember{mutableStateOf(status=="STARTED" && attempt!=null)}
  LaunchedEffect(Unit){
   if(!preview && !fromWaiting)SessionGate.event(c,ChildStateMachine.Event.TASK)
   while(true){
@@ -129,7 +130,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
     FilledTonalButton(enabled=!busy&&group!="PENDING_PARENT",onClick={scope.launch{
      busy=true
      try{val reply=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){LanClient.task(c,"/attempts",JSONObject().put("taskId",task.getString("id")))}
-      attempt=reply;status="STARTED";feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();
+      attempt=reply;status="STARTED";showAttempt=true;feedback="";explanations="";prefs.edit().putString("active_attempt",reply.toString()).putString("attempt_status",status).commit();
       EventJournal.recordAt(c,"learning-start-"+reply.getString("attemptId"),"LEARNING_TASK_STARTED",System.currentTimeMillis(),JSONObject().put("attemptId",reply.getString("attemptId")));message=""
      }catch(e:Exception){message="Başlatılamadı: ${e.message}"}finally{busy=false}
     }},modifier=Modifier.fillMaxWidth().heightIn(min=85.dp),shape=RoundedCornerShape(24.dp)){
@@ -149,7 +150,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
  }
  if(offlinePractice)OfflineMathPractice(onClose={offlinePractice=false})
  if(offlineReading)OfflineReadingPractice(onClose={offlineReading=false})
- if(attempt!=null&&status=="STARTED"){
+ if(attempt!=null){
   val current=attempt!!
   val questions=current.getJSONArray("questions")
   val answers=remember(current.optString("attemptId")){mutableStateListOf<String>().apply{repeat(questions.length()){add("")}}}
@@ -157,7 +158,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
   var showHints by rememberSaveable(current.optString("attemptId")){mutableStateOf(false)}
   var questionIndex by rememberSaveable(current.optString("attemptId")){mutableIntStateOf(0)}
   val flagged=remember(current.optString("attemptId")){mutableStateListOf<Int>()}
-  AlertDialog(onDismissRequest={status=""},title={Text(current.getString("title"))},text={
+  if(status=="STARTED" && showAttempt) AlertDialog(onDismissRequest={showAttempt=false},title={Text(current.getString("title"))},text={
    Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())){
     if(!current.isNull("passage")){
      Text("Okuma zamanı",fontWeight=FontWeight.Bold,fontSize=18.sp)
@@ -215,7 +216,7 @@ fun EducationMode(preview: Boolean, fromWaiting: Boolean = false, onExitPreview:
     if(!preview&&status=="PENDING_PARENT")SessionGate.event(c,ChildStateMachine.Event.SUBMIT)
     message=""
    }catch(e:Exception){message="Gönderilemedi. Cevapların bu ekranda duruyor; tekrar deneyebilirsin."}finally{busy=false}
-  }}){Text("Kontrol için gönder")}},dismissButton={TextButton(onClick={status=""}){Text("Geri")}})
+  }}){Text("Kontrol için gönder")}},dismissButton={TextButton(onClick={showAttempt=false}){Text("Geri")}})
  }
 }
 
