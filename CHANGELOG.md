@@ -1,3 +1,9 @@
+## 2026-11-30 — Physical YouTube application rule and recovery
+
+- Installed the signed Child APK over the existing installation with application data preserved. Device Owner and ADB remained available.
+- On the Samsung tablet the explicitly parent-defined YouTube application rule suspended the installed YouTube package in managed Lock Task mode. Offline parent maintenance exited Lock Task and released both YouTube and the isolated test fixture; maintenance survived reboot. The isolated fixture rule was restored and the parent-defined YouTube rule retained.
+- This does not establish application blocking during an approved session: mandatory web protection remains guarded because the DNS-only filter does not establish complete coverage. No approval guard was bypassed and filtering was not disabled. Browser tests and final product acceptance remain separate.
+
 ## 2026-11-30 — Parent-defined YouTube application rule (physical validation pending)
 
 - Permit only the launchable YouTube package, when explicitly targeted by a parent application rule, in addition to ordinary non-system apps. Essential and unknown preinstalled packages remain exempt; owned restrictions retain existing recovery behavior. Expose YouTube in Windows application selectors independently of web rules.
