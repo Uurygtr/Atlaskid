@@ -1,6 +1,7 @@
 """Server-authoritative tasks, attempts and unique rewards. No client answer keys."""
 from academy.content.mathematics.generator import SKILLS as MATH_SKILLS, generate as generate_math
 from academy.content.english.generator import generate as generate_english
+from academy.content.pack_loader import compatible_tests, to_attempt
 from dataclasses import dataclass
 import json
 import secrets
@@ -48,6 +49,9 @@ class ChildProgress:
     minutes_earned: int
 
 TASKS=[Task('math-5','5 matematik sorusu','matematik',10,4,12),Task('reading','10 dakika kitap oku','okuma',15),Task('room','Odanı topla','günlük sorumluluklar',10)]
+PACK_CATEGORIES={'mathematics':'matematik','turkish':'kelime bilgisi','reading':'okuma','life-science':'özel görev','english':'İngilizce','logic':'mantık','stem':'özel görev'}
+PACK_LABELS={'mathematics':'Matematik','turkish':'Türkçe','reading':'Okuma','life-science':'Hayat bilgisi','english':'İngilizce','logic':'Mantık','stem':'STEM'}
+
 CATEGORIES=('matematik','okuma','kelime bilgisi','İngilizce','mantık','hafıza','günlük sorumluluklar','fiziksel aktivite','özel görev')
 
 # Original short story and comprehension questions. Expected answers stay server-side.
@@ -94,7 +98,7 @@ class RewardEngine:
             dict(id='reading-story',title='Hikâyeyi oku ve keşfet',category='okuma',minutes=10,min_age=7,max_age=12,difficulty=1,enabled=True,validation='parent',contentKind='reading_comprehension',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))),
             dict(id='language',title='İngilizce kelime keşfi',category='İngilizce',minutes=10,min_age=3,max_age=17,difficulty=1,enabled=True,validation='parent',contentKind='english_vocabulary',questionCount=5,minimumCorrect=4,weekDays=list(range(1,8))),
             dict(id='exercise',title='10 dakika hareket et',category='fiziksel aktivite',minutes=10,enabled=True,validation='parent'),
-            dict(id='custom',title='Özel görev',category='özel görev',minutes=10,enabled=True,validation='parent')]
+            dict(id='custom',title='Özel görev',category='özel görev',minutes=10,enabled=True,validation='parent')]+[dict(id='pack-'+key,title='2. sınıf · '+PACK_LABELS[key],category=category,minutes=10,min_age=7,max_age=8,difficulty=1,enabled=True,validation='parent',contentKind='academy_pack',packCategory=key,questionCount=10,minimumCorrect=7,maxRewardsPerDay=1,weekDays=list(range(1,8))) for key,category in PACK_CATEGORIES.items()]
     def configure(self,device,raw):
         t={'min_age':3,'max_age':17,'difficulty':1,'maxRewardsPerDay':1,'enabled':True,'validation':'parent','weekDays':list(range(1,8)),**raw}
         if type(t['maxRewardsPerDay']) is not int or not 1<=t['maxRewardsPerDay']<=20:raise ValueError('Invalid daily reward count')
@@ -102,10 +106,15 @@ class RewardEngine:
         if type(t.get('minutes')) is not int or not 1<=t['minutes']<=120 or type(t['enabled']) is not bool:raise ValueError('Invalid reward/enabled')
         if any(type(t[k]) is not int for k in ('min_age','max_age','difficulty')) or not 3<=t['min_age']<=t['max_age']<=17 or not 1<=t['difficulty']<=10:raise ValueError('Invalid age/difficulty')
         if t['validation'] not in ('parent','automatic'):raise ValueError('Invalid validation')
-        if t.get('contentKind') is not None and (t['category'],t['contentKind']) not in (('okuma','reading_comprehension'),('okuma','physical_book'),('İngilizce','english_vocabulary')):raise ValueError('Invalid content kind')
+        if t.get('contentKind') is not None and t['contentKind']!='academy_pack' and (t['category'],t['contentKind']) not in (('okuma','reading_comprehension'),('okuma','physical_book'),('İngilizce','english_vocabulary')):raise ValueError('Invalid content kind')
+        if t.get('contentKind')=='academy_pack':
+            if PACK_CATEGORIES.get(t.get('packCategory'))!=t['category'] or t['validation']!='parent' or not compatible_tests(t['packCategory']):raise ValueError('Geçersiz Akademi paketi veya ebeveyn kontrolü.')
+            t['questionCount']=10;t['minimumCorrect']=7
         if t.get('contentKind')=='physical_book' and t['validation']!='parent':raise ValueError('Physical book reading requires parent verification')
         if not isinstance(t['weekDays'],list) or any(type(d) is not int or not 1<=d<=7 for d in t['weekDays']):raise ValueError('Invalid schedule')
-        if t['category']=='matematik':
+        if t.get('contentKind')=='academy_pack':
+            pass
+        elif t['category']=='matematik':
             t.setdefault('mathSkills',['addition'])
             if not isinstance(t['mathSkills'],list) or not 1<=len(t['mathSkills'])<=len(MATH_SKILLS) or any(not isinstance(x,str) or x not in MATH_SKILLS for x in t['mathSkills']) or len(set(t['mathSkills']))!=len(t['mathSkills']):raise ValueError('Invalid mathematics skills')
             t.setdefault('questionCount',5);t.setdefault('minimumCorrect',4)
@@ -156,7 +165,13 @@ class RewardEngine:
         active=self.db.execute("SELECT id,questions,task FROM attempts WHERE device=? AND boot=? AND status='STARTED' ORDER BY created DESC LIMIT 1",(device,boot)).fetchone()
         if active and active[2]==task_id:return self.public_attempt(active[0],active[1],self.definition(active[0],task_id))
         questions=[]
-        if task['category']=='matematik':
+        if task.get('contentKind')=='academy_pack':
+            candidates=compatible_tests(task['packCategory'])
+            if not candidates:raise ValueError('Uygun Akademi testi bulunamadı.')
+            chosen=candidates[secrets.randbelow(len(candidates))]
+            questions=to_attempt(chosen)
+            task={**task,'passage':chosen.get('passage'),'minimumCorrect':chosen['minimum_correct'],'contentVersion':chosen['content_version'],'packTestId':chosen['test_id']}
+        elif task['category']=='matematik':
             skills=task.get('mathSkills',['addition'])
             for i in range(task.get('questionCount',5)):
                 questions.append(generate_math(skills[secrets.randbelow(len(skills))],task.get('difficulty',1),i))

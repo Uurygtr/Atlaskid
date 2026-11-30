@@ -352,7 +352,7 @@ private fun discoveryCards(context: Context): List<JSONObject> {
         (0 until array.length()).mapNotNull { array.optJSONObject(it) }
             .filter { it.optString("title").isNotBlank() && it.optString("fact").isNotBlank() }
     } catch (_: Exception) { emptyList() }
-    val builtIn = context.resources.openRawResource(R.raw.discovery_cards).bufferedReader().use { it.readText() }
+    val builtIn = context.resources.openRawResource(R.raw.ak_discovery_cards).bufferedReader().use { it.readText() }
     val custom = context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE).getString("cards", "[]") ?: "[]"
     val grade = context.getSharedPreferences("discovery_library", Context.MODE_PRIVATE).getInt("grade", 2)
     return read(builtIn).filter { card ->
@@ -413,9 +413,16 @@ private fun DiscoveryArtwork(card: JSONObject, modifier: Modifier = Modifier) {
     val title = card.optString("title").lowercase(Locale.forLanguageTag("tr-TR"))
     val topic = card.optString("topic").lowercase(Locale.forLanguageTag("tr-TR"))
     val count = when { "düzine" in title -> 12; "deste" in title || "on nesneyi" in title -> 10; else -> 0 }
+    val context = LocalContext.current
+    val artwork = card.optString("illustration", "")
+    val artworkId = remember(artwork) {
+        if (Regex("ak_discovery_[0-9a-f]{14}").matches(artwork)) context.resources.getIdentifier(artwork, "drawable", context.packageName) else 0
+    }
     Surface(modifier = modifier, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().padding(12.dp)) {
-            if (count > 0) {
+            if (artworkId != 0) {
+                Image(painterResource(artworkId), contentDescription = card.optString("illustrationAlt", card.optString("topic", "Keşif görseli")), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            } else if (count > 0) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(if (count == 12) "DÜZİNE" else "DESTE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Canvas(Modifier.fillMaxWidth().height(90.dp)) {

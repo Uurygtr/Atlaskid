@@ -1,0 +1,4202 @@
+[
+  {
+    "id": "ak-001-1",
+    "topic": "Takvim",
+    "title": "Hafta halkası",
+    "fact": "Günlerin sırası her hafta tekrarlanır.",
+    "question": "Pazar bitince hafta sırasının başında hangi gün gelir?",
+    "answer": "Pazartesi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_ed5c43eb5fdb55",
+    "illustrationAlt": "Pzt → Sal → Çar → Per → Cum → Cmt → Paz"
+  },
+  {
+    "id": "ak-001-2",
+    "topic": "Takvim",
+    "title": "İki gün ilerle",
+    "fact": "Hafta şeridinde her ok bir gün ilerletir.",
+    "question": "Salıdan iki ok ilerlersen nereye ulaşırsın?",
+    "answer": "Perşembeye.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_ed5c43eb5fdb55",
+    "illustrationAlt": "Pzt → Sal → Çar → Per → Cum → Cmt → Paz"
+  },
+  {
+    "id": "ak-001-3",
+    "topic": "Takvim",
+    "title": "Hafta sonu planı",
+    "fact": "Cumartesi ile pazar hafta sonunu oluşturur.",
+    "question": "Cuma günü başlayan üç günlük bir planın son günü hangisidir?",
+    "answer": "Pazar.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2e2ab3896af49e",
+    "illustrationAlt": "Cum → Cmt → Paz"
+  },
+  {
+    "id": "ak-002-1",
+    "topic": "Takvim",
+    "title": "Takvim yaprağı",
+    "fact": "Takvimde günler aylara ayrılır.",
+    "question": "Şubattan hemen sonraki yaprak hangi aya ait?",
+    "answer": "Mart.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_0ca1bde5ce9c36",
+    "illustrationAlt": "Ocak → Şubat → Mart → Nisan"
+  },
+  {
+    "id": "ak-002-2",
+    "topic": "Takvim",
+    "title": "Sıra numarası",
+    "fact": "Ocak yılın ilk ayıdır.",
+    "question": "Şubat ikinci aysa nisan kaçıncı aydır?",
+    "answer": "Dördüncü.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_0ca1bde5ce9c36",
+    "illustrationAlt": "Ocak → Şubat → Mart → Nisan"
+  },
+  {
+    "id": "ak-002-3",
+    "topic": "Takvim",
+    "title": "Ay farkı",
+    "fact": "Ayların yıl içindeki sırası değişmez.",
+    "question": "Ocak başından nisan başına kaç ay geçer?",
+    "answer": "Üç ay.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_0ca1bde5ce9c36",
+    "illustrationAlt": "Ocak → Şubat → Mart → Nisan"
+  },
+  {
+    "id": "ak-003-1",
+    "topic": "Takvim",
+    "title": "Ayın yeni sayfası",
+    "fact": "Yeni ayın ilk günü 1 ile gösterilir.",
+    "question": "Mayıs başlarken takvime hangi sayıyı yazarsın?",
+    "answer": "1.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2fb08c0fffd95c",
+    "illustrationAlt": "30 Nisan → 1 Mayıs"
+  },
+  {
+    "id": "ak-003-2",
+    "topic": "Takvim",
+    "title": "Nisanın sonu",
+    "fact": "Nisan 30 gün sürer.",
+    "question": "30 Nisandan bir gün sonra tarih nedir?",
+    "answer": "1 Mayıs.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2fb08c0fffd95c",
+    "illustrationAlt": "30 Nisan → 1 Mayıs"
+  },
+  {
+    "id": "ak-003-3",
+    "topic": "Takvim",
+    "title": "İki tarihli gezi",
+    "fact": "Ay değişse de birbirini izleyen tarihler arasındaki süre bir gündür.",
+    "question": "28 Nisandan 2 Mayısa kaç gün geçer?",
+    "answer": "Dört gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_89e4b1aa3d94d3",
+    "illustrationAlt": "28 Nisan → 30 Nisan → 2 Mayıs"
+  },
+  {
+    "id": "ak-004-1",
+    "topic": "Takvim",
+    "title": "Kısa ay",
+    "fact": "Şubat diğer aylardan kısadır.",
+    "question": "Bir ay adı seçmen gerekse en kısa ay hangisi olur?",
+    "answer": "Şubat.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_bf01dccf0f3e4f",
+    "illustrationAlt": "Şubat 2027: 28 → Mart 2027: 1"
+  },
+  {
+    "id": "ak-004-2",
+    "topic": "Takvim",
+    "title": "Şubatın bitişi",
+    "fact": "2027 yılında şubat 28 gündür.",
+    "question": "28 Şubat 2027'nin ertesi günü hangi tarihtir?",
+    "answer": "1 Mart 2027.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_bf01dccf0f3e4f",
+    "illustrationAlt": "Şubat 2027: 28 → Mart 2027: 1"
+  },
+  {
+    "id": "ak-004-3",
+    "topic": "Takvim",
+    "title": "Kısa ayı karşılaştır",
+    "fact": "31 günlük mart, 28 günlük bir şubattan daha uzundur.",
+    "question": "2027'nin martı şubatından kaç gün uzundur?",
+    "answer": "Üç gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_bf01dccf0f3e4f",
+    "illustrationAlt": "Şubat 2027: 28 → Mart 2027: 1"
+  },
+  {
+    "id": "ak-005-1",
+    "topic": "Takvim",
+    "title": "Farklı yaprak",
+    "fact": "Bazı yıllarda takvimde 29 Şubat görülür.",
+    "question": "Bu ek yaprak hangi ayın içindedir?",
+    "answer": "Şubatın.",
+    "grades": [
+      1
+    ],
+    "sourceId": "leap",
+    "illustration": "ak_discovery_86243d5d66c978",
+    "illustrationAlt": "2028: 28 Şubat → 29 Şubat → 1 Mart"
+  },
+  {
+    "id": "ak-005-2",
+    "topic": "Takvim",
+    "title": "Ek gün",
+    "fact": "2028'de şubatın 29. günü vardır.",
+    "question": "28 Şubat 2028'den iki gün sonra tarih nedir?",
+    "answer": "1 Mart 2028.",
+    "grades": [
+      2
+    ],
+    "sourceId": "leap",
+    "illustration": "ak_discovery_86243d5d66c978",
+    "illustrationAlt": "2028: 28 Şubat → 29 Şubat → 1 Mart"
+  },
+  {
+    "id": "ak-005-3",
+    "topic": "Takvim",
+    "title": "Artık yıl hesabı",
+    "fact": "Artık yılda yılın gün sayısına bir gün eklenir.",
+    "question": "365 günlük yıla göre 2028 kaç gündür?",
+    "answer": "366 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "leap",
+    "illustration": "ak_discovery_86243d5d66c978",
+    "illustrationAlt": "2028: 28 Şubat → 29 Şubat → 1 Mart"
+  },
+  {
+    "id": "ak-006-1",
+    "topic": "Takvim",
+    "title": "Yıl değişiyor",
+    "fact": "Aralık yılın son ayıdır.",
+    "question": "Aralık bitince hangi ay başlar?",
+    "answer": "Ocak.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_7bff6012e477d7",
+    "illustrationAlt": "31 Aralık → 1 Ocak"
+  },
+  {
+    "id": "ak-006-2",
+    "topic": "Takvim",
+    "title": "Yeni yılın tarihi",
+    "fact": "Yeni yıl 1 Ocakta başlar.",
+    "question": "31 Aralığın ertesi günü hangi tarihtir?",
+    "answer": "1 Ocak.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_7bff6012e477d7",
+    "illustrationAlt": "31 Aralık → 1 Ocak"
+  },
+  {
+    "id": "ak-006-3",
+    "topic": "Takvim",
+    "title": "Yıl sınırı",
+    "fact": "Yıl numarası takvimde ocak ayının başında bir artar.",
+    "question": "31 Aralık 2029'dan sonraki günün tam tarihi nedir?",
+    "answer": "1 Ocak 2030.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_5a00df98170229",
+    "illustrationAlt": "31 Aralık 2029 → 1 Ocak"
+  },
+  {
+    "id": "ak-007-1",
+    "topic": "Takvim",
+    "title": "Çocukların bayramı",
+    "fact": "23 Nisan, Çocuk Bayramı'nın kutlandığı gündür.",
+    "question": "Bayram için nisanın hangi gününü işaretlersin?",
+    "answer": "23. günü.",
+    "grades": [
+      1
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_45330368f86692",
+    "illustrationAlt": "23 Nisan • Çocuk Bayramı"
+  },
+  {
+    "id": "ak-007-2",
+    "topic": "Takvim",
+    "title": "Bayrama kadar",
+    "fact": "Ulusal Egemenlik ve Çocuk Bayramı nisan ayındadır.",
+    "question": "20 Nisandan 23 Nisana kaç gün geçer?",
+    "answer": "Üç gün.",
+    "grades": [
+      2
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_45330368f86692",
+    "illustrationAlt": "23 Nisan • Çocuk Bayramı"
+  },
+  {
+    "id": "ak-007-3",
+    "topic": "Takvim",
+    "title": "Meclis ve takvim",
+    "fact": "Türkiye Büyük Millet Meclisi 23 Nisan 1920'de açıldı.",
+    "question": "Açılışın yüzüncü yılı hangi tarihteydi?",
+    "answer": "23 Nisan 2020.",
+    "grades": [
+      3
+    ],
+    "sourceId": "republic",
+    "illustration": "ak_discovery_8dfac5d2ec01fe",
+    "illustrationAlt": "23 Nisan 1920 → 23 Nisan 2020"
+  },
+  {
+    "id": "ak-008-1",
+    "topic": "Takvim",
+    "title": "Cumhuriyet yaprağı",
+    "fact": "Cumhuriyet Bayramı ekim ayındadır.",
+    "question": "29 Ekim için takvimde hangi ayı açarsın?",
+    "answer": "Ekim.",
+    "grades": [
+      1
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_5a3f9865809c73",
+    "illustrationAlt": "29 Ekim • Cumhuriyet Bayramı"
+  },
+  {
+    "id": "ak-008-2",
+    "topic": "Takvim",
+    "title": "Bayramdan bir gün önce",
+    "fact": "Cumhuriyet Bayramı 29 Ekime denk gelir.",
+    "question": "Bir gün önce prova varsa prova tarihi nedir?",
+    "answer": "28 Ekim.",
+    "grades": [
+      2
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_5a3f9865809c73",
+    "illustrationAlt": "29 Ekim • Cumhuriyet Bayramı"
+  },
+  {
+    "id": "ak-008-3",
+    "topic": "Takvim",
+    "title": "Cumhuriyetin yüzüncü yılı",
+    "fact": "Cumhuriyet 29 Ekim 1923'te ilan edildi.",
+    "question": "İlanın üzerinden 29 Ekim 2023'te kaç yıl geçmişti?",
+    "answer": "Yüz yıl.",
+    "grades": [
+      3
+    ],
+    "sourceId": "republic",
+    "illustration": "ak_discovery_1a01195f76f3b7",
+    "illustrationAlt": "29 Ekim 1923 → 29 Ekim 2023"
+  },
+  {
+    "id": "ak-009-1",
+    "topic": "Takvim",
+    "title": "İki bayram yaprağı",
+    "fact": "19 Mayıs ilkbahar, 30 Ağustos yaz mevsimindedir.",
+    "question": "Bu iki tarihten hangisi yazdadır?",
+    "answer": "30 Ağustos.",
+    "grades": [
+      1
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_cd3949fa9baf1f",
+    "illustrationAlt": "19 Mayıs • 30 Ağustos"
+  },
+  {
+    "id": "ak-009-2",
+    "topic": "Takvim",
+    "title": "Zafer Bayramı",
+    "fact": "Zafer Bayramı 30 Ağustosta kutlanır.",
+    "question": "O tarihten bir gün önce takvim ne gösterir?",
+    "answer": "29 Ağustos.",
+    "grades": [
+      2
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_cd3949fa9baf1f",
+    "illustrationAlt": "19 Mayıs • 30 Ağustos"
+  },
+  {
+    "id": "ak-009-3",
+    "topic": "Takvim",
+    "title": "Gençlik ve spor günü",
+    "fact": "Atatürk'ü Anma, Gençlik ve Spor Bayramı 19 Mayısta kutlanır.",
+    "question": "Mayıs ve ağustos arasında hangi iki ay bulunur?",
+    "answer": "Haziran ve temmuz.",
+    "grades": [
+      3
+    ],
+    "sourceId": "history",
+    "illustration": "ak_discovery_cd3949fa9baf1f",
+    "illustrationAlt": "19 Mayıs • 30 Ağustos"
+  },
+  {
+    "id": "ak-010-1",
+    "topic": "Takvim",
+    "title": "Geziyi işaretle",
+    "fact": "Yaklaşan etkinliği takvimde gününe yazarız.",
+    "question": "Gezi 15 Marttaysa 12'yi mi 15'i mi işaretlersin?",
+    "answer": "15'i.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_df69a605ebfe51",
+    "illustrationAlt": "12 Mart • 15 Mart"
+  },
+  {
+    "id": "ak-010-2",
+    "topic": "Takvim",
+    "title": "Geziye kalan süre",
+    "fact": "Aynı ayda iki tarih arasındaki süreyi bulmak için gün numaralarını çıkarabiliriz.",
+    "question": "12 Marttan 15 Marta kaç gün geçer?",
+    "answer": "Üç gün.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_df69a605ebfe51",
+    "illustrationAlt": "12 Mart • 15 Mart"
+  },
+  {
+    "id": "ak-010-3",
+    "topic": "Takvim",
+    "title": "Tarihleri kapsayan plan",
+    "fact": "Başlangıç ve bitiş günlerini de sayarsak geçen gün sayısından bir fazla gün sayarız.",
+    "question": "12 ve 15 Mart dahil her gün okunursa kaç gün okunmuş olur?",
+    "answer": "Dört gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_df69a605ebfe51",
+    "illustrationAlt": "12 Mart • 15 Mart"
+  },
+  {
+    "id": "ak-011-1",
+    "topic": "Takvim",
+    "title": "Yıllar dizisi",
+    "fact": "Takvimde yıllar birer birer ilerler.",
+    "question": "2027'den hemen sonra hangi yıl yazılır?",
+    "answer": "2028.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2582251b1db86c",
+    "illustrationAlt": "2026 → 2027 → 2028"
+  },
+  {
+    "id": "ak-011-2",
+    "topic": "Takvim",
+    "title": "Aynı gün, başka yıl",
+    "fact": "Doğum günü aynı ay ve gün numarasına yazılır.",
+    "question": "8 Haziran 2026'dan tam bir yıl sonra tarih nedir?",
+    "answer": "8 Haziran 2027.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2582251b1db86c",
+    "illustrationAlt": "2026 → 2027 → 2028"
+  },
+  {
+    "id": "ak-011-3",
+    "topic": "Takvim",
+    "title": "Yıl aralığı",
+    "fact": "Yıllar arasındaki süreyi aynı ay ve günde karşılaştırabiliriz.",
+    "question": "1 Ekim 2026'dan 1 Ekim 2028'e kaç yıl geçer?",
+    "answer": "İki yıl.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2582251b1db86c",
+    "illustrationAlt": "2026 → 2027 → 2028"
+  },
+  {
+    "id": "ak-012-1",
+    "topic": "Takvim",
+    "title": "Haftalık ders",
+    "fact": "Bir etkinlik her hafta aynı gün yapılabilir.",
+    "question": "1'inde başlayan ders bir hafta sonra 8'inde mi 15'inde mi olur?",
+    "answer": "8'inde.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_158f33c3540eb4",
+    "illustrationAlt": "1 → 8 → 15 → 22"
+  },
+  {
+    "id": "ak-012-2",
+    "topic": "Takvim",
+    "title": "Yedi gün arayla",
+    "fact": "Haftalık tekrar için tarihe yedi gün eklenir.",
+    "question": "8'inde yapılan buluşmadan sonraki haftalık buluşma ayın kaçındadır?",
+    "answer": "15'inde.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_158f33c3540eb4",
+    "illustrationAlt": "1 → 8 → 15 → 22"
+  },
+  {
+    "id": "ak-012-3",
+    "topic": "Takvim",
+    "title": "Üç haftalık aralık",
+    "fact": "Her ok bir haftalık aralığı gösterir.",
+    "question": "Ayın 1'inden 22'sine üç aralık varsa toplam kaç gün geçer?",
+    "answer": "21 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_158f33c3540eb4",
+    "illustrationAlt": "1 → 8 → 15 → 22"
+  },
+  {
+    "id": "ak-013-1",
+    "topic": "Takvim",
+    "title": "Yaz ayları",
+    "fact": "Türkiye'de haziran, temmuz ve ağustos yaz aylarıdır.",
+    "question": "Yaz aylarının ortasında hangisi vardır?",
+    "answer": "Temmuz.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_3dbcc5bec5a9a3",
+    "illustrationAlt": "Haziran → Temmuz → Ağustos"
+  },
+  {
+    "id": "ak-013-2",
+    "topic": "Takvim",
+    "title": "Yazın son ayı",
+    "fact": "Ağustos bu üç ayın sonuncusudur.",
+    "question": "Ağustostan önceki iki yaz ayı hangileridir?",
+    "answer": "Haziran ve temmuz.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_3dbcc5bec5a9a3",
+    "illustrationAlt": "Haziran → Temmuz → Ağustos"
+  },
+  {
+    "id": "ak-013-3",
+    "topic": "Takvim",
+    "title": "Yaz günlerini birleştir",
+    "fact": "Haziran 30, temmuz ve ağustos 31'er gündür.",
+    "question": "Bu üç ay toplam kaç gün sürer?",
+    "answer": "92 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_3dbcc5bec5a9a3",
+    "illustrationAlt": "Haziran → Temmuz → Ağustos"
+  },
+  {
+    "id": "ak-014-1",
+    "topic": "Takvim",
+    "title": "Sonbahar sırası",
+    "fact": "Eylül, ekim ve kasım sonbahar aylarıdır.",
+    "question": "Bu sırada hangisi önce gelir?",
+    "answer": "Eylül.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_8cbba5c905b4d8",
+    "illustrationAlt": "Eylül → Ekim → Kasım"
+  },
+  {
+    "id": "ak-014-2",
+    "topic": "Takvim",
+    "title": "Orta ay",
+    "fact": "Ekim, eylül ile kasımın arasındadır.",
+    "question": "Bu üç aylık sıranın ortasında hangi ay vardır?",
+    "answer": "Ekim.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_8cbba5c905b4d8",
+    "illustrationAlt": "Eylül → Ekim → Kasım"
+  },
+  {
+    "id": "ak-014-3",
+    "topic": "Takvim",
+    "title": "Ay uzunlukları",
+    "fact": "Eylül ve kasım 30'ar, ekim 31 gündür.",
+    "question": "Üç sonbahar ayı toplam kaç gündür?",
+    "answer": "91 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_8cbba5c905b4d8",
+    "illustrationAlt": "Eylül → Ekim → Kasım"
+  },
+  {
+    "id": "ak-015-1",
+    "topic": "Gün ve yıl",
+    "title": "Aydınlık taraf",
+    "fact": "Güneş Dünya'yı aydınlatır.",
+    "question": "Güneşe bakan tarafta gündüz mü gece mi olur?",
+    "answer": "Gündüz.",
+    "grades": [
+      1
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_82d70d301ce2c4",
+    "illustrationAlt": "Güneş ve ışığı Güneş'ten alan Dünya"
+  },
+  {
+    "id": "ak-015-2",
+    "topic": "Gün ve yıl",
+    "title": "Karanlık taraf",
+    "fact": "Dünya'nın Güneş'e dönük olmayan tarafında gece yaşanır.",
+    "question": "Güneş ışığı almayan tarafta hangi durum görülür?",
+    "answer": "Gece.",
+    "grades": [
+      2
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_82d70d301ce2c4",
+    "illustrationAlt": "Güneş ve ışığı Güneş'ten alan Dünya"
+  },
+  {
+    "id": "ak-015-3",
+    "topic": "Gün ve yıl",
+    "title": "Dünya döner",
+    "fact": "Dünya kendi çevresinde döndükçe bulunduğumuz yer sırayla aydınlığa ve karanlığa geçer.",
+    "question": "Gece ve gündüzün sırayla yaşanmasını sağlayan hareket hangisidir?",
+    "answer": "Dünya'nın kendi ekseni çevresinde dönmesi.",
+    "grades": [
+      3
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_82d70d301ce2c4",
+    "illustrationAlt": "Güneş ve ışığı Güneş'ten alan Dünya"
+  },
+  {
+    "id": "ak-016-1",
+    "topic": "Gün ve yıl",
+    "title": "Günlük tekrar",
+    "fact": "Bir günün ardından yeni bir gün başlar.",
+    "question": "Bugünkü sabahın ardından gelen yeni sabah aynı güne mi aittir?",
+    "answer": "Hayır, ertesi güne aittir.",
+    "grades": [
+      1
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_c64f8d76d029e7",
+    "illustrationAlt": "Dünya'nın kendi eksenindeki dönüşü, yaklaşık 24 saat"
+  },
+  {
+    "id": "ak-016-2",
+    "topic": "Gün ve yıl",
+    "title": "Günün saatleri",
+    "fact": "Bir gün 24 saattir.",
+    "question": "İki tam gün kaç saattir?",
+    "answer": "48 saat.",
+    "grades": [
+      2
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_c64f8d76d029e7",
+    "illustrationAlt": "Dünya'nın kendi eksenindeki dönüşü, yaklaşık 24 saat"
+  },
+  {
+    "id": "ak-016-3",
+    "topic": "Gün ve yıl",
+    "title": "Günün yarısı",
+    "fact": "24 saatin yarısı 12 saattir.",
+    "question": "Bir tam gün ve yarım gün toplam kaç saat eder?",
+    "answer": "36 saat.",
+    "grades": [
+      3
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_bed490fa5ca092",
+    "illustrationAlt": "24 saat + 12 saat"
+  },
+  {
+    "id": "ak-017-1",
+    "topic": "Gün ve yıl",
+    "title": "Güneş ve Dünya",
+    "fact": "Yaşadığımız gezegenin adı Dünya'dır.",
+    "question": "Dünya'nın çevresinde dolandığı yıldız hangisidir?",
+    "answer": "Güneş.",
+    "grades": [
+      1
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_e31742a7135662",
+    "illustrationAlt": "Dünya'nın Güneş çevresindeki yörüngesi"
+  },
+  {
+    "id": "ak-017-2",
+    "topic": "Gün ve yıl",
+    "title": "Yıllık tur",
+    "fact": "Dünya Güneş'in çevresinde yaklaşık bir yılda dolanır.",
+    "question": "Dünya'nın Güneş çevresindeki bir turu günle mi yılla mı anlatılır?",
+    "answer": "Yılla.",
+    "grades": [
+      2
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_e31742a7135662",
+    "illustrationAlt": "Dünya'nın Güneş çevresindeki yörüngesi"
+  },
+  {
+    "id": "ak-017-3",
+    "topic": "Gün ve yıl",
+    "title": "İki farklı hareket",
+    "fact": "Dünya'nın kendi eksenindeki dönüşü ve Güneş çevresindeki dolanışı iki farklı harekettir.",
+    "question": "Hangisi yaklaşık 365 gün sürer?",
+    "answer": "Güneş çevresindeki dolanışı.",
+    "grades": [
+      3
+    ],
+    "sourceId": "earth",
+    "illustration": "ak_discovery_e31742a7135662",
+    "illustrationAlt": "Dünya'nın Güneş çevresindeki yörüngesi"
+  },
+  {
+    "id": "ak-018-1",
+    "topic": "Gün ve yıl",
+    "title": "Mevsim çemberi",
+    "fact": "Bir yılda dört mevsim vardır.",
+    "question": "Yazdan sonra hangi mevsim gelir?",
+    "answer": "Sonbahar.",
+    "grades": [
+      1
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_4d6c890a146df7",
+    "illustrationAlt": "İlkbahar → Yaz → Sonbahar → Kış"
+  },
+  {
+    "id": "ak-018-2",
+    "topic": "Gün ve yıl",
+    "title": "Mevsimi sırala",
+    "fact": "Mevsimler her yıl aynı sırayla birbirini izler.",
+    "question": "Kış bitince hangi iki mevsim sırayla gelir?",
+    "answer": "İlkbahar ve yaz.",
+    "grades": [
+      2
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_4d6c890a146df7",
+    "illustrationAlt": "İlkbahar → Yaz → Sonbahar → Kış"
+  },
+  {
+    "id": "ak-018-3",
+    "topic": "Gün ve yıl",
+    "title": "Mevsimler neden değişir",
+    "fact": "Dünya eğik ekseniyle Güneş çevresinde dolanırken ışınların geliş açısı değişir.",
+    "question": "Yıl boyunca ışığın geliş açısının değişmesinde Dünya'nın hangi özelliği etkilidir?",
+    "answer": "Ekseninin eğik olması.",
+    "grades": [
+      3
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_4d6c890a146df7",
+    "illustrationAlt": "İlkbahar → Yaz → Sonbahar → Kış"
+  },
+  {
+    "id": "ak-019-1",
+    "topic": "Gün ve yıl",
+    "title": "Türkiye’de yaz",
+    "fact": "Türkiye Kuzey Yarım Küre'dedir.",
+    "question": "Türkiye'de yaz aylarından biri olan temmuzda kalın kışlık mont mu ince giysi mi daha uygun olabilir?",
+    "answer": "Hava sıcaksa ince giysi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_7187331eb50d7b",
+    "illustrationAlt": "Kuzey: yaz ↔ Güney: kış"
+  },
+  {
+    "id": "ak-019-2",
+    "topic": "Gün ve yıl",
+    "title": "Karşı yarım küre",
+    "fact": "Kuzey ve Güney Yarım Küreler karşıt mevsimler yaşar.",
+    "question": "Kuzey Yarım Küre'de yazken güneyde hangi mevsimdir?",
+    "answer": "Kış.",
+    "grades": [
+      2
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_7187331eb50d7b",
+    "illustrationAlt": "Kuzey: yaz ↔ Güney: kış"
+  },
+  {
+    "id": "ak-019-3",
+    "topic": "Gün ve yıl",
+    "title": "Temmuz yolculuğu",
+    "fact": "Türkiye ve Avustralya farklı yarım kürelerdedir.",
+    "question": "Temmuzda Türkiye'den Avustralya'ya gidince hangi mevsime geçilir?",
+    "answer": "Kışa.",
+    "grades": [
+      3
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_43590abb216507",
+    "illustrationAlt": "Türkiye: Temmuz ↔ Avustralya: Temmuz"
+  },
+  {
+    "id": "ak-020-1",
+    "topic": "Gün ve yıl",
+    "title": "Gündüz ışığı",
+    "fact": "Gündüz dışarıyı aydınlatan kaynak Güneş'tir.",
+    "question": "Açık havada Güneş görünürken gündüz mü gece mi yaşanır?",
+    "answer": "Gündüz.",
+    "grades": [
+      1
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_e85ffa8fea9268",
+    "illustrationAlt": "Yaz: uzun ☀ • Kış: kısa ☀"
+  },
+  {
+    "id": "ak-020-2",
+    "topic": "Gün ve yıl",
+    "title": "Mevsime göre gündüz",
+    "fact": "Türkiye'de yaz gündüzleri genellikle kış gündüzlerinden uzundur.",
+    "question": "Güneşli saatler yazın mı kışın mı daha uzun sürer?",
+    "answer": "Yazın.",
+    "grades": [
+      2
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_e85ffa8fea9268",
+    "illustrationAlt": "Yaz: uzun ☀ • Kış: kısa ☀"
+  },
+  {
+    "id": "ak-020-3",
+    "topic": "Gün ve yıl",
+    "title": "Işık süresini kıyasla",
+    "fact": "Gündüz uzadığında aynı gün içindeki gece kısalır.",
+    "question": "İki günün birinde gündüz 14, diğerinde 10 saatse hangisinde gece daha kısadır?",
+    "answer": "Gündüzün 14 saat sürdüğü günde.",
+    "grades": [
+      3
+    ],
+    "sourceId": "seasons",
+    "illustration": "ak_discovery_3f5c850e194d4d",
+    "illustrationAlt": "14 saat gündüz • 10 saat gündüz"
+  },
+  {
+    "id": "ak-021-1",
+    "topic": "Gün ve yıl",
+    "title": "Günün sırası",
+    "fact": "Sabah, öğleden önce gelir.",
+    "question": "Kahvaltı sabah ve yemek öğleyse hangisi önce yapılır?",
+    "answer": "Kahvaltı.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_531056c65a3212",
+    "illustrationAlt": "Sabah → Öğle → Akşam → Gece"
+  },
+  {
+    "id": "ak-021-2",
+    "topic": "Gün ve yıl",
+    "title": "Gün içinde plan",
+    "fact": "Öğle, sabah ile akşam arasındadır.",
+    "question": "Sabah okula gidip akşam eve dönüyorsan aradaki hangi vakitte öğle yemeği yersin?",
+    "answer": "Öğleyin.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_531056c65a3212",
+    "illustrationAlt": "Sabah → Öğle → Akşam → Gece"
+  },
+  {
+    "id": "ak-021-3",
+    "topic": "Gün ve yıl",
+    "title": "Geceyi aşan nöbet",
+    "fact": "Gece yarısında takvim tarihi değişir.",
+    "question": "Pazartesi akşamı başlayıp gece yarısından sonra biten görev hangi gün biter?",
+    "answer": "Salı günü.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_531056c65a3212",
+    "illustrationAlt": "Sabah → Öğle → Akşam → Gece"
+  },
+  {
+    "id": "ak-022-1",
+    "topic": "Gün ve yıl",
+    "title": "Dünden yarına",
+    "fact": "Dün, bugünden bir gün öncedir.",
+    "question": "Bugün pazarsa dün hangi gündü?",
+    "answer": "Cumartesi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_d1ea9931776823",
+    "illustrationAlt": "Dün ← Bugün → Yarın"
+  },
+  {
+    "id": "ak-022-2",
+    "topic": "Gün ve yıl",
+    "title": "Yarından sonrası",
+    "fact": "Yarından sonraki gün, bugünden iki gün ileridedir.",
+    "question": "Bugün perşembeyse yarından sonraki gün hangisidir?",
+    "answer": "Cumartesi.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_d1ea9931776823",
+    "illustrationAlt": "Dün ← Bugün → Yarın"
+  },
+  {
+    "id": "ak-022-3",
+    "topic": "Gün ve yıl",
+    "title": "Göreli günler",
+    "fact": "Aynı olayın adı zaman ilerledikçe değişebilir.",
+    "question": "Pazartesi günü “yarın” dediğin gün çarşamba günü “bugün” mü “dün” mü olur?",
+    "answer": "Dün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_d1ea9931776823",
+    "illustrationAlt": "Dün ← Bugün → Yarın"
+  },
+  {
+    "id": "ak-023-1",
+    "topic": "Gün ve yıl",
+    "title": "Bir hafta say",
+    "fact": "Bir hafta yedi gündür.",
+    "question": "Bir haftalık okumada her güne bir işaret koyarsan kaç işaret olur?",
+    "answer": "Yedi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_96bbe7b9cd9a51",
+    "illustrationAlt": "7 gün ↔ 1 hafta"
+  },
+  {
+    "id": "ak-023-2",
+    "topic": "Gün ve yıl",
+    "title": "İki hafta",
+    "fact": "Haftaları günlere çevirmek için her hafta için yedi gün sayılır.",
+    "question": "İki haftalık gezi kaç gündür?",
+    "answer": "14 gün.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_96bbe7b9cd9a51",
+    "illustrationAlt": "7 gün ↔ 1 hafta"
+  },
+  {
+    "id": "ak-023-3",
+    "topic": "Gün ve yıl",
+    "title": "Eksik hafta",
+    "fact": "Bir süre tam hafta ve kalan gün olarak ayrılabilir.",
+    "question": "17 gün kaç hafta ve kaç gündür?",
+    "answer": "2 hafta 3 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_96bbe7b9cd9a51",
+    "illustrationAlt": "7 gün ↔ 1 hafta"
+  },
+  {
+    "id": "ak-024-1",
+    "topic": "Gün ve yıl",
+    "title": "Aylar bir arada",
+    "fact": "Bir yılda 12 ay vardır.",
+    "question": "Her ay için bir yaprak kullanırsan bir yıl için kaç yaprak gerekir?",
+    "answer": "12.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_fd637e5823a420",
+    "illustrationAlt": "12 ay ↔ 1 yıl"
+  },
+  {
+    "id": "ak-024-2",
+    "topic": "Gün ve yıl",
+    "title": "Yarım yıl",
+    "fact": "Bir yılın yarısı altı aydır.",
+    "question": "Yılın ilk yarısı ocakta başlarsa hangi ayla biter?",
+    "answer": "Haziranla.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_fd637e5823a420",
+    "illustrationAlt": "12 ay ↔ 1 yıl"
+  },
+  {
+    "id": "ak-024-3",
+    "topic": "Gün ve yıl",
+    "title": "Bir yıldan fazla",
+    "fact": "12 aydan uzun bir süreyi yıl ve kalan ayla yazabiliriz.",
+    "question": "15 ay kaç yıl ve kaç aydır?",
+    "answer": "1 yıl 3 ay.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_fd637e5823a420",
+    "illustrationAlt": "12 ay ↔ 1 yıl"
+  },
+  {
+    "id": "ak-025-1",
+    "topic": "Gün ve yıl",
+    "title": "Mevsimler evinde",
+    "fact": "Yaz ve kış bir yılın mevsimlerindendir.",
+    "question": "İlkbahar ve sonbaharı da eklersen kaç mevsim sayarsın?",
+    "answer": "Dört.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_b8d3adb190e2fe",
+    "illustrationAlt": "3 ay + 3 ay + 3 ay + 3 ay"
+  },
+  {
+    "id": "ak-025-2",
+    "topic": "Gün ve yıl",
+    "title": "Mevsim kümeleri",
+    "fact": "Takvim ayları mevsimlere üçer ay olarak gruplanabilir.",
+    "question": "İki mevsimlik ay kümesi toplam kaç ay içerir?",
+    "answer": "Altı ay.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_b8d3adb190e2fe",
+    "illustrationAlt": "3 ay + 3 ay + 3 ay + 3 ay"
+  },
+  {
+    "id": "ak-025-3",
+    "topic": "Gün ve yıl",
+    "title": "Yılın çeyreği",
+    "fact": "Bir takvim yılının dörtte biri üç aydır.",
+    "question": "İlk üç ayı ayırınca yılın bitmesine kaç ay kalır?",
+    "answer": "Dokuz ay.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_1bfdc3abe397a1",
+    "illustrationAlt": "Ocak → Şubat → Mart • ? ay"
+  },
+  {
+    "id": "ak-026-1",
+    "topic": "Gün ve yıl",
+    "title": "Okul günleri",
+    "fact": "Pazartesi hafta içi bir gündür.",
+    "question": "Hafta içi açık bir kütüphaneye pazartesi gidebilir misin?",
+    "answer": "Evet.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_4b558732e11bd9",
+    "illustrationAlt": "Kapı: Hafta içi açık • Hafta sonu kapalı"
+  },
+  {
+    "id": "ak-026-2",
+    "topic": "Gün ve yıl",
+    "title": "Hafta içi sayımı",
+    "fact": "Pazartesiden cumaya kadar beş hafta içi günü vardır.",
+    "question": "Kütüphane her hafta içi açıksa haftada kaç gün açıktır?",
+    "answer": "Beş gün.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_4b558732e11bd9",
+    "illustrationAlt": "Kapı: Hafta içi açık • Hafta sonu kapalı"
+  },
+  {
+    "id": "ak-026-3",
+    "topic": "Gün ve yıl",
+    "title": "Açık günlerin toplamı",
+    "fact": "Her hafta aynı beş gün açık olan bir yerin iki haftalık açık gün sayısı iki katına çıkar.",
+    "question": "Araya tatil girmeyen üç haftada kütüphane kaç gün açılır?",
+    "answer": "15 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_53aa2337db9544",
+    "illustrationAlt": "5 gün + 5 gün + 5 gün"
+  },
+  {
+    "id": "ak-027-1",
+    "topic": "Gün ve yıl",
+    "title": "Ay’a bak",
+    "fact": "Ay, Dünya'nın tek doğal uydusudur.",
+    "question": "Geceleri bazen görebildiğimiz doğal uydunun adı nedir?",
+    "answer": "Ay.",
+    "grades": [
+      1
+    ],
+    "sourceId": "moon",
+    "illustration": "ak_discovery_97c88e7b67f9a6",
+    "illustrationAlt": "Güneş, Ay ve Dünya; ok Güneş'ten Ay'a yönelir"
+  },
+  {
+    "id": "ak-027-2",
+    "topic": "Gün ve yıl",
+    "title": "Ayın ışığı",
+    "fact": "Ay'dan gözümüze ulaşan ışık Güneş'ten yansır.",
+    "question": "Ay'ın aydınlık görünmesinin ışık kaynağı nedir?",
+    "answer": "Güneş.",
+    "grades": [
+      2
+    ],
+    "sourceId": "moon",
+    "illustration": "ak_discovery_97c88e7b67f9a6",
+    "illustrationAlt": "Güneş, Ay ve Dünya; ok Güneş'ten Ay'a yönelir"
+  },
+  {
+    "id": "ak-027-3",
+    "topic": "Gün ve yıl",
+    "title": "Yıldız ile uydu",
+    "fact": "Güneş kendi ışığını yayar, Ay Güneş ışığını yansıtır.",
+    "question": "Güneş ve Ay'dan hangisi bir yıldızdır?",
+    "answer": "Güneş.",
+    "grades": [
+      3
+    ],
+    "sourceId": "moon",
+    "illustration": "ak_discovery_97c88e7b67f9a6",
+    "illustrationAlt": "Güneş, Ay ve Dünya; ok Güneş'ten Ay'a yönelir"
+  },
+  {
+    "id": "ak-028-1",
+    "topic": "Gün ve yıl",
+    "title": "Ayın başı",
+    "fact": "Ayların ilk günü takvimde 1 ile yazılır.",
+    "question": "Yeni ay başladığında gün numarası 1 mi 2 mi olur?",
+    "answer": "1.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_286ef334f009f3",
+    "illustrationAlt": "1 Eylül → 1 Ekim → 1 Kasım"
+  },
+  {
+    "id": "ak-028-2",
+    "topic": "Gün ve yıl",
+    "title": "Aylık kontrol",
+    "fact": "Her ayın ilk günü tekrarlanan bir iş ayda bir yapılır.",
+    "question": "1 Eylülde ilk ölçümü yaparsan ikincisini ne zaman yaparsın?",
+    "answer": "1 Ekimde.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_286ef334f009f3",
+    "illustrationAlt": "1 Eylül → 1 Ekim → 1 Kasım"
+  },
+  {
+    "id": "ak-028-3",
+    "topic": "Gün ve yıl",
+    "title": "Ay aralığını günle ölç",
+    "fact": "Aynı gün numarasına sahip ardışık tarihler arasında önceki ayın gün sayısı kadar süre vardır.",
+    "question": "1 Ekim ile 1 Kasım arasında kaç gün geçer?",
+    "answer": "31 gün.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cal",
+    "illustration": "ak_discovery_2e61b3b6f5c379",
+    "illustrationAlt": "1 Ekim → 1 Kasım"
+  },
+  {
+    "id": "ak-029-1",
+    "topic": "Saat ve zaman",
+    "title": "Saatin iki kolu",
+    "fact": "Analog saatin kısa koluna akrep denir.",
+    "question": "Resimdeki iki koldan hangisi akreptir?",
+    "answer": "Kısa olan.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_614926ae07e76e",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 3 üzerinde, yelkovan 12 üzerinde."
+  },
+  {
+    "id": "ak-029-2",
+    "topic": "Saat ve zaman",
+    "title": "Saat üç",
+    "fact": "Yelkovan 12'yi gösterirken tam saati okuruz.",
+    "question": "Akrep 3'te ve yelkovan 12'deyse saat kaçtır?",
+    "answer": "3.00.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_614926ae07e76e",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 3 üzerinde, yelkovan 12 üzerinde."
+  },
+  {
+    "id": "ak-029-3",
+    "topic": "Saat ve zaman",
+    "title": "Bir sonraki tam saat",
+    "fact": "Tam saatten bir saat sonra yelkovan yeniden 12'ye gelir.",
+    "question": "3.00'ten bir saat sonra akrep hangi sayıyı gösterir?",
+    "answer": "4'ü.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_614926ae07e76e",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 3 üzerinde, yelkovan 12 üzerinde."
+  },
+  {
+    "id": "ak-030-1",
+    "topic": "Saat ve zaman",
+    "title": "Uzun kol",
+    "fact": "Analog saatin uzun koluna yelkovan denir.",
+    "question": "Resimde uzun kol hangi sayıyı gösteriyor?",
+    "answer": "6'yı.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_32e7beeb2a4043",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 7 ile sonraki sayı arasında, yelkovan 6 üzerinde."
+  },
+  {
+    "id": "ak-030-2",
+    "topic": "Saat ve zaman",
+    "title": "Yarım saat okuma",
+    "fact": "Yelkovan 6'dayken saat başından 30 dakika geçmiştir.",
+    "question": "Akrep 7 ile 8 arasındaysa saat kaçtır?",
+    "answer": "7.30.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_32e7beeb2a4043",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 7 ile sonraki sayı arasında, yelkovan 6 üzerinde."
+  },
+  {
+    "id": "ak-030-3",
+    "topic": "Saat ve zaman",
+    "title": "Tam saate kalan",
+    "fact": "Saat başına kadar kalan süreyi 60 dakikadan geçen dakikayı çıkararak bulabiliriz.",
+    "question": "7.30'dan 8.00'e ne kadar var?",
+    "answer": "30 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_32e7beeb2a4043",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 7 ile sonraki sayı arasında, yelkovan 6 üzerinde."
+  },
+  {
+    "id": "ak-031-1",
+    "topic": "Saat ve zaman",
+    "title": "Saat yüzü",
+    "fact": "Saat yüzündeki sayılar kolların yerini okumaya yardım eder.",
+    "question": "Resimde uzun kol hangi sayıda duruyor?",
+    "answer": "3'te.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bd8067e670dd02",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 9 ile sonraki sayı arasında, yelkovan 3 üzerinde."
+  },
+  {
+    "id": "ak-031-2",
+    "topic": "Saat ve zaman",
+    "title": "Çeyrek geçiyor",
+    "fact": "Bir saatin dörtte biri 15 dakikadır.",
+    "question": "Akrep 9'u yeni geçti ve yelkovan 3'teyse saat kaçtır?",
+    "answer": "9.15.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bd8067e670dd02",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 9 ile sonraki sayı arasında, yelkovan 3 üzerinde."
+  },
+  {
+    "id": "ak-031-3",
+    "topic": "Saat ve zaman",
+    "title": "İki çeyrek ilerle",
+    "fact": "İki çeyrek saat yarım saat eder.",
+    "question": "9.15'te başlayıp iki çeyrek saat süren çalışma kaçta biter?",
+    "answer": "9.45.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bd8067e670dd02",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 9 ile sonraki sayı arasında, yelkovan 3 üzerinde."
+  },
+  {
+    "id": "ak-032-1",
+    "topic": "Saat ve zaman",
+    "title": "Yelkovanı bul",
+    "fact": "Yelkovan saatin uzun koludur ve dakikaları gösterir.",
+    "question": "Resimde yelkovan 3'ün mü 9'un mu üzerindedir?",
+    "answer": "9'un.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_893138194787d2",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 10 ile sonraki sayı arasında, yelkovan 9 üzerinde."
+  },
+  {
+    "id": "ak-032-2",
+    "topic": "Saat ve zaman",
+    "title": "Çeyrek kala",
+    "fact": "Yelkovan 9'da durduğunda sonraki tam saate 15 dakika kalır.",
+    "question": "10.45'i bir sonraki saate göre nasıl söylersin?",
+    "answer": "11'e çeyrek var.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_893138194787d2",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 10 ile sonraki sayı arasında, yelkovan 9 üzerinde."
+  },
+  {
+    "id": "ak-032-3",
+    "topic": "Saat ve zaman",
+    "title": "İki etkinlik arasında",
+    "fact": "15 dakika sonunda 10.45'ten 11.00'e geçilir.",
+    "question": "10.45'ten 11.20'ye toplam kaç dakika geçer?",
+    "answer": "35 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_893138194787d2",
+    "illustrationAlt": "Analog saat: kısa akrep ve uzun yelkovan. Akrep 10 ile sonraki sayı arasında, yelkovan 9 üzerinde."
+  },
+  {
+    "id": "ak-033-1",
+    "topic": "Saat ve zaman",
+    "title": "Saat ekranı",
+    "fact": "Dijital saatte iki nokta saati ve dakikayı ayırır.",
+    "question": "İki ekranda da sol tarafta hangi sayı görünür?",
+    "answer": "08.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_4e4bdf6a3d141c",
+    "illustrationAlt": "08:05 • 08:50"
+  },
+  {
+    "id": "ak-033-2",
+    "topic": "Saat ve zaman",
+    "title": "Dakika bölümü",
+    "fact": "08.05'te iki noktadan sonraki 05, beş dakikayı gösterir.",
+    "question": "08.05 ile 08.50'den hangisi daha erkendir?",
+    "answer": "08.05.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_4e4bdf6a3d141c",
+    "illustrationAlt": "08:05 • 08:50"
+  },
+  {
+    "id": "ak-033-3",
+    "topic": "Saat ve zaman",
+    "title": "Aynı saat diliminde süre",
+    "fact": "Saat kısmı aynıysa dakikaların farkı geçen süreyi verir.",
+    "question": "08.05'ten 08.50'ye kaç dakika geçer?",
+    "answer": "45 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_4e4bdf6a3d141c",
+    "illustrationAlt": "08:05 • 08:50"
+  },
+  {
+    "id": "ak-034-1",
+    "topic": "Saat ve zaman",
+    "title": "Öğle yaklaşırken",
+    "fact": "Tam öğlen dijital saat 12.00'ı gösterir.",
+    "question": "Bu iki ekrandan hangisi tam öğleyi gösteriyor?",
+    "answer": "12.00.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_28a54fba71ce14",
+    "illustrationAlt": "11:55 → 12:00"
+  },
+  {
+    "id": "ak-034-2",
+    "topic": "Saat ve zaman",
+    "title": "Son beş dakika",
+    "fact": "Bir saat 60 dakikaya tamamlanınca dakika ekranı 00 olur.",
+    "question": "11.55'ten 12.00'ye kaç dakika geçer?",
+    "answer": "Beş dakika.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_28a54fba71ce14",
+    "illustrationAlt": "11:55 → 12:00"
+  },
+  {
+    "id": "ak-034-3",
+    "topic": "Saat ve zaman",
+    "title": "Saat değişirken süre",
+    "fact": "Süreyi önce sonraki tam saate, sonra bitiş dakikasına kadar hesaplayabiliriz.",
+    "question": "11.55'ten 12.10'a kaç dakika geçer?",
+    "answer": "15 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_b98cdd7376980e",
+    "illustrationAlt": "11:55 → 12:00 → 12:10"
+  },
+  {
+    "id": "ak-035-1",
+    "topic": "Saat ve zaman",
+    "title": "Sabah ya da akşam",
+    "fact": "Aynı günlük iş, günün farklı vakitlerinde yapılabilir.",
+    "question": "Resimde güneşle gösterilen saat hangisidir?",
+    "answer": "07.00.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bb69f4657fcf79",
+    "illustrationAlt": "07:00 ☀ • 19:00 ☾"
+  },
+  {
+    "id": "ak-035-2",
+    "topic": "Saat ve zaman",
+    "title": "Akşam göstergesi",
+    "fact": "24 saatlik gösterimde 19.00 akşam yedidir.",
+    "question": "Akşam yediyi dijital takvime nasıl yazarsın?",
+    "answer": "19.00.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bb69f4657fcf79",
+    "illustrationAlt": "07:00 ☀ • 19:00 ☾"
+  },
+  {
+    "id": "ak-035-3",
+    "topic": "Saat ve zaman",
+    "title": "Sabah ve akşam aralığı",
+    "fact": "Sabah 07.00 ile akşam 19.00 aynı günün farklı saatleridir.",
+    "question": "İki saatin arasında kaç saat vardır?",
+    "answer": "12 saat.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bb69f4657fcf79",
+    "illustrationAlt": "07:00 ☀ • 19:00 ☾"
+  },
+  {
+    "id": "ak-036-1",
+    "topic": "Saat ve zaman",
+    "title": "Gece yarısı",
+    "fact": "Takvimde yeni gün gece yarısında başlar.",
+    "question": "Gece yarısından sonra başlayan gün dün mü bugündür?",
+    "answer": "Bugündür.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_204bb6836b3a73",
+    "illustrationAlt": "00:00 → 00:01"
+  },
+  {
+    "id": "ak-036-2",
+    "topic": "Saat ve zaman",
+    "title": "Sıfır dakika",
+    "fact": "00.00 yeni günün ilk anını gösterir.",
+    "question": "Bir dakika sonra ekranda ne yazar?",
+    "answer": "00.01.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_204bb6836b3a73",
+    "illustrationAlt": "00:00 → 00:01"
+  },
+  {
+    "id": "ak-036-3",
+    "topic": "Saat ve zaman",
+    "title": "Geceyi geçen süre",
+    "fact": "23.59'dan 00.00'a bir dakikada geçilir.",
+    "question": "23.59'dan ertesi gün 00.06'ya kadar kaç dakika geçer?",
+    "answer": "Yedi dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_82360ee16d1497",
+    "illustrationAlt": "23:59 → 00:00 → 00:06"
+  },
+  {
+    "id": "ak-037-1",
+    "topic": "Saat ve zaman",
+    "title": "Başlat ve durdur",
+    "fact": "Kronometre geçen süreyi ölçebilir.",
+    "question": "Sürenin başını ölçmek için hangi simgeye basarsın?",
+    "answer": "Başlat simgesine.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_b692d0f3ebf451",
+    "illustrationAlt": "▶ 00:00 → ■ 00:20"
+  },
+  {
+    "id": "ak-037-2",
+    "topic": "Saat ve zaman",
+    "title": "Saniyeyi izle",
+    "fact": "Bu kronometrede sağ bölüm saniyeyi gösterir.",
+    "question": "Ekran 00.20'de durunca kaç saniye geçmiştir?",
+    "answer": "20 saniye.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_b692d0f3ebf451",
+    "illustrationAlt": "▶ 00:00 → ■ 00:20"
+  },
+  {
+    "id": "ak-037-3",
+    "topic": "Saat ve zaman",
+    "title": "Bir dakikaya tamamla",
+    "fact": "Bir dakika 60 saniyedir.",
+    "question": "20 saniye geçen bir ölçümde bir dakikaya kaç saniye kalır?",
+    "answer": "40 saniye.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_b692d0f3ebf451",
+    "illustrationAlt": "▶ 00:00 → ■ 00:20"
+  },
+  {
+    "id": "ak-038-1",
+    "topic": "Saat ve zaman",
+    "title": "Dersin sırası",
+    "fact": "Bir dersin başlangıç ve bitiş saati olabilir.",
+    "question": "Şeridin solundaki 09.00 başlangıç mı bitiş mi?",
+    "answer": "Başlangıç.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_e06d4c84206ff6",
+    "illustrationAlt": "09:00 → Ders → 09:40"
+  },
+  {
+    "id": "ak-038-2",
+    "topic": "Saat ve zaman",
+    "title": "Ders süresi",
+    "fact": "Süreyi aynı saat içindeki iki dakika değeriyle karşılaştırabiliriz.",
+    "question": "09.00'dan 09.40'a ders kaç dakika sürer?",
+    "answer": "40 dakika.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_e06d4c84206ff6",
+    "illustrationAlt": "09:00 → Ders → 09:40"
+  },
+  {
+    "id": "ak-038-3",
+    "topic": "Saat ve zaman",
+    "title": "Ders ve ara",
+    "fact": "Art arda gelen süreler toplanabilir.",
+    "question": "40 dakikalık dersle 10 dakikalık ara toplam kaç dakika sürer?",
+    "answer": "50 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_d7e568e2740806",
+    "illustrationAlt": "40 dk ders + 10 dk ara"
+  },
+  {
+    "id": "ak-039-1",
+    "topic": "Saat ve zaman",
+    "title": "Saat şeridi",
+    "fact": "Şeritte zaman soldan sağa ilerler.",
+    "question": "Bu şeritte 13.00 mü 15.00 mi daha önce gelir?",
+    "answer": "13.00.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c9d994e809c7e7",
+    "illustrationAlt": "13:00 → 14:00 → 15:00"
+  },
+  {
+    "id": "ak-039-2",
+    "topic": "Saat ve zaman",
+    "title": "Eşit aralıklar",
+    "fact": "13.00 ile 14.00 arasında bir saat vardır.",
+    "question": "13.00'ten 15.00'e kaç saat vardır?",
+    "answer": "İki saat.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c9d994e809c7e7",
+    "illustrationAlt": "13:00 → 14:00 → 15:00"
+  },
+  {
+    "id": "ak-039-3",
+    "topic": "Saat ve zaman",
+    "title": "Dakikaya dönüştür",
+    "fact": "Her tam saat 60 dakikadır.",
+    "question": "13.00 ile 15.00 arası kaç dakikadır?",
+    "answer": "120 dakika.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c9d994e809c7e7",
+    "illustrationAlt": "13:00 → 14:00 → 15:00"
+  },
+  {
+    "id": "ak-040-1",
+    "topic": "Saat ve zaman",
+    "title": "Kumu izle",
+    "fact": "Kum saati çevrilince kum üst bölmeden alt bölmeye akar.",
+    "question": "Kum akışı başlaması için kum saatiyle ne yaparsın?",
+    "answer": "Onu çeviririm.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c3c2a44282bee7",
+    "illustrationAlt": "Kum saati → 3 dk"
+  },
+  {
+    "id": "ak-040-2",
+    "topic": "Saat ve zaman",
+    "title": "Bir tur",
+    "fact": "Üç dakikalık bir kum saati bir kez boşalınca üç dakika ölçer.",
+    "question": "İki kez tam boşalmasını beklersen kaç dakika geçer?",
+    "answer": "Altı dakika.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c3c2a44282bee7",
+    "illustrationAlt": "Kum saati → 3 dk"
+  },
+  {
+    "id": "ak-040-3",
+    "topic": "Saat ve zaman",
+    "title": "Ardışık ölçüm",
+    "fact": "Aynı kum saati boşalınca hemen çevrilirse eşit süreler art arda ölçülür.",
+    "question": "12 dakikayı ölçmek için üç dakikalık kum saatini kaç kez başlatırsın?",
+    "answer": "Dört kez.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c3c2a44282bee7",
+    "illustrationAlt": "Kum saati → 3 dk"
+  },
+  {
+    "id": "ak-041-1",
+    "topic": "Saat ve zaman",
+    "title": "Saat sırası",
+    "fact": "Bir zaman çizgisi olayların sırasını gösterebilir.",
+    "question": "Bu şeridin ortasında hangi saat var?",
+    "answer": "10.20.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_563ea262825fb4",
+    "illustrationAlt": "10:10 → 10:20 → 10:30"
+  },
+  {
+    "id": "ak-041-2",
+    "topic": "Saat ve zaman",
+    "title": "Dakika adımları",
+    "fact": "10.10 ile 10.20 arasında on dakika geçer.",
+    "question": "İkinci aralık da aynıysa 10.30'a dek toplam kaç dakika geçer?",
+    "answer": "20 dakika.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_563ea262825fb4",
+    "illustrationAlt": "10:10 → 10:20 → 10:30"
+  },
+  {
+    "id": "ak-041-3",
+    "topic": "Saat ve zaman",
+    "title": "Düzenli zil",
+    "fact": "Zil eşit zaman aralıklarıyla çalabilir.",
+    "question": "10.10, 10.20 ve 10.30'da çalan zil aynı sırayla ne zaman tekrar çalar?",
+    "answer": "10.40.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_563ea262825fb4",
+    "illustrationAlt": "10:10 → 10:20 → 10:30"
+  },
+  {
+    "id": "ak-042-1",
+    "topic": "Saat ve zaman",
+    "title": "Alarm işareti",
+    "fact": "Alarm ayarlanan zamanda ses çıkarabilir.",
+    "question": "Çizimdeki alarm 16.00'da mı 16.30'da mı çalar?",
+    "answer": "16.30'da.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_6ccf1bf8dbca42",
+    "illustrationAlt": "16:00 • Alarm 16:30"
+  },
+  {
+    "id": "ak-042-2",
+    "topic": "Saat ve zaman",
+    "title": "Yarım saatlik bekleme",
+    "fact": "Yarım saat 30 dakikadır.",
+    "question": "16.00'da kurulan 30 dakikalık alarm kaçta çalar?",
+    "answer": "16.30'da.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_6ccf1bf8dbca42",
+    "illustrationAlt": "16:00 • Alarm 16:30"
+  },
+  {
+    "id": "ak-042-3",
+    "topic": "Saat ve zaman",
+    "title": "Geciken başlangıç",
+    "fact": "Başlangıç gecikirse ayarlanan süre değişmedikçe bitiş de aynı kadar gecikir.",
+    "question": "16.00 yerine 16.10'da 30 dakikalık alarm başlarsa kaçta çalar?",
+    "answer": "16.40'ta.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_47cfb2c40aba30",
+    "illustrationAlt": "16:10 → Alarm: +30 dk"
+  },
+  {
+    "id": "ak-043-1",
+    "topic": "Deste ve düzine",
+    "title": "Bir deste",
+    "fact": "On tane nesne bir deste eder.",
+    "question": "Çizimdeki on boncuğu bir araya getirince kaç deste olur?",
+    "answer": "Bir deste.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_58bcfa5c2cc4e1",
+    "illustrationAlt": "Boncuk grupları: 10"
+  },
+  {
+    "id": "ak-043-2",
+    "topic": "Deste ve düzine",
+    "title": "Onluk paket",
+    "fact": "Bir deste onluk grup olarak düşünülebilir.",
+    "question": "Bir deste boncuğa üç boncuk eklersen toplam kaç boncuk olur?",
+    "answer": "13 boncuk.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_58bcfa5c2cc4e1",
+    "illustrationAlt": "Boncuk grupları: 10"
+  },
+  {
+    "id": "ak-043-3",
+    "topic": "Deste ve düzine",
+    "title": "Dokuzdan desteye",
+    "fact": "Tam deste yapmak için toplamın ona ulaşması gerekir.",
+    "question": "Dokuz boncuğu olan üç çocuğun her biri bir deste yapmak için toplam kaç boncuk daha almalı?",
+    "answer": "Üç boncuk.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_b53e4562c2e719",
+    "illustrationAlt": "Boncuk grupları: 9, 9, 9"
+  },
+  {
+    "id": "ak-044-1",
+    "topic": "Deste ve düzine",
+    "title": "Yumurta kutusu",
+    "fact": "Bir düzine 12 tanedir.",
+    "question": "Kutunun 12 gözü de doluysa kaç düzine yumurta vardır?",
+    "answer": "Bir düzine.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_ef1588dfbcdfb6",
+    "illustrationAlt": "Yumurta grupları: 12"
+  },
+  {
+    "id": "ak-044-2",
+    "topic": "Deste ve düzine",
+    "title": "Boşalan gözler",
+    "fact": "Bir düzineyi oluşturan 12 nesneden çıkarma yapılabilir.",
+    "question": "Dolu kutudan iki yumurta alınırsa kaç tane kalır?",
+    "answer": "10 yumurta.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_ef1588dfbcdfb6",
+    "illustrationAlt": "Yumurta grupları: 12"
+  },
+  {
+    "id": "ak-044-3",
+    "topic": "Deste ve düzine",
+    "title": "İki kutuya yetti mi?",
+    "fact": "İki düzine, 12'şer nesneli iki gruptur.",
+    "question": "İki dolu kutudan toplam üç yumurta kullanılırsa kaç yumurta kalır?",
+    "answer": "21 yumurta.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_ef1588dfbcdfb6",
+    "illustrationAlt": "Yumurta grupları: 12"
+  },
+  {
+    "id": "ak-045-1",
+    "topic": "Deste ve düzine",
+    "title": "İki grup",
+    "fact": "Büyük grupta küçük gruptan daha çok boncuk vardır.",
+    "question": "On boncuklu grupla 12 boncuklu gruptan hangisi daha kalabalıktır?",
+    "answer": "12 boncuklu grup.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_7b83c500dbad32",
+    "illustrationAlt": "Boncuk grupları: 10, 12"
+  },
+  {
+    "id": "ak-045-2",
+    "topic": "Deste ve düzine",
+    "title": "Aradaki fark",
+    "fact": "Bir düzine ile bir deste aynı büyüklükte değildir.",
+    "question": "Bir düzinede bir desteden kaç nesne fazla vardır?",
+    "answer": "İki.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_7b83c500dbad32",
+    "illustrationAlt": "Boncuk grupları: 10, 12"
+  },
+  {
+    "id": "ak-045-3",
+    "topic": "Deste ve düzine",
+    "title": "Deste artı düzine",
+    "fact": "İki farklı paket büyüklüğü toplanabilir.",
+    "question": "Bir deste ve bir düzine boncuk birlikte kaç tane eder?",
+    "answer": "22 boncuk.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_7b83c500dbad32",
+    "illustrationAlt": "Boncuk grupları: 10, 12"
+  },
+  {
+    "id": "ak-046-1",
+    "topic": "Deste ve düzine",
+    "title": "Beşer boncuk",
+    "fact": "İki beşlik grup birleşince bir deste eder.",
+    "question": "İki grubu birleştirirsen kaç boncuk bulursun?",
+    "answer": "10 boncuk.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_e30dea4b3fde62",
+    "illustrationAlt": "Boncuk grupları: 5, 5"
+  },
+  {
+    "id": "ak-046-2",
+    "topic": "Deste ve düzine",
+    "title": "Yarım deste",
+    "fact": "Bir destenin yarısı beştir.",
+    "question": "Yarım deste boncuğa üç boncuk eklersen tam desteye kaç boncuk eksik kalır?",
+    "answer": "İki.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_e30dea4b3fde62",
+    "illustrationAlt": "Boncuk grupları: 5, 5"
+  },
+  {
+    "id": "ak-046-3",
+    "topic": "Deste ve düzine",
+    "title": "Yarım paketleri birleştir",
+    "fact": "Her beşlik paket yarım destedir.",
+    "question": "Altı beşlik paket kaç tam deste eder?",
+    "answer": "Üç deste.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_e30dea4b3fde62",
+    "illustrationAlt": "Boncuk grupları: 5, 5"
+  },
+  {
+    "id": "ak-047-1",
+    "topic": "Deste ve düzine",
+    "title": "Kutuyu eşit ayır",
+    "fact": "12 gözlü kutuyu altışar gözlü iki bölüme ayırabiliriz.",
+    "question": "Bir bölümde kaç göz var?",
+    "answer": "Altı.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_e8b527d1331027",
+    "illustrationAlt": "Yumurta grupları: 6, 6"
+  },
+  {
+    "id": "ak-047-2",
+    "topic": "Deste ve düzine",
+    "title": "Yarım düzine",
+    "fact": "Altı tane yarım düzine eder.",
+    "question": "Yarım düzine yumurtaya yarım düzine daha eklenirse kaç tane olur?",
+    "answer": "12.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_e8b527d1331027",
+    "illustrationAlt": "Yumurta grupları: 6, 6"
+  },
+  {
+    "id": "ak-047-3",
+    "topic": "Deste ve düzine",
+    "title": "Yarım düzine paketleri",
+    "fact": "Üç yarım düzine, üç altılık grup demektir.",
+    "question": "Üç yarım düzine yumurtayı bir tam düzine ve kalan olarak nasıl yazarsın?",
+    "answer": "Bir düzine ve altı yumurta.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_e8b527d1331027",
+    "illustrationAlt": "Yumurta grupları: 6, 6"
+  },
+  {
+    "id": "ak-048-1",
+    "topic": "Deste ve düzine",
+    "title": "On ve biraz daha",
+    "fact": "Desteyi bir arada tutmak tek tek saymayı azaltır.",
+    "question": "Bir demette on boncuk ve dışında dört boncuk varsa toplam kaçtır?",
+    "answer": "14.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3d10b3b8674945",
+    "illustrationAlt": "Boncuk grupları: 10, 4"
+  },
+  {
+    "id": "ak-048-2",
+    "topic": "Deste ve düzine",
+    "title": "Artan boncuklar",
+    "fact": "Her on boncuk bir tam desteye ayrılabilir.",
+    "question": "14 boncuktan bir deste yaptıktan sonra kaç boncuk artar?",
+    "answer": "Dört.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3d10b3b8674945",
+    "illustrationAlt": "Boncuk grupları: 10, 4"
+  },
+  {
+    "id": "ak-048-3",
+    "topic": "Deste ve düzine",
+    "title": "İki desteye tamamlama",
+    "fact": "İki tam deste için 20 nesne gerekir.",
+    "question": "14 boncukla iki desteye ulaşmak için kaç boncuk eklemelisin?",
+    "answer": "Altı.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3d10b3b8674945",
+    "illustrationAlt": "Boncuk grupları: 10, 4"
+  },
+  {
+    "id": "ak-049-1",
+    "topic": "Deste ve düzine",
+    "title": "Kutu ve dışı",
+    "fact": "12 göz dolunca kutuya yeni yumurta sığmaz.",
+    "question": "Kutunun dışındaki grupta kaç yumurta görüyorsun?",
+    "answer": "Üç.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_03d1e5e825d0b0",
+    "illustrationAlt": "Yumurta grupları: 12, 3"
+  },
+  {
+    "id": "ak-049-2",
+    "topic": "Deste ve düzine",
+    "title": "Bir düzine ve kalan",
+    "fact": "15 yumurtadan 12'si bir tam düzineye ayrılabilir.",
+    "question": "Bir düzine ayırdıktan sonra kaç yumurta kalır?",
+    "answer": "Üç.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_03d1e5e825d0b0",
+    "illustrationAlt": "Yumurta grupları: 12, 3"
+  },
+  {
+    "id": "ak-049-3",
+    "topic": "Deste ve düzine",
+    "title": "İkinci kutuyu doldur",
+    "fact": "İki düzine için 24 yumurta gerekir.",
+    "question": "15 yumurtayla iki düzine yapmaya kaç yumurta eksik kalır?",
+    "answer": "Dokuz.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_03d1e5e825d0b0",
+    "illustrationAlt": "Yumurta grupları: 12, 3"
+  },
+  {
+    "id": "ak-050-1",
+    "topic": "Deste ve düzine",
+    "title": "İki deste resmi",
+    "fact": "Bir destede on boncuk bulunur.",
+    "question": "Resimde onar boncuklu kaç grup vardır?",
+    "answer": "İki grup.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f5991feba2f3d4",
+    "illustrationAlt": "Boncuk grupları: 10, 10"
+  },
+  {
+    "id": "ak-050-2",
+    "topic": "Deste ve düzine",
+    "title": "Deste bozma",
+    "fact": "İki deste 20 nesnedir.",
+    "question": "Bir desteden dört boncuk alırsan iki grupta toplam kaç boncuk kalır?",
+    "answer": "16 boncuk.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f5991feba2f3d4",
+    "illustrationAlt": "Boncuk grupları: 10, 10"
+  },
+  {
+    "id": "ak-050-3",
+    "topic": "Deste ve düzine",
+    "title": "Grupları baştan düzenle",
+    "fact": "20 nesne beşerli eşit paketlere de ayrılabilir.",
+    "question": "İki desteden kaç beşlik paket çıkar?",
+    "answer": "Dört paket.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_2290891f381800",
+    "illustrationAlt": "Boncuk grupları: 5, 5, 5, 5"
+  },
+  {
+    "id": "ak-051-1",
+    "topic": "Deste ve düzine",
+    "title": "Dolu kutular",
+    "fact": "Her dolu kutu bir düzine yumurta tutar.",
+    "question": "Resimde kaç kutu doludur?",
+    "answer": "İki.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_0b1ec62fd70004",
+    "illustrationAlt": "Yumurta grupları: 12, 12"
+  },
+  {
+    "id": "ak-051-2",
+    "topic": "Deste ve düzine",
+    "title": "Kutuları say",
+    "fact": "Her kutudaki 12 yumurta toplamı artırır.",
+    "question": "İki dolu kutuda toplam kaç yumurta var?",
+    "answer": "24.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_0b1ec62fd70004",
+    "illustrationAlt": "Yumurta grupları: 12, 12"
+  },
+  {
+    "id": "ak-051-3",
+    "topic": "Deste ve düzine",
+    "title": "Dağıtım tepsileri",
+    "fact": "24 nesne üç eşit gruba ayrılabilir.",
+    "question": "İki düzine yumurtayı üç tepsiye eşit koyarsan her tepside kaç yumurta olur?",
+    "answer": "Sekiz.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_0b1ec62fd70004",
+    "illustrationAlt": "Yumurta grupları: 12, 12"
+  },
+  {
+    "id": "ak-052-1",
+    "topic": "Deste ve düzine",
+    "title": "Eksik olan",
+    "fact": "Dokuz boncuk bir desteden azdır.",
+    "question": "Dokuzun yanına kaç boncuk koyarsan bir deste olur?",
+    "answer": "Bir.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_2c2813f020d08e",
+    "illustrationAlt": "Boncuk grupları: 9, 1"
+  },
+  {
+    "id": "ak-052-2",
+    "topic": "Deste ve düzine",
+    "title": "Komşu gruptan al",
+    "fact": "Bir boncuk bir gruptan diğerine taşınınca toplam değişmez.",
+    "question": "Dokuzluk gruba birli grubu katınca kaç boncuk kalır?",
+    "answer": "10 boncuk.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_2c2813f020d08e",
+    "illustrationAlt": "Boncuk grupları: 9, 1"
+  },
+  {
+    "id": "ak-052-3",
+    "topic": "Deste ve düzine",
+    "title": "Tam onluk değiştokuşu",
+    "fact": "On birlik bir onluk halinde paketlenebilir.",
+    "question": "29 boncuğa bir tane daha gelince paketlemede kaç tam deste olur?",
+    "answer": "Üç deste.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f1a1297ca5b0f6",
+    "illustrationAlt": "Boncuk grupları: 10, 10, 9, 1"
+  },
+  {
+    "id": "ak-053-1",
+    "topic": "Deste ve düzine",
+    "title": "Üç sıra yumurta",
+    "fact": "Çizimde her sırada dört yumurta vardır.",
+    "question": "Dörder yumurtalı kaç sıra var?",
+    "answer": "Üç sıra.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_b989ff0972f4ea",
+    "illustrationAlt": "Yumurta grupları: 4, 4, 4"
+  },
+  {
+    "id": "ak-053-2",
+    "topic": "Deste ve düzine",
+    "title": "Sıradan düzineye",
+    "fact": "Üç dörtlük grup birlikte 12 nesne yapar.",
+    "question": "Çizimdeki yumurtalar kaç tam düzine eder?",
+    "answer": "Bir düzine.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_b989ff0972f4ea",
+    "illustrationAlt": "Yumurta grupları: 4, 4, 4"
+  },
+  {
+    "id": "ak-053-3",
+    "topic": "Deste ve düzine",
+    "title": "Dörtlü paketler",
+    "fact": "Bir düzineden üç dörtlü paket çıkar.",
+    "question": "Pazarda iki düzine yumurtayı dörtlü satarsan kaç paket olur?",
+    "answer": "Altı paket.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_b989ff0972f4ea",
+    "illustrationAlt": "Yumurta grupları: 4, 4, 4"
+  },
+  {
+    "id": "ak-054-1",
+    "topic": "Deste ve düzine",
+    "title": "Tam paketi seç",
+    "fact": "11 boncuk ondan büyük, 12'den küçüktür.",
+    "question": "Resimdeki grupla bir deste yapabilir misin?",
+    "answer": "Evet, bir boncuk artar.",
+    "grades": [
+      1
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_34adf56e060a6f",
+    "illustrationAlt": "Boncuk grupları: 11"
+  },
+  {
+    "id": "ak-054-2",
+    "topic": "Deste ve düzine",
+    "title": "Düzineye bir eksik",
+    "fact": "11 nesneyle tam düzine oluşmaz.",
+    "question": "Tam düzine olması için kaç tane eklenmeli?",
+    "answer": "Bir.",
+    "grades": [
+      2
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_34adf56e060a6f",
+    "illustrationAlt": "Boncuk grupları: 11"
+  },
+  {
+    "id": "ak-054-3",
+    "topic": "Deste ve düzine",
+    "title": "En az kaç tane",
+    "fact": "Deste biriktirmek için onar, düzine biriktirmek için on ikişer sayabiliriz.",
+    "question": "İki ayrı grupta birer deste ve düzine hazırlamak için en az kaç tane gerekir?",
+    "answer": "22 tane.",
+    "grades": [
+      3
+    ],
+    "sourceId": "dozen",
+    "illustration": "ak_discovery_7b83c500dbad32",
+    "illustrationAlt": "Boncuk grupları: 10, 12"
+  },
+  {
+    "id": "ak-055-1",
+    "topic": "Temel matematik",
+    "title": "Birleştir",
+    "fact": "Toplama iki grubun tamamını saymaya yarar.",
+    "question": "Dört yeşil boncukla üç mor boncuk birlikte kaç eder?",
+    "answer": "Yedi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_90abfcffdd90c9",
+    "illustrationAlt": "Boncuk grupları: 4, 3"
+  },
+  {
+    "id": "ak-055-2",
+    "topic": "Temel matematik",
+    "title": "Kayıp toplanan",
+    "fact": "Toplamdan bilinen grubu çıkarınca öteki grup bulunur.",
+    "question": "Toplam yedi boncuğun üçü morsa kaçı yeşildir?",
+    "answer": "Dört.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_90abfcffdd90c9",
+    "illustrationAlt": "Boncuk grupları: 4, 3"
+  },
+  {
+    "id": "ak-055-3",
+    "topic": "Temel matematik",
+    "title": "İşlem ailesi",
+    "fact": "Toplama ile çıkarma aynı üç sayı arasındaki ilişkiyi gösterebilir.",
+    "question": "4 + 3 = 7 bilgisiyle 7 − 4 işleminin sonucu nedir?",
+    "answer": "3.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_90abfcffdd90c9",
+    "illustrationAlt": "Boncuk grupları: 4, 3"
+  },
+  {
+    "id": "ak-056-1",
+    "topic": "Temel matematik",
+    "title": "Hangisi daha fazla?",
+    "fact": "Nesneleri eşleştirerek hangi grubun fazla olduğunu görebiliriz.",
+    "question": "Altılı mı ikili mi daha çok boncuk içerir?",
+    "answer": "Altılı grup.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1233193320aaac",
+    "illustrationAlt": "Boncuk grupları: 6, 2"
+  },
+  {
+    "id": "ak-056-2",
+    "topic": "Temel matematik",
+    "title": "Farkı bul",
+    "fact": "İki sayı arasındaki fark çıkarma ile bulunur.",
+    "question": "Altı boncuk iki boncuktan kaç fazla?",
+    "answer": "Dört.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1233193320aaac",
+    "illustrationAlt": "Boncuk grupları: 6, 2"
+  },
+  {
+    "id": "ak-056-3",
+    "topic": "Temel matematik",
+    "title": "Dengeyi taşı",
+    "fact": "Bir boncuk büyük gruptan küçük gruba taşındığında fark iki azalır.",
+    "question": "Altı ve iki boncuğu eşitlemek için büyük gruptan kaç boncuk taşırsın?",
+    "answer": "İki.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1233193320aaac",
+    "illustrationAlt": "Boncuk grupları: 6, 2"
+  },
+  {
+    "id": "ak-057-1",
+    "topic": "Temel matematik",
+    "title": "Sayı adımları",
+    "fact": "Sayı şeridinde sağa gidince sayılar büyür.",
+    "question": "4'ün hemen sağındaki sayı nedir?",
+    "answer": "5.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_456c5786768167",
+    "illustrationAlt": "0 ile 10 arasında birer adımlı sayı şeridi"
+  },
+  {
+    "id": "ak-057-2",
+    "topic": "Temel matematik",
+    "title": "Geri ilerle",
+    "fact": "Sayı şeridinde her bir aralık bir birimdir.",
+    "question": "8'den sola üç adım gidersen hangi sayıya varırsın?",
+    "answer": "5.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_456c5786768167",
+    "illustrationAlt": "0 ile 10 arasında birer adımlı sayı şeridi"
+  },
+  {
+    "id": "ak-057-3",
+    "topic": "Temel matematik",
+    "title": "İki yönlü adım",
+    "fact": "Sağa ve sola aynı sayıda adım atmak başlangıca döndürür.",
+    "question": "4'ten sağa dört ve sola altı adım gidince nereye varırsın?",
+    "answer": "2'ye.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_456c5786768167",
+    "illustrationAlt": "0 ile 10 arasında birer adımlı sayı şeridi"
+  },
+  {
+    "id": "ak-058-1",
+    "topic": "Temel matematik",
+    "title": "Sıradaki şekil",
+    "fact": "Örüntüde bir sıra düzenli biçimde yinelenir.",
+    "question": "Çember, kare, çember, kare, çemberden sonra hangi şekil gelir?",
+    "answer": "Kare.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1b574b66254e88",
+    "illustrationAlt": "Soldan sağa: çember, kare, çember, kare, çember"
+  },
+  {
+    "id": "ak-058-2",
+    "topic": "Temel matematik",
+    "title": "Tekrar birimi",
+    "fact": "En kısa tekrar parçası örüntünün kuralını gösterir.",
+    "question": "Bu örüntünün en kısa tekrar parçası nedir?",
+    "answer": "Çember, kare.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1b574b66254e88",
+    "illustrationAlt": "Soldan sağa: çember, kare, çember, kare, çember"
+  },
+  {
+    "id": "ak-058-3",
+    "topic": "Temel matematik",
+    "title": "Konum kuralı",
+    "fact": "Çember ilk sıradaysa çemberler tek sıra numaralarına gelir.",
+    "question": "12. sırada hangi şekil olur?",
+    "answer": "Kare.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_1b574b66254e88",
+    "illustrationAlt": "Soldan sağa: çember, kare, çember, kare, çember"
+  },
+  {
+    "id": "ak-059-1",
+    "topic": "Temel matematik",
+    "title": "Köşeleri bul",
+    "fact": "Üçgenin üç köşesi vardır.",
+    "question": "Üçgenin yanındaki karenin kaç köşesi var?",
+    "answer": "Dört.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f7815070499989",
+    "illustrationAlt": "Soldan sağa: üçgen, kare"
+  },
+  {
+    "id": "ak-059-2",
+    "topic": "Temel matematik",
+    "title": "Kenarları karşılaştır",
+    "fact": "Kare ve üçgen düz kenarlı şekillerdir.",
+    "question": "Karede üçgenden kaç kenar fazla vardır?",
+    "answer": "Bir.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f7815070499989",
+    "illustrationAlt": "Soldan sağa: üçgen, kare"
+  },
+  {
+    "id": "ak-059-3",
+    "topic": "Temel matematik",
+    "title": "İki şekil bir arada",
+    "fact": "Bir şeklin bir kenarı diğer şekille bütünüyle birleşirse o kenar dış sınırda kalmaz.",
+    "question": "Eşit kenarlı bir üçgeni karenin bir kenarına birleştirince dışta kaç kenar parçası kalır?",
+    "answer": "Beş.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f7815070499989",
+    "illustrationAlt": "Soldan sağa: üçgen, kare"
+  },
+  {
+    "id": "ak-060-1",
+    "topic": "Temel matematik",
+    "title": "Dört köşe",
+    "fact": "Dikdörtgenin dört köşesi vardır.",
+    "question": "Karenin köşe sayısı dikdörtgeninkiyle eşit mi?",
+    "answer": "Evet.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c0c986b31b87f2",
+    "illustrationAlt": "Soldan sağa: dikdörtgen, kare"
+  },
+  {
+    "id": "ak-060-2",
+    "topic": "Temel matematik",
+    "title": "Eşit kenarlar",
+    "fact": "Karenin dört kenarının uzunluğu eşittir.",
+    "question": "Şekillerden hangisinin çizimdeki bütün kenarları eşit?",
+    "answer": "Kare.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_c0c986b31b87f2",
+    "illustrationAlt": "Soldan sağa: dikdörtgen, kare"
+  },
+  {
+    "id": "ak-060-3",
+    "topic": "Temel matematik",
+    "title": "Çevre uzunluğu",
+    "fact": "Çevre, kenarların uzunlukları toplamıdır.",
+    "question": "Uzun kenarı 6, kısa kenarı 3 birim olan dikdörtgenin çevresi kaç birimdir?",
+    "answer": "18 birim.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_f2460b24925ff4",
+    "illustrationAlt": "Uzun kenarı 6, kısa kenarı 3 birim olan dikdörtgen"
+  },
+  {
+    "id": "ak-061-1",
+    "topic": "Temel matematik",
+    "title": "Cetveli incele",
+    "fact": "Cetvel üzerindeki sayılar düzenli aralıklarla ilerler.",
+    "question": "1 ile 3 arasında hangi sayı yazıyor?",
+    "answer": "2.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_bbcb38c81ec80c",
+    "illustrationAlt": "0 ile 8 arasında birer adımlı cetvel"
+  },
+  {
+    "id": "ak-061-2",
+    "topic": "Temel matematik",
+    "title": "Sıfırdan ölç",
+    "fact": "Cetvelde bir nesnenin ucunu sıfıra getirirsek öbür uç uzunluğu gösterir.",
+    "question": "Sıfırdan başlayan ve 6 çizgisinde biten şerit kaç santimetredir?",
+    "answer": "6 cm.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_9c8cc005e7d4fb",
+    "illustrationAlt": "Cetvelde 0 cm ve 6 cm çizgilerine hizalanmış şerit"
+  },
+  {
+    "id": "ak-061-3",
+    "topic": "Temel matematik",
+    "title": "Sıfırdan başlamayan ölçüm",
+    "fact": "Başlangıç sıfırda değilse iki uçtaki cetvel değerlerini çıkarırız.",
+    "question": "2 ve 8 çizgileri arasındaki şerit kaç santimetredir?",
+    "answer": "6 cm.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_88f65cf5949283",
+    "illustrationAlt": "Cetvelde 2 cm ve 8 cm çizgilerine hizalanmış şerit"
+  },
+  {
+    "id": "ak-062-1",
+    "topic": "Temel matematik",
+    "title": "Kuleleri karşılaştır",
+    "fact": "Kuleler aynı boy küplerle yapılırsa yüksek olan daha çok küp içerir.",
+    "question": "3, 5 ve 4 küplü kulelerden en yükseği hangisidir?",
+    "answer": "5 küplü kule.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_0738b78986d31e",
+    "illustrationAlt": "Eş bloklardan üç kule: 3, 5, 4"
+  },
+  {
+    "id": "ak-062-2",
+    "topic": "Temel matematik",
+    "title": "Kule farkı",
+    "fact": "İki kulenin küp sayıları arasındaki farkı adımlarla bulabiliriz.",
+    "question": "Üç küplü kuleyi beş küplü yapmak için kaç küp ekleriz?",
+    "answer": "İki.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_0738b78986d31e",
+    "illustrationAlt": "Eş bloklardan üç kule: 3, 5, 4"
+  },
+  {
+    "id": "ak-062-3",
+    "topic": "Temel matematik",
+    "title": "Küpleri eşit paylaştır",
+    "fact": "Üç kuledeki bütün küpler yeni kulelere aktarılabilir.",
+    "question": "3, 5 ve 4 küpü üç eşit kuleye bölersek her kule kaç küp olur?",
+    "answer": "Dört.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_0738b78986d31e",
+    "illustrationAlt": "Eş bloklardan üç kule: 3, 5, 4"
+  },
+  {
+    "id": "ak-063-1",
+    "topic": "Temel matematik",
+    "title": "Eşit iki parça",
+    "fact": "Dikdörtgen iki aynı büyüklükte parçaya ayrılabilir.",
+    "question": "Çizimde bütünü oluşturan kaç parça var?",
+    "answer": "İki.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3b16ec537a7461",
+    "illustrationAlt": "2 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-063-2",
+    "topic": "Temel matematik",
+    "title": "Yarım",
+    "fact": "Bir bütünün iki eş parçasından biri yarımdır.",
+    "question": "İki yarımı yan yana getirince ne olur?",
+    "answer": "Bir bütün.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3b16ec537a7461",
+    "illustrationAlt": "2 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-063-3",
+    "topic": "Temel matematik",
+    "title": "Karşılaştırılan parçalar",
+    "fact": "Aynı bütünün dört eş parçasından ikisi yarım eder.",
+    "question": "Bir yarımla bir çeyrek birleşirse dörtte kaç eder?",
+    "answer": "Dörtte üç.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3b16ec537a7461",
+    "illustrationAlt": "2 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-064-1",
+    "topic": "Temel matematik",
+    "title": "Parça sayısı",
+    "fact": "Çizimdeki bütün dört eş parçaya bölünmüş.",
+    "question": "Boyasız kaç parça var?",
+    "answer": "Üç.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5577412e2889c1",
+    "illustrationAlt": "4 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-064-2",
+    "topic": "Temel matematik",
+    "title": "Çeyrek",
+    "fact": "Eş dört parçanın birine çeyrek denir.",
+    "question": "Boyanmış tek parça bütünün ne kadarıdır?",
+    "answer": "Dörtte biri.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5577412e2889c1",
+    "illustrationAlt": "4 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-064-3",
+    "topic": "Temel matematik",
+    "title": "Bütüne kalan",
+    "fact": "Her biri dörtte bir olan dört parça bütünü oluşturur.",
+    "question": "Dörtte biri boyalıyken bütünü boyamak için daha kaç çeyrek gerekir?",
+    "answer": "Üç çeyrek.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5577412e2889c1",
+    "illustrationAlt": "4 eş parçanın 1 tanesi mor"
+  },
+  {
+    "id": "ak-065-1",
+    "topic": "Temel matematik",
+    "title": "İkişerli say",
+    "fact": "İkişerli grupları sayarken her grup sayıyı iki artırır.",
+    "question": "Üç ikili grupta kaç boncuk vardır?",
+    "answer": "Altı.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_a2a5a63b6812db",
+    "illustrationAlt": "Boncuk grupları: 2, 2, 2"
+  },
+  {
+    "id": "ak-065-2",
+    "topic": "Temel matematik",
+    "title": "Çift sayı",
+    "fact": "Bir sayı iki eş gruba ya da ikililere artmadan ayrılabiliyorsa çifttir.",
+    "question": "Altı boncuğun hepsi ikili gruplara ayrılırsa kalan olur mu?",
+    "answer": "Hayır.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_a2a5a63b6812db",
+    "illustrationAlt": "Boncuk grupları: 2, 2, 2"
+  },
+  {
+    "id": "ak-065-3",
+    "topic": "Temel matematik",
+    "title": "Çift ve tek",
+    "fact": "Bir çift sayıya bir eklenirse sonuç tek olur.",
+    "question": "Altı boncuğun yanına bir boncuk koyup ikililer yaparsan kaç artar?",
+    "answer": "Bir.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_a2a5a63b6812db",
+    "illustrationAlt": "Boncuk grupları: 2, 2, 2"
+  },
+  {
+    "id": "ak-066-1",
+    "topic": "Temel matematik",
+    "title": "Dört eş grup",
+    "fact": "Çizimde her grupta üç boncuk vardır.",
+    "question": "Görselde üçer boncuklu kaç grup var?",
+    "answer": "Dört.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3cbc0dc5b7486b",
+    "illustrationAlt": "Boncuk grupları: 3, 3, 3, 3"
+  },
+  {
+    "id": "ak-066-2",
+    "topic": "Temel matematik",
+    "title": "Tekrarlı toplama",
+    "fact": "Eşit gruplar aynı sayının tekrarlı toplamıyla sayılabilir.",
+    "question": "3 + 3 + 3 + 3 kaç eder?",
+    "answer": "12.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3cbc0dc5b7486b",
+    "illustrationAlt": "Boncuk grupları: 3, 3, 3, 3"
+  },
+  {
+    "id": "ak-066-3",
+    "topic": "Temel matematik",
+    "title": "Diziyi çevir",
+    "fact": "Dört üçlü grup ile üç dörtlü grubun toplamı eşittir.",
+    "question": "12 boncuk üç eş sıraya dizilirse her sırada kaç boncuk olur?",
+    "answer": "Dört.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_3cbc0dc5b7486b",
+    "illustrationAlt": "Boncuk grupları: 3, 3, 3, 3"
+  },
+  {
+    "id": "ak-067-1",
+    "topic": "Temel matematik",
+    "title": "Grup ve artan",
+    "fact": "İki beşli grubun dışında bir boncuk kalabilir.",
+    "question": "Grupların dışında kaç boncuk var?",
+    "answer": "Bir.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5b80eccaf71b1c",
+    "illustrationAlt": "Boncuk grupları: 5, 5, 1"
+  },
+  {
+    "id": "ak-067-2",
+    "topic": "Temel matematik",
+    "title": "İki gruba dağıt",
+    "fact": "11 boncuğu iki çocuğa beşer verince bir boncuk kalır.",
+    "question": "Kalan boncuk verilmeden önce her çocuğun kaç boncuğu vardır?",
+    "answer": "Beş.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5b80eccaf71b1c",
+    "illustrationAlt": "Boncuk grupları: 5, 5, 1"
+  },
+  {
+    "id": "ak-067-3",
+    "topic": "Temel matematik",
+    "title": "Bölme ve kalan",
+    "fact": "Artan boncuklar yeni bir grup oluşturmaya yetmeyebilir.",
+    "question": "11 boncuktan üçerli gruplar yapılırsa kaç grup olur, kaç boncuk kalır?",
+    "answer": "Üç grup olur, iki boncuk kalır.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5b80eccaf71b1c",
+    "illustrationAlt": "Boncuk grupları: 5, 5, 1"
+  },
+  {
+    "id": "ak-068-1",
+    "topic": "Temel matematik",
+    "title": "En kısa sütun",
+    "fact": "Bir sütunun büyüklüğü ne kadar saydığımızı gösterebilir.",
+    "question": "Bu çizimde en kısa sütunda kaç blok var?",
+    "answer": "İki.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_d4bbe36b1dc1f8",
+    "illustrationAlt": "Eş bloklardan üç kule: 2, 4, 6"
+  },
+  {
+    "id": "ak-068-2",
+    "topic": "Temel matematik",
+    "title": "Düzenli artış",
+    "fact": "2, 4 ve 6 dizisinde her adımda iki eklenir.",
+    "question": "Aynı düzenin sonraki sayısı nedir?",
+    "answer": "8.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_d4bbe36b1dc1f8",
+    "illustrationAlt": "Eş bloklardan üç kule: 2, 4, 6"
+  },
+  {
+    "id": "ak-068-3",
+    "topic": "Temel matematik",
+    "title": "Dizi toplamı",
+    "fact": "Üç sütunun blok sayıları toplam veri miktarını verir.",
+    "question": "2, 4 ve 6 blokluk sütunlara dört bloklu bir sütun eklenirse toplam kaç blok olur?",
+    "answer": "16.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_9b6123d552cb38",
+    "illustrationAlt": "Eş bloklardan üç kule: 2, 4, 6, 4"
+  },
+  {
+    "id": "ak-069-1",
+    "topic": "Temel matematik",
+    "title": "Birlikleri bul",
+    "fact": "Onluk grupların dışındakiler ayrı sayılabilir.",
+    "question": "Şekilde hiçbir onluğa bağlı olmayan kaç boncuk var?",
+    "answer": "Yedi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5136f906bba5c9",
+    "illustrationAlt": "Boncuk grupları: 10, 10, 10, 7"
+  },
+  {
+    "id": "ak-069-2",
+    "topic": "Temel matematik",
+    "title": "Onluk ve birlik",
+    "fact": "37 sayısı üç onluk ve yedi birlikten oluşur.",
+    "question": "Üç onluktan biri ayrılırsa kaç boncuk kalır?",
+    "answer": "27.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_5136f906bba5c9",
+    "illustrationAlt": "Boncuk grupları: 10, 10, 10, 7"
+  },
+  {
+    "id": "ak-069-3",
+    "topic": "Temel matematik",
+    "title": "Yeni onluk yap",
+    "fact": "On birlik bir onlukla değiştirilebilir.",
+    "question": "37 boncuğa üç tane daha eklenince kaç onluk, kaç birlik olur?",
+    "answer": "Dört onluk, sıfır birlik.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_68354a15b591ce",
+    "illustrationAlt": "Boncuk grupları: 10, 10, 10, 7, 3"
+  },
+  {
+    "id": "ak-070-1",
+    "topic": "Temel matematik",
+    "title": "Yuvarlak sınır",
+    "fact": "Çemberin köşesi yoktur.",
+    "question": "Bu şekillerden hangisinin sınırında köşe aramazsın?",
+    "answer": "Çemberin.",
+    "grades": [
+      1
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_ee3a122a477e0f",
+    "illustrationAlt": "Soldan sağa: çember, üçgen, kare"
+  },
+  {
+    "id": "ak-070-2",
+    "topic": "Temel matematik",
+    "title": "Gruplandırma",
+    "fact": "Şekiller düz kenarları ve köşeleriyle gruplandırılabilir.",
+    "question": "Köşesi olan iki şekil hangileridir?",
+    "answer": "Üçgen ve kare.",
+    "grades": [
+      2
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_ee3a122a477e0f",
+    "illustrationAlt": "Soldan sağa: çember, üçgen, kare"
+  },
+  {
+    "id": "ak-070-3",
+    "topic": "Temel matematik",
+    "title": "Toplam köşe",
+    "fact": "Köşeleri sayarken çember toplama sıfır ekler.",
+    "question": "İkişer üçgen ve kareye bir çember eklersen toplam kaç köşe olur?",
+    "answer": "14.",
+    "grades": [
+      3
+    ],
+    "sourceId": "math",
+    "illustration": "ak_discovery_63c9cdd67098b7",
+    "illustrationAlt": "Soldan sağa: üçgen, üçgen, kare, kare, çember"
+  },
+  {
+    "id": "ak-071-1",
+    "topic": "Doğa",
+    "title": "Eriyen buz",
+    "fact": "Buz suyun katı hâlidir.",
+    "question": "Elindeki buz ısınınca oluşan sıvı nedir?",
+    "answer": "Su.",
+    "grades": [
+      1
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_97677f4087c18b",
+    "illustrationAlt": "Buz → Su"
+  },
+  {
+    "id": "ak-071-2",
+    "topic": "Doğa",
+    "title": "Katıdan sıvıya",
+    "fact": "Buzun suya dönüşmesine erime denir.",
+    "question": "Buz küpü küçülüp çevresinde su oluşunca hangi değişim gerçekleşir?",
+    "answer": "Erime.",
+    "grades": [
+      2
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_97677f4087c18b",
+    "illustrationAlt": "Buz → Su"
+  },
+  {
+    "id": "ak-071-3",
+    "topic": "Doğa",
+    "title": "Değişimi tersine çevir",
+    "fact": "Sıvı su yeterince soğuduğunda donar.",
+    "question": "Erimeyle oluşan suyu yeniden buz yapmak için nasıl bir ortam gerekir?",
+    "answer": "Suyun donmasına yetecek kadar soğuk bir ortam.",
+    "grades": [
+      3
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_97677f4087c18b",
+    "illustrationAlt": "Buz → Su"
+  },
+  {
+    "id": "ak-072-1",
+    "topic": "Doğa",
+    "title": "Kuruyan su",
+    "fact": "Güneşli bir yerde ıslak iz zamanla kuruyabilir.",
+    "question": "Su izi kaybolurken yerdeki sıvı su artar mı azalır mı?",
+    "answer": "Azalır.",
+    "grades": [
+      1
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_1b38acf182240c",
+    "illustrationAlt": "Su → Su buharı"
+  },
+  {
+    "id": "ak-072-2",
+    "topic": "Doğa",
+    "title": "Buharlaşma",
+    "fact": "Sıvı su gaz hâline geçerek havaya karışabilir.",
+    "question": "Kuruyan bir su birikintisinde hangi değişim olur?",
+    "answer": "Buharlaşma.",
+    "grades": [
+      2
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_1b38acf182240c",
+    "illustrationAlt": "Su → Su buharı"
+  },
+  {
+    "id": "ak-072-3",
+    "topic": "Doğa",
+    "title": "Ilık ve serin",
+    "fact": "Diğer koşullar aynıysa daha sıcak ortamda su genellikle daha hızlı buharlaşır.",
+    "question": "Eş iki ıslak bezden ılık yerdeki mi serin yerdeki mi daha çabuk kurur?",
+    "answer": "Ilık yerdeki.",
+    "grades": [
+      3
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_1b38acf182240c",
+    "illustrationAlt": "Su → Su buharı"
+  },
+  {
+    "id": "ak-073-1",
+    "topic": "Doğa",
+    "title": "Camda damla",
+    "fact": "Soğuk bir bardağın dışında damlalar görülebilir.",
+    "question": "Dış yüzeydeki saydam damlalar hangi maddedir?",
+    "answer": "Su.",
+    "grades": [
+      1
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_9d415880c47ad4",
+    "illustrationAlt": "Su buharı → Su"
+  },
+  {
+    "id": "ak-073-2",
+    "topic": "Doğa",
+    "title": "Havadan cama",
+    "fact": "Havadaki su buharı soğuk yüzeyde sıvı damlacıklara dönüşebilir.",
+    "question": "Bardak sağlamken dış yüzey nasıl ıslanabilir?",
+    "answer": "Havadaki su buharı dış yüzeyde damlaya dönüşür.",
+    "grades": [
+      2
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_9d415880c47ad4",
+    "illustrationAlt": "Su buharı → Su"
+  },
+  {
+    "id": "ak-073-3",
+    "topic": "Doğa",
+    "title": "Yoğuşma",
+    "fact": "Gaz hâlindeki suyun sıvıya dönüşmesine yoğuşma denir.",
+    "question": "Soğuk camda oluşan damlalar erimeyle mi yoğuşmayla mı açıklanır?",
+    "answer": "Yoğuşmayla.",
+    "grades": [
+      3
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_9d415880c47ad4",
+    "illustrationAlt": "Su buharı → Su"
+  },
+  {
+    "id": "ak-074-1",
+    "topic": "Doğa",
+    "title": "Yağmur yolu",
+    "fact": "Yağmur bulutlardan yere düşer.",
+    "question": "Bulutun altındaki çizimde yere inen şey nedir?",
+    "answer": "Yağmur damlası.",
+    "grades": [
+      1
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_9000d648a81b57",
+    "illustrationAlt": "Bulut → Su"
+  },
+  {
+    "id": "ak-074-2",
+    "topic": "Doğa",
+    "title": "Akarsuyu besleyen yağmur",
+    "fact": "Yere düşen yağmurun bir kısmı yüzeyden akarsulara ulaşır.",
+    "question": "Yağmur suyunun hepsi düştüğü yerde mi kalır?",
+    "answer": "Hayır, bir kısmı akabilir.",
+    "grades": [
+      2
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_253bca9c9f040f",
+    "illustrationAlt": "Bulut → Su → Akarsu"
+  },
+  {
+    "id": "ak-074-3",
+    "topic": "Doğa",
+    "title": "Döngü tamamlanır",
+    "fact": "Yüzey suları buharlaşır ve havadaki su daha sonra yeniden yağışla düşebilir.",
+    "question": "Irmağa ulaşan suyun tekrar havaya geçmesini hangi süreç sağlar?",
+    "answer": "Buharlaşma.",
+    "grades": [
+      3
+    ],
+    "sourceId": "water",
+    "illustration": "ak_discovery_253bca9c9f040f",
+    "illustrationAlt": "Bulut → Su → Akarsu"
+  },
+  {
+    "id": "ak-075-1",
+    "topic": "Doğa",
+    "title": "Tohumdan filiz",
+    "fact": "Uygun koşullarda tohumdan filiz çıkabilir.",
+    "question": "Çizimde bitkiye dönüşmeye başlayan parça nedir?",
+    "answer": "Tohum.",
+    "grades": [
+      1
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_8b60ec877e2066",
+    "illustrationAlt": "Tohum → Filiz"
+  },
+  {
+    "id": "ak-075-2",
+    "topic": "Doğa",
+    "title": "Çimlenme",
+    "fact": "Tohum gelişmeye başlayınca buna çimlenme denir.",
+    "question": "Kuru kalan ve yeterince nem alan iki fasulye tohumundan hangisinin çimlenmesi beklenir?",
+    "answer": "Yeterince nem alanın.",
+    "grades": [
+      2
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_8b60ec877e2066",
+    "illustrationAlt": "Tohum → Filiz"
+  },
+  {
+    "id": "ak-075-3",
+    "topic": "Doğa",
+    "title": "Adil deney",
+    "fact": "Bir koşulu karşılaştırmak için diğer koşulları aynı tutarız.",
+    "question": "Suyun etkisini izlerken tohum türü de değişirse neyi ayırmak zorlaşır?",
+    "answer": "Sonucun sudan mı, tohum türünden mi kaynaklandığını.",
+    "grades": [
+      3
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_8b60ec877e2066",
+    "illustrationAlt": "Tohum → Filiz"
+  },
+  {
+    "id": "ak-076-1",
+    "topic": "Doğa",
+    "title": "Toprak altındaki bölüm",
+    "fact": "Birçok bitkinin kökleri toprağın içindedir.",
+    "question": "Yaprakla kökten hangisini genellikle toprağın altında görürsün?",
+    "answer": "Kökü.",
+    "grades": [
+      1
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_bac9c2c3e59772",
+    "illustrationAlt": "Kök → Yaprak"
+  },
+  {
+    "id": "ak-076-2",
+    "topic": "Doğa",
+    "title": "Kökün görevi",
+    "fact": "Kökler bitkinin topraktan su almasına yardım eder.",
+    "question": "Toprağı sulayınca suyu ilk hangi bitki bölümü alır?",
+    "answer": "Kökler.",
+    "grades": [
+      2
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_bac9c2c3e59772",
+    "illustrationAlt": "Kök → Yaprak"
+  },
+  {
+    "id": "ak-076-3",
+    "topic": "Doğa",
+    "title": "Bitkinin tutunması",
+    "fact": "Kökler su almaya ek olarak bitkinin toprağa tutunmasına yardım eder.",
+    "question": "Kökleri koparılan bitki için hangi iki iş zorlaşır?",
+    "answer": "Su almak ve toprağa tutunmak.",
+    "grades": [
+      3
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_bac9c2c3e59772",
+    "illustrationAlt": "Kök → Yaprak"
+  },
+  {
+    "id": "ak-077-1",
+    "topic": "Doğa",
+    "title": "Işığa uzanan yaprak",
+    "fact": "Yapraklar bitkinin ışık alan bölümlerindendir.",
+    "question": "Pencere önündeki yapraklara ulaşan doğal ışık nereden gelir?",
+    "answer": "Güneş'ten.",
+    "grades": [
+      1
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_c0e316a50472b7",
+    "illustrationAlt": "Güneş → Yaprak"
+  },
+  {
+    "id": "ak-077-2",
+    "topic": "Doğa",
+    "title": "Yaprak ve besin",
+    "fact": "Yeşil bitkiler besin üretmek için ışıktan yararlanır.",
+    "question": "Bitkinin yapraklarına hiç ışık ulaşmazsa hangi iş zorlaşır?",
+    "answer": "Besin üretmesi.",
+    "grades": [
+      2
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_c0e316a50472b7",
+    "illustrationAlt": "Güneş → Yaprak"
+  },
+  {
+    "id": "ak-077-3",
+    "topic": "Doğa",
+    "title": "Koşulları karşılaştır",
+    "fact": "Işık etkisini incelemek için aynı tür iki bitkinin suyunu eşit tutabiliriz.",
+    "question": "Birinin hem ışığını hem suyunu azaltırsan sonucu yorumlamak neden zorlaşır?",
+    "answer": "İki etken birden değiştiği için.",
+    "grades": [
+      3
+    ],
+    "sourceId": "plant",
+    "illustration": "ak_discovery_c0e316a50472b7",
+    "illustrationAlt": "Güneş → Yaprak"
+  },
+  {
+    "id": "ak-078-1",
+    "topic": "Doğa",
+    "title": "Değişen canlı",
+    "fact": "Kelebeğin yavrusu tırtıl olarak gelişir.",
+    "question": "Çizimde kelebeğe doğru giden sırada ilk görülen evre nedir?",
+    "answer": "Tırtıl.",
+    "grades": [
+      1
+    ],
+    "sourceId": "butterfly",
+    "illustration": "ak_discovery_e10b109811fde0",
+    "illustrationAlt": "Tırtıl → Pupa → Kelebek"
+  },
+  {
+    "id": "ak-078-2",
+    "topic": "Doğa",
+    "title": "Pupa evresi",
+    "fact": "Tırtıl ile yetişkin kelebek arasında pupa evresi vardır.",
+    "question": "Tırtıldan hemen sonra hangi evre gelir?",
+    "answer": "Pupa.",
+    "grades": [
+      2
+    ],
+    "sourceId": "butterfly",
+    "illustration": "ak_discovery_e10b109811fde0",
+    "illustrationAlt": "Tırtıl → Pupa → Kelebek"
+  },
+  {
+    "id": "ak-078-3",
+    "topic": "Doğa",
+    "title": "Yaşam sırası",
+    "fact": "Kelebeğin yaşam döngüsü yumurtadan başlar.",
+    "question": "Resimdeki tırtıl, pupa ve kelebekten önce hangi evreyi eklersin?",
+    "answer": "Yumurta.",
+    "grades": [
+      3
+    ],
+    "sourceId": "butterfly",
+    "illustration": "ak_discovery_e10b109811fde0",
+    "illustrationAlt": "Tırtıl → Pupa → Kelebek"
+  },
+  {
+    "id": "ak-079-1",
+    "topic": "Doğa",
+    "title": "Kurbağanın yavrusu",
+    "fact": "Bazı kurbağaların yavruları suda yaşar.",
+    "question": "Çizimde kuyruğu olan genç kurbağaya ne denir?",
+    "answer": "İribaş.",
+    "grades": [
+      1
+    ],
+    "sourceId": "frog",
+    "illustration": "ak_discovery_eb9a2ee5caa64d",
+    "illustrationAlt": "Yumurta → İribaş → Kurbağa"
+  },
+  {
+    "id": "ak-079-2",
+    "topic": "Doğa",
+    "title": "Değişim sırası",
+    "fact": "Kurbağa yumurtasından iribaş çıkabilir.",
+    "question": "Yumurta, iribaş ve yetişkin kurbağa hangi sırayla görülür?",
+    "answer": "Önce yumurta, sonra iribaş, sonra yetişkin kurbağa.",
+    "grades": [
+      2
+    ],
+    "sourceId": "frog",
+    "illustration": "ak_discovery_eb9a2ee5caa64d",
+    "illustrationAlt": "Yumurta → İribaş → Kurbağa"
+  },
+  {
+    "id": "ak-079-3",
+    "topic": "Doğa",
+    "title": "Büyürken değişen şekil",
+    "fact": "Birçok kurbağada iribaşın kuyruğu gelişim sırasında küçülür.",
+    "question": "Uzun kuyruklu evre yetişkin kurbağadan önce mi sonra mı gelir?",
+    "answer": "Önce.",
+    "grades": [
+      3
+    ],
+    "sourceId": "frog",
+    "illustration": "ak_discovery_eb9a2ee5caa64d",
+    "illustrationAlt": "Yumurta → İribaş → Kurbağa"
+  },
+  {
+    "id": "ak-080-1",
+    "topic": "Doğa",
+    "title": "Sesi bul",
+    "fact": "Kulaklarımız sesleri algılar.",
+    "question": "Zil çalınca hangi duyu organından yararlanırız?",
+    "answer": "Kulaktan.",
+    "grades": [
+      1
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_48b0766bf54228",
+    "illustrationAlt": "Kulak → Zil"
+  },
+  {
+    "id": "ak-080-2",
+    "topic": "Doğa",
+    "title": "Uyarı sesi",
+    "fact": "Ses, görünmeyen bir kaynaktan geldiğinde de duyulabilir.",
+    "question": "Kapının arkasındaki zili fark etmene hangi duyun yardım eder?",
+    "answer": "İşitme duyum.",
+    "grades": [
+      2
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_48b0766bf54228",
+    "illustrationAlt": "Kulak → Zil"
+  },
+  {
+    "id": "ak-080-3",
+    "topic": "Doğa",
+    "title": "Duyuları karşılaştır",
+    "fact": "Aynı zil hem görme hem işitme duyusuyla incelenebilir.",
+    "question": "Bir zilin rengi ve çalma sesi için hangi iki duyudan yararlanırsın?",
+    "answer": "Görme ve işitme.",
+    "grades": [
+      3
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_48b0766bf54228",
+    "illustrationAlt": "Kulak → Zil"
+  },
+  {
+    "id": "ak-081-1",
+    "topic": "Doğa",
+    "title": "Çiçeğin kokusu",
+    "fact": "Burnumuz kokuları algılamaya yardım eder.",
+    "question": "Çiçeğin kokusunu hangi organla fark ederiz?",
+    "answer": "Burunla.",
+    "grades": [
+      1
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_745246c329af6d",
+    "illustrationAlt": "Burun → Çiçek"
+  },
+  {
+    "id": "ak-081-2",
+    "topic": "Doğa",
+    "title": "Uygun duyu seçimi",
+    "fact": "Bir nesnenin kokusunu ve rengini farklı duyularla inceleriz.",
+    "question": "Çiçeğin sarı olduğunu bilmek için koklama mı görme mi gerekir?",
+    "answer": "Görme.",
+    "grades": [
+      2
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_745246c329af6d",
+    "illustrationAlt": "Burun → Çiçek"
+  },
+  {
+    "id": "ak-081-3",
+    "topic": "Doğa",
+    "title": "Bilgiyi ayır",
+    "fact": "Bir özellik hakkında her duyu aynı bilgiyi vermez.",
+    "question": "Aynı renkteki iki çiçeğin farklı koktuğunu hangi duyuyla ayırt edebilirsin?",
+    "answer": "Koklama duyusuyla.",
+    "grades": [
+      3
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_745246c329af6d",
+    "illustrationAlt": "Burun → Çiçek"
+  },
+  {
+    "id": "ak-082-1",
+    "topic": "Doğa",
+    "title": "Canlı örneği",
+    "fact": "Filizlenen fasulye canlı bir bitkidir.",
+    "question": "Taşla filizden hangisi büyüyen bir canlıdır?",
+    "answer": "Filiz.",
+    "grades": [
+      1
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_427436c1c86c0a",
+    "illustrationAlt": "Taş • Filiz"
+  },
+  {
+    "id": "ak-082-2",
+    "topic": "Doğa",
+    "title": "Zaman içinde gözlem",
+    "fact": "Canlı bitkiler uygun koşullarda yeni yaprak çıkarabilir.",
+    "question": "Bir hafta sonra yeni yaprak gördüğün nesne taş mı bitki mi olur?",
+    "answer": "Bitki.",
+    "grades": [
+      2
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_427436c1c86c0a",
+    "illustrationAlt": "Taş • Filiz"
+  },
+  {
+    "id": "ak-082-3",
+    "topic": "Doğa",
+    "title": "Tek gözlem yeter mi?",
+    "fact": "Hareketin görülmemesi tek başına bir varlığın cansız olduğunu göstermez.",
+    "question": "Bunu açıklamak için filiz ve taş resminden hangi örneği kullanırsın?",
+    "answer": "Filizi. Yer değiştirmese de canlıdır.",
+    "grades": [
+      3
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_427436c1c86c0a",
+    "illustrationAlt": "Taş • Filiz"
+  },
+  {
+    "id": "ak-083-1",
+    "topic": "Doğa",
+    "title": "Gölgeyi gör",
+    "fact": "Işık geçirgen olmayan bir cisim tarafından engellenince gölge oluşabilir.",
+    "question": "Bir cisim ışığın önüne gelirse arkasında ne oluşabilir?",
+    "answer": "Gölge.",
+    "grades": [
+      1
+    ],
+    "sourceId": "shadow",
+    "illustration": "ak_discovery_9919cf03de39d8",
+    "illustrationAlt": "Fener → Engel → Gölge"
+  },
+  {
+    "id": "ak-083-2",
+    "topic": "Doğa",
+    "title": "Işık yönü",
+    "fact": "Gölge, ışığın geldiği tarafın karşısına düşer.",
+    "question": "Fener soldaysa cismin gölgesi hangi tarafta oluşur?",
+    "answer": "Sağında.",
+    "grades": [
+      2
+    ],
+    "sourceId": "shadow",
+    "illustration": "ak_discovery_9919cf03de39d8",
+    "illustrationAlt": "Fener → Engel → Gölge"
+  },
+  {
+    "id": "ak-083-3",
+    "topic": "Doğa",
+    "title": "Deneyi değiştir",
+    "fact": "Işık kaynağının yeri gölgenin yerini değiştirebilir.",
+    "question": "Cismi oynatmadan gölgesini öbür yana nasıl geçirirsin?",
+    "answer": "Işığı cismin öbür yanına alırım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "shadow",
+    "illustration": "ak_discovery_9919cf03de39d8",
+    "illustrationAlt": "Fener → Engel → Gölge"
+  },
+  {
+    "id": "ak-084-1",
+    "topic": "Doğa",
+    "title": "Çekilen ataş",
+    "fact": "Mıknatıs bazı nesneleri çeker.",
+    "question": "Uygun metalden yapılmış ataş mı kuru taş mı mıknatısa çekilir?",
+    "answer": "Ataş.",
+    "grades": [
+      1
+    ],
+    "sourceId": "magnet",
+    "illustration": "ak_discovery_4d714741159914",
+    "illustrationAlt": "Mıknatıs → Ataş • Taş"
+  },
+  {
+    "id": "ak-084-2",
+    "topic": "Doğa",
+    "title": "Malzeme seçimi",
+    "fact": "Demir içeren birçok nesne mıknatısa çekilir.",
+    "question": "Çelik ataşı taşlardan ayırmak için hangi aracı seçersin?",
+    "answer": "Mıknatısı.",
+    "grades": [
+      2
+    ],
+    "sourceId": "magnet",
+    "illustration": "ak_discovery_4d714741159914",
+    "illustrationAlt": "Mıknatıs → Ataş • Taş"
+  },
+  {
+    "id": "ak-084-3",
+    "topic": "Doğa",
+    "title": "Genelleme sınırı",
+    "fact": "Her metal mıknatıs tarafından çekilmez.",
+    "question": "Bir ataşın çekilmesi bütün metallerin çekildiğini kanıtlar mı?",
+    "answer": "Hayır, farklı metalleri de denemek gerekir.",
+    "grades": [
+      3
+    ],
+    "sourceId": "magnet",
+    "illustration": "ak_discovery_4d714741159914",
+    "illustrationAlt": "Mıknatıs → Ataş • Taş"
+  },
+  {
+    "id": "ak-085-1",
+    "topic": "Doğa",
+    "title": "Hareket eden şerit",
+    "fact": "Rüzgâr hareket eden havadır.",
+    "question": "Dışarıdaki hafif şerit kendiliğinden dalgalanırsa bunun nedeni ne olabilir?",
+    "answer": "Rüzgâr.",
+    "grades": [
+      1
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_a27a9c7f2263d9",
+    "illustrationAlt": "Rüzgâr → Şerit"
+  },
+  {
+    "id": "ak-085-2",
+    "topic": "Doğa",
+    "title": "Rüzgârı gözle",
+    "fact": "Bir şerit havanın ittiği yöne doğru uzanabilir.",
+    "question": "Şerit sağa doğru uzanıyorsa hava şeridi hangi yöne itiyor?",
+    "answer": "Sağa.",
+    "grades": [
+      2
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_a27a9c7f2263d9",
+    "illustrationAlt": "Rüzgâr → Şerit"
+  },
+  {
+    "id": "ak-085-3",
+    "topic": "Doğa",
+    "title": "İki gözlem aracı",
+    "fact": "Hafif bir rüzgârı görmek için kolay hareket eden bir nesne kullanabiliriz.",
+    "question": "Aynı yerde ağır bir blok mu hafif şerit mi rüzgâr yönünü gözlemek için uygundur?",
+    "answer": "Hafif şerit.",
+    "grades": [
+      3
+    ],
+    "sourceId": "science",
+    "illustration": "ak_discovery_a27a9c7f2263d9",
+    "illustrationAlt": "Rüzgâr → Şerit"
+  },
+  {
+    "id": "ak-086-1",
+    "topic": "Yaşam becerileri",
+    "title": "Temiz eller",
+    "fact": "Sabun ve su elleri temizlemeye yardım eder.",
+    "question": "Yemekten önce ellerini temizlemek için ne kullanırsın?",
+    "answer": "Sabun ve su.",
+    "grades": [
+      1
+    ],
+    "sourceId": "cdc",
+    "illustration": "ak_discovery_1c7830a4cc435b",
+    "illustrationAlt": "Musluk → Sabun → El"
+  },
+  {
+    "id": "ak-086-2",
+    "topic": "Yaşam becerileri",
+    "title": "Ovalama süresi",
+    "fact": "Eller sabunla en az 20 saniye ovalanır.",
+    "question": "10 saniye ovaladıysan 20 saniyeye ulaşmak için kaç saniye daha gerekir?",
+    "answer": "10 saniye.",
+    "grades": [
+      2
+    ],
+    "sourceId": "cdc",
+    "illustration": "ak_discovery_1c7830a4cc435b",
+    "illustrationAlt": "Musluk → Sabun → El"
+  },
+  {
+    "id": "ak-086-3",
+    "topic": "Yaşam becerileri",
+    "title": "Ellerin her yeri",
+    "fact": "El yıkarken parmak araları ve tırnak çevresi de ovalanır.",
+    "question": "Sadece avuç içini ovalayınca hangi yerler temizlenmeden kalabilir?",
+    "answer": "El sırtı, parmak araları ve tırnak çevresi.",
+    "grades": [
+      3
+    ],
+    "sourceId": "cdc",
+    "illustration": "ak_discovery_88e4b181d9d850",
+    "illustrationAlt": "Sabun → El"
+  },
+  {
+    "id": "ak-087-1",
+    "topic": "Yaşam becerileri",
+    "title": "Çanta hazırlığı",
+    "fact": "Okul çantasını derslere göre hazırlayabiliriz.",
+    "question": "Yarın okuma yapacaksan resimdeki hangi eşyayı çantana koyarsın?",
+    "answer": "Kitabı.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a7e7f4d20b4528",
+    "illustrationAlt": "Çanta → Kitap • Kalem"
+  },
+  {
+    "id": "ak-087-2",
+    "topic": "Yaşam becerileri",
+    "title": "Gerekeni seç",
+    "fact": "Bir kontrol listesi eksik malzemeyi fark etmeyi kolaylaştırır.",
+    "question": "Listede kitap ve kalem var, çantada sadece kitap varsa ne eklemelisin?",
+    "answer": "Kalem.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a7e7f4d20b4528",
+    "illustrationAlt": "Çanta → Kitap • Kalem"
+  },
+  {
+    "id": "ak-087-3",
+    "topic": "Yaşam becerileri",
+    "title": "Planı değiştir",
+    "fact": "Ders değişince hazırlık listesi de yeniden kontrol edilebilir.",
+    "question": "Resim dersi yerine okuma yapılacaksa listeyi nasıl güncellersin?",
+    "answer": "Gereksiz malzemeyi çıkarıp okuma kitabını eklerim.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a7e7f4d20b4528",
+    "illustrationAlt": "Çanta → Kitap • Kalem"
+  },
+  {
+    "id": "ak-088-1",
+    "topic": "Yaşam becerileri",
+    "title": "Yaya çizgileri",
+    "fact": "Yaya geçidi, yayaların karşıya geçmesi için ayrılan yerdir.",
+    "question": "Çizgili geçidi yaya olarak ne için kullanırsın?",
+    "answer": "Karşıya geçmek için.",
+    "grades": [
+      1
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_b68d36a969896b",
+    "illustrationAlt": "Geçit → Yaya"
+  },
+  {
+    "id": "ak-088-2",
+    "topic": "Yaşam becerileri",
+    "title": "Geçmeden önce",
+    "fact": "Karşıya geçmeden önce durup trafiği kontrol ederiz.",
+    "question": "Çizgili geçide ulaştığında ilk ne yaparsın?",
+    "answer": "Durup trafiği kontrol ederim.",
+    "grades": [
+      2
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_b68d36a969896b",
+    "illustrationAlt": "Geçit → Yaya"
+  },
+  {
+    "id": "ak-088-3",
+    "topic": "Yaşam becerileri",
+    "title": "Görüş kapalıysa",
+    "fact": "Park etmiş araçlar sürücünün ve yayanın görüşünü kapatabilir.",
+    "question": "Bir araç geçit çevresinde görüşünü kapatıyorsa ne yaparsın?",
+    "answer": "Acele etmem, yanımdaki yetişkinle güvenli ve görüşü açık bir geçiş yeri seçerim.",
+    "grades": [
+      3
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_b68d36a969896b",
+    "illustrationAlt": "Geçit → Yaya"
+  },
+  {
+    "id": "ak-089-1",
+    "topic": "Yaşam becerileri",
+    "title": "Yaya ışığı",
+    "fact": "Yaya ışığında kırmızı beklemeyi bildirir.",
+    "question": "Kırmızı yaya ışığı yanarken ne yaparsın?",
+    "answer": "Beklerim.",
+    "grades": [
+      1
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_f7f99a64183b68",
+    "illustrationAlt": "İki ayrı yaya sinyali: kırmızı ve yeşil"
+  },
+  {
+    "id": "ak-089-2",
+    "topic": "Yaşam becerileri",
+    "title": "Yeşilde kontrol",
+    "fact": "Yeşil yaya ışığı geçiş zamanını gösterir.",
+    "question": "Yeşil yanınca yola adım atmadan önce neyi kontrol edersin?",
+    "answer": "Araçların durduğunu ve geçişin güvenli olduğunu.",
+    "grades": [
+      2
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_f7f99a64183b68",
+    "illustrationAlt": "İki ayrı yaya sinyali: kırmızı ve yeşil"
+  },
+  {
+    "id": "ak-089-3",
+    "topic": "Yaşam becerileri",
+    "title": "Önce güvenli geçiş",
+    "fact": "Işık yeşil olsa da hareket eden araçlara dikkat etmek gerekir.",
+    "question": "Dönüş yapan araç durmadıysa yaya olarak ne yaparsın?",
+    "answer": "Araç geçene ve yol güvenli olana kadar beklerim.",
+    "grades": [
+      3
+    ],
+    "sourceId": "traffic",
+    "illustration": "ak_discovery_f7f99a64183b68",
+    "illustrationAlt": "İki ayrı yaya sinyali: kırmızı ve yeşil"
+  },
+  {
+    "id": "ak-090-1",
+    "topic": "Yaşam becerileri",
+    "title": "Boşa akan su",
+    "fact": "Musluğu açık bırakırsak su akmaya devam eder.",
+    "question": "İşin bitince suyun boşuna akmaması için ne yaparsın?",
+    "answer": "Musluğu kapatırım.",
+    "grades": [
+      1
+    ],
+    "sourceId": "tap",
+    "illustration": "ak_discovery_5e810e712c0af2",
+    "illustrationAlt": "Musluk → Su"
+  },
+  {
+    "id": "ak-090-2",
+    "topic": "Yaşam becerileri",
+    "title": "Azalan akış",
+    "fact": "Gerekmediğinde musluğu kapatmak su tüketimini azaltır.",
+    "question": "Dişlerini fırçalarken durulamadığın sürede musluk nasıl olmalı?",
+    "answer": "Kapalı.",
+    "grades": [
+      2
+    ],
+    "sourceId": "tap",
+    "illustration": "ak_discovery_5e810e712c0af2",
+    "illustrationAlt": "Musluk → Su"
+  },
+  {
+    "id": "ak-090-3",
+    "topic": "Yaşam becerileri",
+    "title": "Sızıntıyı fark et",
+    "fact": "Kapalı musluktan sürekli damla gelmesi su kaybına yol açar.",
+    "question": "Sızıntıyı fark edersen ne yaparsın?",
+    "answer": "Bir yetişkine haber veririm.",
+    "grades": [
+      3
+    ],
+    "sourceId": "tap",
+    "illustration": "ak_discovery_5e810e712c0af2",
+    "illustrationAlt": "Musluk → Su"
+  },
+  {
+    "id": "ak-091-1",
+    "topic": "Yaşam becerileri",
+    "title": "Boş odanın ışığı",
+    "fact": "Işık açıkken ampul elektrik kullanır.",
+    "question": "Odadan son çıkan kişi ışığa artık gerek yoksa ne yapabilir?",
+    "answer": "Düğmeden kapatabilir.",
+    "grades": [
+      1
+    ],
+    "sourceId": "energy",
+    "illustration": "ak_discovery_7537840c1a684d",
+    "illustrationAlt": "Lamba → Düğme"
+  },
+  {
+    "id": "ak-091-2",
+    "topic": "Yaşam becerileri",
+    "title": "Gün ışığını kullan",
+    "fact": "Yeterli gün ışığı varsa bazı işlerde lamba gerekmeyebilir.",
+    "question": "Masa pencere yanında ve aydınlıksa lambayı ne zaman açman gerekir?",
+    "answer": "Işık yetersiz kaldığında.",
+    "grades": [
+      2
+    ],
+    "sourceId": "energy",
+    "illustration": "ak_discovery_7537840c1a684d",
+    "illustrationAlt": "Lamba → Düğme"
+  },
+  {
+    "id": "ak-091-3",
+    "topic": "Yaşam becerileri",
+    "title": "Enerji karşılaştırması",
+    "fact": "Aynı lamba daha uzun süre açık kalırsa daha çok elektrik kullanır.",
+    "question": "Aynı lamba iki saat mi üç saat mi açık kalınca daha çok elektrik kullanır?",
+    "answer": "Üç saat.",
+    "grades": [
+      3
+    ],
+    "sourceId": "energy",
+    "illustration": "ak_discovery_7537840c1a684d",
+    "illustrationAlt": "Lamba → Düğme"
+  },
+  {
+    "id": "ak-092-1",
+    "topic": "Yaşam becerileri",
+    "title": "Kâğıdı ayır",
+    "fact": "Kullanılmış temiz kâğıtlar ayrı toplanabilir.",
+    "question": "Temiz bir defter sayfasını nasıl ayırırsın?",
+    "answer": "Kâğıt toplama kutusuna koyarım.",
+    "grades": [
+      1
+    ],
+    "sourceId": "recycle",
+    "illustration": "ak_discovery_5d445429141ce6",
+    "illustrationAlt": "Kâğıt → Kutu"
+  },
+  {
+    "id": "ak-092-2",
+    "topic": "Yaşam becerileri",
+    "title": "Kâğıdı yeniden kullan",
+    "fact": "Bir yüzü boş olan kâğıdın diğer yüzüne yazabiliriz.",
+    "question": "Temiz bir kâğıdın bir yüzü boşsa atmak yerine ne yapabilirsin?",
+    "answer": "Boş yüzünü taslak için kullanabilirim.",
+    "grades": [
+      2
+    ],
+    "sourceId": "recycle",
+    "illustration": "ak_discovery_5d445429141ce6",
+    "illustrationAlt": "Kâğıt → Kutu"
+  },
+  {
+    "id": "ak-092-3",
+    "topic": "Yaşam becerileri",
+    "title": "Kutunun etiketi",
+    "fact": "Toplama kutusunda hangi maddelerin kabul edildiği yazabilir.",
+    "question": "Kutuda sadece kâğıt yazıyorsa plastik şişeyi nasıl ayırırsın?",
+    "answer": "Plastik kabul eden ayrı kutuyu ararım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "recycle",
+    "illustration": "ak_discovery_5d445429141ce6",
+    "illustrationAlt": "Kâğıt → Kutu"
+  },
+  {
+    "id": "ak-093-1",
+    "topic": "Yaşam becerileri",
+    "title": "Suluk taşıma",
+    "fact": "Suluk suyu yanında taşımayı sağlar.",
+    "question": "Çantana koymadan önce suluğun hangi parçasını kontrol edersin?",
+    "answer": "Kapağını.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_eda82aa1aa3259",
+    "illustrationAlt": "Suluk → Kapak"
+  },
+  {
+    "id": "ak-093-2",
+    "topic": "Yaşam becerileri",
+    "title": "Sızıntı önleme",
+    "fact": "İyi kapanmamış kapaktan su sızabilir.",
+    "question": "Kitapların yanında suluk taşıyacaksan neye dikkat edersin?",
+    "answer": "Kapağı iyice kapatıp sızdırmadığını kontrol ederim.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_eda82aa1aa3259",
+    "illustrationAlt": "Suluk → Kapak"
+  },
+  {
+    "id": "ak-093-3",
+    "topic": "Yaşam becerileri",
+    "title": "Hazırlık sırası",
+    "fact": "Islak nesneleri kâğıt eşyadan ayrı tutmak kâğıdı korur.",
+    "question": "Suluk dıştan ıslaksa kitaplarla aynı göze koymadan ne yaparsın?",
+    "answer": "Suluğu kurular ya da ayrı bölmeye koyarım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_eda82aa1aa3259",
+    "illustrationAlt": "Suluk → Kapak"
+  },
+  {
+    "id": "ak-094-1",
+    "topic": "Yaşam becerileri",
+    "title": "Bardağa dök",
+    "fact": "Sıvı, döküldüğünde kabın içine akabilir.",
+    "question": "Suyu sürahiden içerken hangi küçük kaba dökeriz?",
+    "answer": "Bardağa.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_e0e6696d4d773e",
+    "illustrationAlt": "Bardak → Sürahi"
+  },
+  {
+    "id": "ak-094-2",
+    "topic": "Yaşam becerileri",
+    "title": "Taşmayı önle",
+    "fact": "Bardak dolduktan sonra eklenen su taşabilir.",
+    "question": "Su bardağın kenarına yaklaşınca ne yaparsın?",
+    "answer": "Dökmeyi bırakırım.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_e0e6696d4d773e",
+    "illustrationAlt": "Bardak → Sürahi"
+  },
+  {
+    "id": "ak-094-3",
+    "topic": "Yaşam becerileri",
+    "title": "Dökülen suyu temizle",
+    "fact": "Zemindeki su kayma riskini artırabilir.",
+    "question": "Yere su döküldüğünü görürsen nasıl davranırsın?",
+    "answer": "Islak yeri haber verir ve bir yetişkinle kurularım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_e0e6696d4d773e",
+    "illustrationAlt": "Bardak → Sürahi"
+  },
+  {
+    "id": "ak-095-1",
+    "topic": "Yaşam becerileri",
+    "title": "Yağmur hazırlığı",
+    "fact": "Şemsiye yağmurda ıslanmayı azaltır.",
+    "question": "Yağmur yağarken yanına resimdeki hangi eşyayı alabilirsin?",
+    "answer": "Şemsiyeyi.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_8028a1c8075dfb",
+    "illustrationAlt": "Mont • Şemsiye"
+  },
+  {
+    "id": "ak-095-2",
+    "topic": "Yaşam becerileri",
+    "title": "Hava durumuna göre",
+    "fact": "Giysi seçerken sıcaklığı ve yağışı birlikte düşünürüz.",
+    "question": "Hava hem soğuk hem yağışlıysa yalnız şemsiye yeterli mi?",
+    "answer": "Hayır, sıcak tutan uygun giysi de gerekir.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_8028a1c8075dfb",
+    "illustrationAlt": "Mont • Şemsiye"
+  },
+  {
+    "id": "ak-095-3",
+    "topic": "Yaşam becerileri",
+    "title": "Islak eşyayı kaldırma",
+    "fact": "Islak eşyalar havalanan yerde kuruyabilir.",
+    "question": "Islak şemsiyeyi kitapların yanına kapalı dolaba koymak yerine ne yaparsın?",
+    "answer": "Bir yetişkinin belirlediği uygun yerde kuruturum.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_8028a1c8075dfb",
+    "illustrationAlt": "Mont • Şemsiye"
+  },
+  {
+    "id": "ak-096-1",
+    "topic": "Yaşam becerileri",
+    "title": "Eşyaya yer bul",
+    "fact": "Kutular küçük parçaları bir arada tutabilir.",
+    "question": "Dağılmış oyun parçalarını çizimdeki nereye koyarsın?",
+    "answer": "Kutuya.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a625736751c5ac",
+    "illustrationAlt": "Kutu • Etiket"
+  },
+  {
+    "id": "ak-096-2",
+    "topic": "Yaşam becerileri",
+    "title": "Etiketi kullan",
+    "fact": "Bir etiket kutunun içindekini açmadan anlamaya yardım eder.",
+    "question": "İki kutudan birinde bloklar varsa üzerine ne yazabilirsin?",
+    "answer": "Bloklar.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a625736751c5ac",
+    "illustrationAlt": "Kutu • Etiket"
+  },
+  {
+    "id": "ak-096-3",
+    "topic": "Yaşam becerileri",
+    "title": "Ortak düzen",
+    "fact": "Eşyalar ortak kullanılıyorsa anlaşılır etiketler herkesin yerini bulmasını kolaylaştırır.",
+    "question": "Oyuncakları çok kişi kullanıyorsa etiket niçin işe yarar?",
+    "answer": "Herkes oyuncağı bulabilir ve doğru kutuya geri koyabilir.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a625736751c5ac",
+    "illustrationAlt": "Kutu • Etiket"
+  },
+  {
+    "id": "ak-097-1",
+    "topic": "Yaşam becerileri",
+    "title": "Sıraya katıl",
+    "fact": "Sırada önce gelen önde durur.",
+    "question": "Yeni gelen kişi çizimdeki sıranın neresine geçer?",
+    "answer": "Sonuna.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_56b902c100550f",
+    "illustrationAlt": "Sağa dönük sırada bekleyen 3 kişi"
+  },
+  {
+    "id": "ak-097-2",
+    "topic": "Yaşam becerileri",
+    "title": "Sıra hakkı",
+    "fact": "Sırayı izlemek herkesin hakkını korur.",
+    "question": "Önünde iki kişi varsa kaç kişi işlem yaptıktan sonra sıra sana gelir?",
+    "answer": "İki kişi.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_56b902c100550f",
+    "illustrationAlt": "Sağa dönük sırada bekleyen 3 kişi"
+  },
+  {
+    "id": "ak-097-3",
+    "topic": "Yaşam becerileri",
+    "title": "Adil bekleme",
+    "fact": "Herkes birer kez öne ilerlerse sıra düzeni değişmez.",
+    "question": "Sen gelmeden üç kişi bekliyorsa ve kimse ayrılmazsa sen kaçıncı olursun?",
+    "answer": "Dördüncü.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_56b902c100550f",
+    "illustrationAlt": "Sağa dönük sırada bekleyen 3 kişi"
+  },
+  {
+    "id": "ak-098-1",
+    "topic": "Yaşam becerileri",
+    "title": "Kitabı yerine bırak",
+    "fact": "Kitaplar rafta düzenli durabilir.",
+    "question": "Okuman bitince ortak kitabı nereye bırakabilirsin?",
+    "answer": "Ait olduğu rafa.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_74a44389c10d58",
+    "illustrationAlt": "Kitap → Raf"
+  },
+  {
+    "id": "ak-098-2",
+    "topic": "Yaşam becerileri",
+    "title": "Ödünç alınan eşya",
+    "fact": "Ödünç alınan kitabın geri verilmesi gerekir.",
+    "question": "Kitabı geri verme günü gelmeden hangi bilgiyi kontrol edersin?",
+    "answer": "Son teslim tarihini.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_56563557f80876",
+    "illustrationAlt": "Kitap • Son teslim"
+  },
+  {
+    "id": "ak-098-3",
+    "topic": "Yaşam becerileri",
+    "title": "Bir sonraki okur",
+    "fact": "Ortak kitabı temiz ve sağlam bırakmak sonraki okurun kullanmasını sağlar.",
+    "question": "Kitabın arasına yiyecek koymak yerine sayfanı nasıl işaretlersin?",
+    "answer": "Kitap ayracı kullanırım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_74a44389c10d58",
+    "illustrationAlt": "Kitap → Raf"
+  },
+  {
+    "id": "ak-099-1",
+    "topic": "Yaşam becerileri",
+    "title": "Ayakkabı bağı",
+    "fact": "Ayakkabı bağı ayakkabının ayağa oturmasına yardım eder.",
+    "question": "Bağcık açıldıysa yürümeye devam etmeden ne yapabilirsin?",
+    "answer": "Durup bağlarım veya yardım isterim.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_13da82f0512670",
+    "illustrationAlt": "Ayakkabı → Bağcık"
+  },
+  {
+    "id": "ak-099-2",
+    "topic": "Yaşam becerileri",
+    "title": "Yürüme alanı",
+    "fact": "Yerde sürünen bağcığa basmak düşmeye yol açabilir.",
+    "question": "Bağcığını bağlamak için kalabalık kapı önünde mi güvenli bir kenarda mı durursun?",
+    "answer": "Güvenli bir kenarda.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_13da82f0512670",
+    "illustrationAlt": "Ayakkabı → Bağcık"
+  },
+  {
+    "id": "ak-099-3",
+    "topic": "Yaşam becerileri",
+    "title": "Çıkış kontrolü",
+    "fact": "Hazırlıkta küçük bir kontrol yolculukta duraksamayı önleyebilir.",
+    "question": "Bahçede koşmadan önce ayakkabında hangi iki şeyi kontrol edebilirsin?",
+    "answer": "Ayağıma oturduğunu ve bağcıkların bağlı olduğunu.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_13da82f0512670",
+    "illustrationAlt": "Ayakkabı → Bağcık"
+  },
+  {
+    "id": "ak-100-1",
+    "topic": "Yaşam becerileri",
+    "title": "Listeye bak",
+    "fact": "Alışveriş listesi gerekenleri hatırlatır.",
+    "question": "Sepete bir eşya koymadan önce nereden kontrol edersin?",
+    "answer": "Alışveriş listesinden.",
+    "grades": [
+      1
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_cdd64464aa8cab",
+    "illustrationAlt": "Liste → Sepet"
+  },
+  {
+    "id": "ak-100-2",
+    "topic": "Yaşam becerileri",
+    "title": "Alınanı işaretle",
+    "fact": "Alınan ürünün üzerini işaretlemek kalanları görmeyi kolaylaştırır.",
+    "question": "Listede üç ürün varsa ve ikisi işaretliyse kaç ürün kalmıştır?",
+    "answer": "Bir.",
+    "grades": [
+      2
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_a330395cc0a53a",
+    "illustrationAlt": "Liste"
+  },
+  {
+    "id": "ak-100-3",
+    "topic": "Yaşam becerileri",
+    "title": "İhtiyacı ayırt et",
+    "fact": "Liste yaparken evde olanlar ile eksikler karşılaştırılabilir.",
+    "question": "Evde yeterince ekmek varsa ve listede ekmek yazıyorsa ne yaparsın?",
+    "answer": "Listeyi kontrol edip ekmek ihtiyacı kalmadıysa çıkarırım.",
+    "grades": [
+      3
+    ],
+    "sourceId": "life",
+    "illustration": "ak_discovery_cdd64464aa8cab",
+    "illustrationAlt": "Liste → Sepet"
+  }
+]

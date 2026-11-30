@@ -191,7 +191,7 @@ class Api:
             return {'ok': False, 'message': str(error)}
 
     def save_task_details(self, suffix, task):
-        allowed = {'id','title','category','minutes','min_age','max_age','difficulty','maxRewardsPerDay','enabled','validation','weekDays','questionCount','minimumCorrect','contentKind','mathSkills'}
+        allowed = {'id','title','category','minutes','min_age','max_age','difficulty','maxRewardsPerDay','enabled','validation','weekDays','questionCount','minimumCorrect','contentKind','mathSkills','packCategory'}
         try:
             if not isinstance(task,dict) or set(task)-allowed: raise ValueError('Görev bilgileri geçersiz.')
             with self.bridge.lock:
