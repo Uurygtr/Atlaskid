@@ -1,3 +1,9 @@
+## 2026-11-30 — Contextual discovery visuals and settings sections
+
+- Replace the fixed decorative banner with a compact visual beside the card text on wide screens; on narrow screens it stacks. Ten and twelve counters show exactly ten and twelve objects. Other built-in facts use topic cues. Parent settings groups use switches to show or hide sections without changing device policy.
+- Built against the committed discovery library in an isolated checkout, preserving the unfinished separate 300-card work. Android debug build and unit tests passed. Installed over the existing Samsung app with matching signing identity and no data clearing. The current install passed maintenance reboot and offline isolated-fixture recovery. The fixture rule was restored and managed Lock Task restarted.
+- The child card layout was visually verified on the physical tablet. Password-protected settings switches were not exercised on-device. The existing DNS-only mandatory web protection limitation remains.
+
 ## 2026-11-30 — Illustrated discovery cards and physical installation
 
 - Add an original generated discovery landscape and separate grade 1, 2 and 3 card sets; a verified parent can select the grade and add, edit or remove personal cards. Bundled cards remain packaged resources. General authorization for safe data-preserving routine APK updates is recorded in AGENTS.md.

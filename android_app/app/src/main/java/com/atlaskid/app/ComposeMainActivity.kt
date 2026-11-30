@@ -381,21 +381,80 @@ private fun DiscoveryCard() {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val today = remember { LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy, EEEE", Locale.forLanguageTag("tr-TR"))) }
             Text(today, style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
-            Image(painter = painterResource(R.drawable.discovery_landscape), contentDescription = "Kitaplar ve roketle keşif manzarası", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(20.dp)))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(card.optString("icon", "✨"), fontSize = 40.sp)
-                Column(Modifier.weight(1f)) {
-                    Text(card.optString("topic", "Keşif"), color = colors.primary, style = MaterialTheme.typography.labelLarge)
-                    Text(card.optString("title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.onSecondaryContainer)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val wide = maxWidth >= 420.dp
+                @Composable fun Details(modifier: Modifier = Modifier) {
+                    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(card.optString("topic", "Keşif"), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+                        Text(card.optString("title"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = colors.onSecondaryContainer)
+                        Text(card.optString("fact"), color = colors.onSecondaryContainer, style = MaterialTheme.typography.bodyLarge)
+                        Text(card.optString("question"), color = colors.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
+                        if (showAnswer) Text(card.optString("answer"), color = colors.primary, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { showAnswer = !showAnswer }) { Text(if (showAnswer) "Yanıtı gizle" else "Yanıtı gör") }
+                            TextButton(onClick = { index = (index + 1) % cards.size; showAnswer = false }) { Text("Başka bir bilgi →") }
+                        }
+                    }
+                }
+                if (wide) Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Details(Modifier.weight(1f))
+                    DiscoveryArtwork(card, Modifier.widthIn(min = 120.dp, max = 230.dp).weight(.42f).height(170.dp))
+                } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DiscoveryArtwork(card, Modifier.fillMaxWidth().height(130.dp))
+                    Details()
                 }
             }
-            Text(card.optString("fact"), color = colors.onSecondaryContainer, style = MaterialTheme.typography.bodyLarge)
-            Text(card.optString("question"), color = colors.onSecondaryContainer, fontWeight = FontWeight.SemiBold)
-            if (showAnswer) Text(card.optString("answer"), color = colors.primary, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { showAnswer = !showAnswer }) { Text(if (showAnswer) "Yanıtı gizle" else "Yanıtı gör") }
-                TextButton(onClick = { index = (index + 1) % cards.size; showAnswer = false }) { Text("Başka bir bilgi →") }
+        }
+    }
+}
+
+@Composable
+private fun DiscoveryArtwork(card: JSONObject, modifier: Modifier = Modifier) {
+    val title = card.optString("title").lowercase(Locale.forLanguageTag("tr-TR"))
+    val topic = card.optString("topic").lowercase(Locale.forLanguageTag("tr-TR"))
+    val count = when { "düzine" in title -> 12; "deste" in title || "on nesneyi" in title -> 10; else -> 0 }
+    Surface(modifier = modifier, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().padding(12.dp)) {
+            if (count > 0) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Text(if (count == 12) "DÜZİNE" else "DESTE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Canvas(Modifier.fillMaxWidth().height(90.dp)) {
+                        val columns = if (count == 12) 4 else 5
+                        val rows = (count + columns - 1) / columns
+                        val gapX = size.width / (columns + 1)
+                        val gapY = size.height / (rows + 1)
+                        for (i in 0 until count) drawCircle(if (i % 2 == 0) Color(0xFF9875DC) else Color(0xFF56AEDD), radius = minOf(gapX, gapY) * .3f, center = Offset(gapX * (i % columns + 1), gapY * (i / columns + 1)))
+                    }
+                    Text("$count tane", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                }
+            } else {
+                val visual = when {
+                    "zaman" in topic || "takvim" in topic -> "📅"
+                    "bitki" in title -> "🌱"
+                    "el" in title -> "🧼"
+                    "su" in title -> "💧"
+                    "güvenli" in title -> "🚦"
+                    "atık" in title -> "♻️"
+                    else -> card.optString("icon", "📖")
+                }
+                Text(visual, fontSize = 66.sp, modifier = Modifier.semantics { contentDescription = card.optString("topic", "Keşif") })
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSection(label: String, expanded: Boolean, onExpandedChange: (Boolean) -> Unit, content: @Composable () -> Unit) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(if (expanded) "Bölüm açık" else "Bölümü göster", style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(checked = expanded, onCheckedChange = onExpandedChange, modifier = Modifier.semantics { contentDescription = "$label bölümünü göster" })
+            }
+            if (expanded) content()
         }
     }
 }
@@ -581,12 +640,9 @@ private fun ParentSettingsDialog(
                     Text("Bakım süresi: $maintenanceMinutes dakika")
                     Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
                     DiscoveryLibraryEditor(context)
-                    OutlinedButton(onClick = { deviceOptions = !deviceOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (deviceOptions) "Cihaz ayarlarını gizle" else "Cihaz ve çocuk modu") }
-                    if (deviceOptions) ControlSetup()
-                    OutlinedButton(onClick = { monitoringOptions = !monitoringOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (monitoringOptions) "İzinleri gizle" else "Analiz ve internet izinleri") }
-                    if (monitoringOptions) MonitoringSetup()
-                    OutlinedButton(onClick = { pairingOptions = !pairingOptions }, modifier = Modifier.fillMaxWidth()) { Text(if (pairingOptions) "Bağlantıyı gizle" else "Ebeveyn paneline bağlan") }
-                    if (pairingOptions) LanPairingForm(context)
+                    SettingsSection("Cihaz ve çocuk modu", deviceOptions, { deviceOptions = it }) { ControlSetup() }
+                    SettingsSection("Analiz ve internet izinleri", monitoringOptions, { monitoringOptions = it }) { MonitoringSetup() }
+                    SettingsSection("Ebeveyn paneli bağlantısı", pairingOptions, { pairingOptions = it }) { LanPairingForm(context) }
                     Text("Ebeveyn doğrulandı.", color = Color(0xFF397552), fontWeight = FontWeight.SemiBold)
                     if (requestSent) Text("Açma talebini onaylayarak sayacı başlatabilirsin.", color = Secondary, fontSize = 13.sp)
                 }
