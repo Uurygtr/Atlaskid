@@ -371,9 +371,9 @@ private fun DiscoveryCard() {
         library.registerOnSharedPreferenceChangeListener(listener)
         onDispose { library.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    val cards = remember(revision) { discoveryCards(context) }
-    var index by remember { mutableIntStateOf(if (cards.isEmpty()) 0 else (LocalDate.now().toEpochDay() % cards.size).toInt()) }
-    var showAnswer by remember { mutableStateOf(false) }
+    var cards by remember(revision) { mutableStateOf(discoveryCards(context).shuffled()) }
+    var index by remember(revision) { mutableIntStateOf(0) }
+    var showAnswer by remember(revision) { mutableStateOf(false) }
     if (cards.isEmpty()) return
     val card = cards[index % cards.size]
     val colors = MaterialTheme.colorScheme
@@ -392,15 +392,23 @@ private fun DiscoveryCard() {
                         if (showAnswer) Text(card.optString("answer"), color = colors.primary, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { showAnswer = !showAnswer }) { Text(if (showAnswer) "Yanıtı gizle" else "Yanıtı gör") }
-                            TextButton(onClick = { index = (index + 1) % cards.size; showAnswer = false }) { Text("Başka bir bilgi →") }
+                            TextButton(onClick = {
+                                if (index + 1 < cards.size) index++
+                                else {
+                                    val next = cards.shuffled()
+                                    cards = if (next.size > 1 && next.first() === card) next.drop(1) + next.first() else next
+                                    index = 0
+                                }
+                                showAnswer = false
+                            }) { Text("Başka bir bilgi →") }
                         }
                     }
                 }
                 if (wide) Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Details(Modifier.weight(1f))
-                    DiscoveryArtwork(card, Modifier.widthIn(min = 120.dp, max = 230.dp).weight(.42f).height(170.dp))
+                    DiscoveryArtwork(card, Modifier.widthIn(min = 150.dp, max = 300.dp).weight(.55f).height(215.dp))
                 } else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DiscoveryArtwork(card, Modifier.fillMaxWidth().height(130.dp))
+                    DiscoveryArtwork(card, Modifier.fillMaxWidth().height(180.dp))
                     Details()
                 }
             }
