@@ -556,6 +556,7 @@ private fun ParentSettingsDialog(
     var confirm by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
     var verified by remember { mutableStateOf(false) }
+    var quickOptions by remember { mutableStateOf(false) }
     var deviceOptions by remember { mutableStateOf(false) }
     var monitoringOptions by remember { mutableStateOf(false) }
     var pairingOptions by remember { mutableStateOf(false) }
@@ -604,17 +605,18 @@ private fun ParentSettingsDialog(
                 )
                 error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 13.sp) }
                 if (!verified && quickMaintenance && configured) {
-                    Text("Hızlı bakım", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Bu seçenek açıkken tableti kullanan herkes bakım ve yönetilen mod arasında geçebilir.", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = {
-                        quickStatus = context.hostActivity()?.let { DeviceControl.enter(it).optString("message") } ?: "Ekran bulunamadı."
-                    }) { Text("Yönetilen çocuk modunu etkinleştir") }
-                    if (quickStatus.isNotEmpty()) Text(quickStatus, style = MaterialTheme.typography.bodySmall)
-                    Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
-                    Text("$maintenanceMinutes dakika bakım için sağa kaydırın", style = MaterialTheme.typography.labelLarge)
-                    Slider(modifier = Modifier.semantics { contentDescription = "Bakım moduna geçmek için kaydırın" }, value = maintenanceSlide, onValueChange = { maintenanceSlide = it }, onValueChangeFinished = {
-                        if (maintenanceSlide >= 0.95f) onCloseApp(maintenanceMinutes) else maintenanceSlide = 0f
-                    }, valueRange = 0f..1f)
+                    Text("Şifresiz hızlı bakım açık: tableti kullanan herkes bakım ve yönetilen mod arasında geçebilir.", style = MaterialTheme.typography.bodySmall)
+                    SettingsSection("Hızlı bakım", quickOptions, { quickOptions = it }) {
+                        Button(onClick = {
+                            quickStatus = context.hostActivity()?.let { DeviceControl.enter(it).optString("message") } ?: "Ekran bulunamadı."
+                        }) { Text("Yönetilen çocuk modunu etkinleştir") }
+                        if (quickStatus.isNotEmpty()) Text(quickStatus, style = MaterialTheme.typography.bodySmall)
+                        Row { listOf(5, 15, 30).forEach { duration -> TextButton(onClick = { maintenanceMinutes = duration }) { Text("$duration dk") } } }
+                        Text("$maintenanceMinutes dakika bakım için sağa kaydırın", style = MaterialTheme.typography.labelLarge)
+                        Slider(modifier = Modifier.semantics { contentDescription = "Bakım moduna geçmek için kaydırın" }, value = maintenanceSlide, onValueChange = { maintenanceSlide = it }, onValueChangeFinished = {
+                            if (maintenanceSlide >= 0.95f) onCloseApp(maintenanceMinutes) else maintenanceSlide = 0f
+                        }, valueRange = 0f..1f)
+                    }
                 }
                 if (verified) {
                     Button(enabled = !recoveryBusy, onClick = {

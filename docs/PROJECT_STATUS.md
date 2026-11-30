@@ -1,3 +1,8 @@
+## 2026-11-30 — Collapsible quick maintenance
+
+- Present the already enabled passwordless quick-maintenance controls as the same show/hide section used by other settings. The switch changes section visibility only, retains the passwordless-access warning and leaves maintenance authorization and recovery behavior unchanged.
+- Java 21 debug build and Android unit tests passed using an isolated build of the committed card library. Installed the signature-compatible update over the Samsung tablet with data preserved. The new control opened, maintenance survived reboot, and offline recovery exited Lock Task and released the isolated fixture. The fixture rule was restored and managed Lock Task resumed; Device Owner and always-on VPN remained configured.
+
 ## 2026-11-30 — Contextual discovery visuals and settings sections
 
 - Replace the fixed decorative banner with a compact visual beside the card text on wide screens; on narrow screens it stacks. Ten and twelve counters show exactly ten and twelve objects. Other built-in facts use topic cues. Parent settings groups use switches to show or hide sections without changing device policy.
